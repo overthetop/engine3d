@@ -94,6 +94,8 @@ To change a part's text or travel, edit its entry in `PARTS_CATALOG`.
 3. Add an entry with the same id to `ENGINES`, and an icon with the id `i-boxer`. The tab, parts list and `#boxer` link follow from that. Page colors go in a `body[data-engine=boxer]` CSS rule.
 4. Add the expected values to `ENGINES` in `tests/verify.mjs`, plus a mechanics check for its motion.
 
+[`AGENTS.md`](AGENTS.md) has the full guide: required fields, level of detail, budgets and checks.
+
 ## Performance
 
 - Frames are drawn only when something changes. An idle page draws nothing.
