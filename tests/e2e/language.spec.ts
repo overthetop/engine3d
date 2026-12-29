@@ -74,10 +74,14 @@ for (const engine of Object.keys(EXPECTED)) {
       const { page } = view;
       const faults: string[] = [];
       const note = async (state: string) => {
-        await view.finishTransitions();
-        await page.waitForTimeout(60);
-        await view.finishTransitions();
-        const found = [...(await page.evaluate(panelFaults)), ...(await page.evaluate(textFaults))];
+        let found: string[] = [];
+        // The panels may still be on their way to a new place
+        for (let tries = 0; tries < 20; tries++) {
+          await page.waitForTimeout(60);
+          await view.finishTransitions();
+          found = [...(await page.evaluate(panelFaults)), ...(await page.evaluate(textFaults))];
+          if (!found.length) return;
+        }
         faults.push(...found.map((fault) => `${state}: ${fault}`));
       };
       await page.locator('#btnCycle').click();

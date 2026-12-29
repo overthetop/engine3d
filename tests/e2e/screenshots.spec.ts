@@ -21,12 +21,18 @@ const STATES: Record<string, State> = {
   crank: { explode: 0.5, select: 'crank' },
 };
 /** Another browser version smooths edges differently. */
-const TOLERANCE = { threshold: 0.2, maxDiffPixelRatio: 0.01 };
+const TOLERANCE = { threshold: 0.2, maxDiffPixelRatio: 0.01, timeout: 60_000 };
 
-/** Go to a state and draw exactly one picture of it, without panels: their fonts differ between computers. */
+/** The size of the panels depends on the fonts of the computer, and the camera makes room for them. */
+const INSET = { left: 0, right: 0, top: 60, bottom: 110 };
+
+/** Go to a state and draw exactly one picture of it, without panels. */
 async function drawStill(view: EnginePage, state: State): Promise<void> {
+  await view.run((app, inset) => {
+    app.ui.measure = () => inset;
+  }, INSET);
   await view.run((app, { explode = 0, xray = false, select = null }) => {
-    app.ui.inspector.setOpen(false);
+    app.layout();
     app.setExplode(explode);
     app.setXray(xray);
     if (select) app.select(select);

@@ -15,7 +15,7 @@ export class EngineTabs {
       const button = make('button');
       button.dataset.engine = id;
       button.innerHTML = `<svg class="i" viewBox="0 0 32 32">${icon}</svg>`;
-      button.append(make('span', [make('b'), make('small')]));
+      button.append(make('span', [make('b'), ' ', make('small')]));
       button.onclick = () => void commands.setEngine(id);
       this.root.append(button);
     }
