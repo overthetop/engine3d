@@ -2,6 +2,7 @@ import { Box3, type BufferGeometry, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { belt } from '../../src/modeling/belt';
 import * as Kit from '../../src/modeling/kit';
+import type { Vec2 } from '../../src/types';
 
 const sizeOf = (geometry: BufferGeometry) => {
   geometry.computeBoundingBox();
@@ -84,6 +85,48 @@ it('merge joins geometry, and boxUV covers it', () => {
   const merged = Kit.boxUV(Kit.merge([Kit.box(1, 1, 1, 0), Kit.at(Kit.box(1, 1, 1, 0), 2, 0, 0)]));
   expect(sizeOf(merged)).toEqual([3, 1, 1]);
   expect(merged.getAttribute('uv').count).toBe(merged.getAttribute('position').count);
+});
+
+describe('small hardware', () => {
+  it('hexagons have flat sides, and a chamfer only where one can see it', () => {
+    expect(sizeOf(Kit.hex(0.5, 1))[1]).toBe(1);
+    const triangles = (r: number) => values(Kit.hex(r, 0.05), 'position').length / 9;
+    expect(triangles(0.02)).toBe(24);
+    expect(triangles(0.06)).toBeGreaterThan(24);
+  });
+
+  it('springs are as wide and as long as asked for', () => {
+    const [x, y, z] = sizeOf(Kit.coil(0.5, 0.05, 2, 6, 200, 8));
+    expect(x).toBeCloseTo(1.1, 1);
+    expect(y).toBeCloseTo(2, 1);
+    expect(z).toBeCloseTo(1.1, 1);
+  });
+
+  it('aim() turns a piece from +Y to a direction, with its foot in place', () => {
+    const rod = Kit.aim(Kit.at(Kit.cyl(0.1, 2), 0, 1, 0), [5, 1, 0], [3, 0, 0]);
+    rod.computeBoundingBox();
+    expect(rod.boundingBox?.min.toArray().map((n) => Math.round(n * 10) / 10)).toEqual([5, 0.9, -0.1]);
+    expect(rod.boundingBox?.max.x).toBeCloseTo(7);
+  });
+
+  it('circle() spreads points evenly', () => {
+    const points = Kit.circle(4, 2, Math.PI / 2);
+    expect(points[0][1]).toBeCloseTo(2);
+    expect(points[1][0]).toBeCloseTo(-2);
+    expect(points.map(([x, y]) => Math.round(Math.hypot(x, y)))).toEqual([2, 2, 2, 2]);
+  });
+
+  const square: Vec2[] = [[0, 0], [4, 0], [4, 4], [0, 4]]; // prettier-ignore
+
+  it('inset() keeps the same distance on every side', () => {
+    expect(Kit.inset(square, 0.5)).toEqual([[0.5, 0.5], [3.5, 0.5], [3.5, 3.5], [0.5, 3.5]]); // prettier-ignore
+    expect(Kit.inset(square, -1)[0]).toEqual([-1, -1]);
+  });
+
+  it('along() walks the whole outline in equal steps', () => {
+    const points = Kit.along(square, 2);
+    expect(points).toEqual([[0, 0], [2, 0], [4, 0], [4, 2], [4, 4], [2, 4], [0, 4], [0, 2]]); // prettier-ignore
+  });
 });
 
 describe('belt', () => {

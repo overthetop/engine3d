@@ -1,4 +1,3 @@
-import { CatmullRomCurve3, TubeGeometry, Vector3 } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { VTwinMoving } from '../moving';
 import type { Part } from '../../../modeling/part';
@@ -21,14 +20,6 @@ export function valves(p: Part, moving: VTwinMoving): void {
       ],
       32,
     );
-  const coil = (R: number, w: number, n: number) => {
-    const q: Vector3[] = [];
-    for (let i = 0; i <= 64; i++) {
-      const a = (i / 64) * Math.PI * 2 * n;
-      q.push(new Vector3(Math.cos(a) * R, (i / 64) * 0.26, Math.sin(a) * R));
-    }
-    return new TubeGeometry(new CatmullRomCurve3(q), 84, w, 6).toNonIndexed();
-  };
   const keep = () =>
     Kit.at(
       Kit.lathe(
@@ -71,8 +62,8 @@ export function valves(p: Part, moving: VTwinMoving): void {
   moving.valves = {
     intake: p.instanced('steel', [valve(0.225), keep()], 2),
     exhaust: p.instanced('exvalve', [valve(0.19), keep()], 2),
-    spring: p.instanced('satin', [coil(0.118, 0.017, 4.5)], 4),
-    inner: p.instanced('blued', [coil(0.076, 0.012, 6)], 4),
+    spring: p.instanced('satin', [Kit.coil(0.118, 0.017, 0.29, 4.5, 84)], 4),
+    inner: p.instanced('blued', [Kit.coil(0.076, 0.012, 0.28, 6, 84)], 4),
     arm: p.instanced('forged', arm, 4),
     guide: p.instanced('bronze', [Kit.ring(0.036, 0.06, 0.3, 'y', 24)], 4),
     shaft: p.instanced('steel', [Kit.at(Kit.cyl(0.05, 1.02, 'x', 24), 0, 0, 0)], 2),

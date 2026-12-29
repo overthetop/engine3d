@@ -1,9 +1,11 @@
 import { Color, CylinderGeometry, InstancedMesh, Matrix4, MeshBasicMaterial } from 'three';
 import type { Assembly } from '../modeling/assembly';
-import { crankAt, CYCLE_DEG, type FourStrokeDims, sinceFiring, type Stroke, strokeOf } from './four-stroke';
+import { crankAt, CYCLE_DEG, type FourStrokeDims, sinceFiring, type Stroke, strokeOf, STROKES } from './four-stroke';
 import type { Motion, MotionEffect, MotionState } from './types';
 
 const RPM = 26;
+/** With more cylinders than this, the read-out lists the strokes, each with its cylinders. */
+const MAX_CHANNELS = 4;
 const GAS_COLORS: Record<Stroke, number> = {
   power: 0xff7a2a,
   exhaust: 0x7d8896,
@@ -16,16 +18,25 @@ export type BoreFrame = (cylinder: number) => Matrix4;
 
 /** Motion of a four-stroke piston engine: crank angle, the stroke of each cylinder, and gas in the bores. */
 export function fourStroke(dims: FourStrokeDims, bore: BoreFrame): Motion {
+  const cylinders = dims.tdcOffset.map((_, i) => i);
+  const byStroke = cylinders.length > MAX_CHANNELS;
   return {
     degreesPerSecond: RPM * 6,
     period: CYCLE_DEG * 2, // so that the camshaft and other slow parts do not jump
     stepsTitle: 'fourStrokes',
     channels: (t, text) => [
       t('crank'),
-      ...dims.tdcOffset.map((_, i) => text.cylinderNames?.[i] ?? t('cylinder', { n: i + 1 })),
+      ...(byStroke
+        ? STROKES.map((stroke) => t(stroke))
+        : cylinders.map((i) => text.cylinderNames?.[i] ?? t('cylinder', { n: i + 1 }))),
     ],
     read: (phase, channel, t) => {
       if (channel === 0) return { text: `${Math.floor(phase % CYCLE_DEG)}°` };
+      if (byStroke) {
+        const tone = STROKES[channel - 1];
+        const members = cylinders.filter((i) => strokeOf(dims, phase, i) === tone);
+        return { text: members.map((i) => i + 1).join(' · '), tone };
+      }
       const stroke = strokeOf(dims, phase, channel - 1);
       return { text: t(stroke), tone: stroke };
     },

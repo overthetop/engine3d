@@ -1,5 +1,9 @@
+import { Matrix4 } from 'three';
 import { describe, expect, it } from 'vitest';
+import type { EngineText } from '../../src/engines/types';
+import type { Translate } from '../../src/i18n/types';
 import { crankAt, type FourStrokeDims, lift, sinceFiring, strokeOf, valveLift } from '../../src/motion/four-stroke';
+import { fourStroke } from '../../src/motion/four-stroke-motion';
 
 const dims: FourStrokeDims = {
   crankR: 0.5,
@@ -53,5 +57,22 @@ describe('valves', () => {
     expect(valveLift(dims, 250, 0, false)).toBe(1);
     expect(valveLift(dims, 250, 0, true)).toBe(0);
     expect(valveLift(dims, 465, 0, true)).toBe(1);
+  });
+});
+
+describe('read-out', () => {
+  const t = ((key: string, values?: { n: number }) => (values ? `${key} ${values.n}` : key)) as Translate;
+  const rows = (tdcOffset: number[], phase: number) => {
+    const motion = fourStroke({ ...dims, tdcOffset }, () => new Matrix4());
+    return motion.channels(t, {} as EngineText).map((name, i) => `${name}: ${motion.read(phase, i, t).text}`);
+  };
+
+  it('shows the stroke of each cylinder', () => {
+    expect(rows([0, 360], 10)).toEqual(['crank: 10°', 'cylinder 1: power', 'cylinder 2: intake']);
+  });
+
+  it('lists the cylinders of each stroke when there are many of them', () => {
+    const six = [0, 480, 240, 600, 120, 360]; // fires 1-5-3-6-2-4
+    expect(rows(six, 130)).toEqual(['crank: 130°', 'power: 1 · 5', 'exhaust: 4', 'intake: 2 · 6', 'compression: 3']);
   });
 });
