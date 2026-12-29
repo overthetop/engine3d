@@ -1,0 +1,131 @@
+/* Theme defaults, fonts and shared elements */
+:root {
+  --bg-1: #131a26;
+  --bg-0: #0b0f17;
+  --panel: #101620;
+  --panel-2: #1b2432;
+  --line: #263145;
+  --line-2: #3c4a62;
+  --ink: #eef1f6;
+  --ink-2: #adb7c6;
+  --ink-3: #8793a6;
+  --accent: #f2a24b;
+  --accent-ink: #1c1206;
+  --rotating: #f2a24b;
+  --topend: #7fb4ea;
+  --fuel: #e88b72;
+  --block: #8fc7a8;
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Roboto Mono', Menlo, Consolas, monospace;
+  --sans: 'Inter', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', sans-serif;
+  --display:
+    'Bahnschrift', 'DIN Alternate', 'Avenir Next Condensed', 'Roboto Condensed', 'Inter Tight', 'Inter', var(--sans);
+  --flip: 1;
+  --gap: 20px;
+  --bar-h: 64px;
+  --index-w: 264px;
+  --drawer-w: 392px;
+  --dock-h: 64px;
+  --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+/* System fonts only: Latin first for figures, then the script's own faces */
+html:lang(bg) {
+  --display: 'Bahnschrift', 'Roboto Condensed', 'Inter Tight', var(--sans);
+}
+html:lang(ja) {
+  --sans:
+    'Inter', 'Segoe UI', -apple-system, Roboto, 'Hiragino Sans', 'Yu Gothic UI', Meiryo, 'Noto Sans JP',
+    'Noto Sans CJK JP', sans-serif;
+  --display: var(--sans);
+}
+html:lang(zh) {
+  --sans:
+    'Inter', 'Segoe UI', -apple-system, Roboto, 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC',
+    'Noto Sans CJK SC', sans-serif;
+  --display: var(--sans);
+}
+html:lang(ar) {
+  --sans:
+    'Segoe UI', -apple-system, 'SF Arabic', 'Geeza Pro', Roboto, 'Noto Sans Arabic', Tahoma, 'DejaVu Sans', sans-serif;
+  --display: var(--sans);
+}
+html[dir='rtl'] {
+  --flip: -1;
+}
+html[dir='rtl'] .flip {
+  transform: scaleX(-1);
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-0);
+  color: var(--ink);
+  font: 14px/1.5 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+[hidden] {
+  display: none !important;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+svg.i {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#stage {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  transition: opacity 0.28s;
+}
+#stage.swap {
+  opacity: 0;
+}
+#stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  outline: none;
+}
+#stage canvas.hot {
+  cursor: pointer;
+}
+.iconbtn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  color: var(--ink-2);
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.iconbtn:hover {
+  background: var(--panel-2);
+  color: var(--ink);
+}

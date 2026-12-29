@@ -1,0 +1,63 @@
+/* Read-out of the running engine */
+#strokes {
+  position: fixed;
+  z-index: 2;
+  left: var(--mid, 50%);
+  bottom: calc(var(--gap) + var(--dock-h) + 12px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(calc(var(--n, 4) * 106px + 70px), calc(var(--free, 100vw) - 2 * var(--gap)));
+  container-type: inline-size;
+  display: flex;
+  gap: 14px;
+  font-size: 12px;
+  transition: left 0.45s var(--ease);
+}
+#strokes div {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  padding-top: 7px;
+  border-top: 3px solid var(--sc, var(--line-2));
+}
+#strokes div:first-child {
+  flex: 0 0 52px;
+}
+#strokes b {
+  display: block;
+  font-weight: 450;
+  color: var(--ink-3);
+  line-height: 1.3;
+}
+#strokes span {
+  font-weight: 600;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+@container (max-width:470px) {
+  #strokes div:first-child {
+    display: none;
+  }
+  #strokes b,
+  #strokes span {
+    font-size: 11.5px;
+  }
+}
+@container (max-width:350px) {
+  #strokes b,
+  #strokes span {
+    font-size: 10.5px;
+    letter-spacing: -0.01em;
+  }
+}
+[data-stroke='Power'] {
+  --sc: #ff8b3d;
+}
+[data-stroke='Exhaust'] {
+  --sc: #8b95a5;
+}
+[data-stroke='Intake'] {
+  --sc: #5aa9ff;
+}
+[data-stroke='Compression'] {
+  --sc: #e2c14f;
+}

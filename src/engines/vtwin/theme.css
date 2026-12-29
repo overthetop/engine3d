@@ -1,0 +1,17 @@
+body[data-engine='vtwin'] {
+  --bg-1: #1b1a1c;
+  --bg-0: #0c0b0d;
+  --panel: #151416;
+  --panel-2: #232125;
+  --line: #322f35;
+  --line-2: #4d4952;
+  --ink: #f3f1f0;
+  --ink-2: #bbb5b6;
+  --ink-3: #958e90;
+  --accent: #ff6f4e;
+  --accent-ink: #1d0803;
+  --rotating: #ff8f6b;
+  --topend: #8dbbe6;
+  --fuel: #f0b65a;
+  --block: #a5bfae;
+}

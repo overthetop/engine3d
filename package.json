@@ -2,11 +2,27 @@
   "name": "engine3d",
   "private": true,
   "type": "module",
-  "description": "3D exploded inspector for a diesel inline-4 and a gasoline motorcycle V-twin. The app is index.html; this file only supports local serving and tests.",
-  "scripts": {
-    "start": "npx --yes http-server . -p 8080 -c-1",
-    "test": "node tests/verify.mjs",
-    "bench": "node tests/bench.mjs"
+  "description": "Engine Inspector: engines you can take apart in 3D, in the browser.",
+  "engines": {
+    "node": ">=22.18"
   },
-  "devDependencies": { "playwright": "1.63.0" }
+  "scripts": {},
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "@types/three": "0.180.0",
+    "@vitest/coverage-v8": "5.1.2",
+    "jsdom": "31.3.0",
+    "monocart-coverage-reports": "3.3.3",
+    "oxlint": "1.100.0",
+    "oxlint-tsgolint": "7.1.2000",
+    "prettier": "3.10.3",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
 }

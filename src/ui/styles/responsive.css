@@ -1,0 +1,212 @@
+/* Smaller screens. Must stay last */
+@media (max-width: 1439px) {
+  body.drawer #title::before {
+    display: none;
+  }
+  body.drawer #parts,
+  body.drawer #specs,
+  body.drawer #tagline {
+    display: none;
+  }
+  body.drawer #title {
+    bottom: auto;
+  }
+}
+@media (max-width: 1099px) {
+  #parts,
+  #specs,
+  #tagline {
+    display: none;
+  }
+  #title {
+    bottom: auto;
+    width: auto;
+    inset-inline-end: var(--gap);
+  }
+  body.drawer #title {
+    inset-inline-end: calc(var(--drawer-w) + var(--gap));
+  }
+  #title header {
+    justify-content: flex-start;
+  }
+  #title h1 {
+    flex: 0 1 auto;
+    font-size: 27px;
+  }
+  #pills {
+    margin-top: 10px;
+  }
+  #bar {
+    grid-template-columns: auto 1fr;
+  }
+  #bar .brand {
+    display: none;
+  }
+  #engines button {
+    padding-inline-end: 12px;
+  }
+  body.drawer #engines button {
+    gap: 7px;
+    padding-inline: 6px 9px;
+  }
+  body.drawer #engines button svg {
+    width: 24px;
+    height: 24px;
+  }
+  body.drawer #engines button b {
+    font-size: 13px;
+  }
+  html:not(:lang(en)) #title h1 {
+    font-size: 25px;
+  }
+}
+@media (max-width: 1099px) {
+  .lang {
+    width: 40px;
+  }
+  .lang svg {
+    inset-inline-start: 11px;
+  }
+  .lang select {
+    width: 100%;
+    padding: 0;
+    color: transparent;
+    font-size: 16px;
+  }
+}
+@media (max-width: 1439px) {
+  body.drawer .lang {
+    width: 40px;
+  }
+  body.drawer .lang svg {
+    inset-inline-start: 11px;
+  }
+  body.drawer .lang select {
+    width: 100%;
+    padding: 0;
+    color: transparent;
+  }
+}
+@media (max-width: 760px) {
+  :root {
+    --gap: 12px;
+    --bar-h: 62px;
+  }
+  #bar {
+    gap: 6px;
+  }
+  #engines button {
+    gap: 7px;
+    padding-inline: 6px 9px;
+  }
+  #engines button svg {
+    width: 24px;
+    height: 24px;
+  }
+  #engines button b {
+    font-size: 13px;
+  }
+  #engines button small {
+    display: none;
+  }
+  #help {
+    display: none;
+  }
+  body.drawer #bar,
+  body.drawer #title {
+    inset-inline-end: var(--gap);
+  }
+  body.drawer #bar {
+    inset-inline-end: 0;
+  }
+  #openDrawer {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+  #openDrawer span {
+    display: none;
+  }
+  .lang {
+    position: fixed;
+    top: calc(var(--bar-h) - 2px + env(safe-area-inset-top));
+    inset-inline-end: var(--gap);
+  }
+  #title {
+    top: calc(var(--bar-h) + 2px + env(safe-area-inset-top));
+  }
+  #title h1,
+  html:not(:lang(en)) #title h1 {
+    font-size: 22px;
+  }
+  #title header {
+    padding-inline-end: 46px;
+  }
+  #pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline-end: calc(var(--gap) * -1);
+  }
+  .pill {
+    height: 34px;
+    flex: none;
+  }
+  #strokes {
+    gap: 10px;
+  }
+  body.drawer #strokes {
+    display: none;
+  }
+  #drawer {
+    top: auto;
+    inset-inline: 0;
+    width: auto;
+    height: 46dvh;
+    bottom: calc(var(--gap) * 2 + var(--dock-h) + env(safe-area-inset-bottom));
+    border: 1px solid var(--line);
+    border-width: 1px 0;
+  }
+  #drawer.closed {
+    transform: translateY(calc(100% + var(--dock-h) + 60px));
+  }
+  #drawer .top {
+    padding-block: 14px 10px;
+    padding-inline: 18px 10px;
+  }
+  #drawer h2 {
+    font-size: 21px;
+  }
+  #body {
+    padding: 0 18px 16px;
+  }
+  #drawer footer {
+    padding: 8px 12px;
+  }
+  #leader text {
+    display: none;
+  }
+}
+@media (max-height: 500px) {
+  #engines button small {
+    display: none;
+  }
+  #title header .iconbtn {
+    display: none;
+  }
+  #pills {
+    display: none;
+  }
+  #title h1 {
+    font-size: 20px;
+  }
+  :root {
+    --bar-h: 56px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}
