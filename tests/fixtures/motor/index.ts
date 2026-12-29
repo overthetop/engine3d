@@ -65,6 +65,7 @@ export default defineEngine({
   accent: 0x6fd0c0,
   backdrop: { inner: '#1c2a2a', mid: '#121c1c', outer: '#0a1010' },
   view: [40, 15],
+  mmPerUnit: 50,
   heroes: ['stator', 'rotor', 'cap', 'plug'],
   catalog,
   motion,

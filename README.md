@@ -38,7 +38,7 @@ To host it yourself, run `npm run build` and upload the folder `dist` to any sta
 
 | Input                      | Action                                                                                                     |
 | -------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Engine tabs, `E`           | Switch engine                                                                                              |
+| Engine menu, `E`           | Switch engine                                                                                              |
 | Globe menu                 | Change language                                                                                            |
 | Drag / scroll / right-drag | Orbit / zoom / pan                                                                                         |
 | Click a part               | Select it, frame it and open the inspector                                                                 |
@@ -101,7 +101,7 @@ To change a part's text, edit `text/en.ts` in the engine's folder and the five t
 ### Add another engine
 
 1. Copy the structure of an engine folder, such as `src/engines/vtwin`. For an engine without cylinders, start from `tests/fixtures/motor`.
-2. Add one line to `src/engines/registry.ts`. The tab, parts list, read-out and direct link follow from that.
+2. Add one line to `src/engines/registry.ts`. The menu entry, parts list, read-out and direct link follow from that.
 3. Run `npm run types`. The compiler lists every part, text and translation that is still missing.
 4. Add the expected values to `tests/engines/expected.ts`, and a test for its mechanics.
 

@@ -51,6 +51,12 @@ export class EnginePage {
     await this.idle();
   }
 
+  /** Pick an engine in the menu. */
+  async choose(engine: string): Promise<void> {
+    await this.page.locator('#engine').click();
+    await this.page.locator(`#engines [data-engine=${engine}]`).click();
+  }
+
   async explode(percent: number): Promise<void> {
     await this.page.locator('#explode').fill(String(percent));
     await this.idle();

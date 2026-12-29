@@ -2,7 +2,7 @@
 
 /** Panels that leave the screen or cover each other. */
 export function panelFaults(): string[] {
-  const names = ['#title', '#engines', '#dock', '#drawer', '#openDrawer', '#strokes'];
+  const names = ['#title', '#engine', '#dock', '#drawer', '#openDrawer', '#strokes'];
   const panels = names.flatMap((name) => {
     const element = document.querySelector(name);
     const visible = element?.getClientRects().length && getComputedStyle(element).visibility !== 'hidden';
@@ -11,6 +11,10 @@ export function panelFaults(): string[] {
   const faults = panels
     .filter(({ box }) => box.left < -1 || box.right > innerWidth + 1 || box.top < -1 || box.bottom > innerHeight + 1)
     .map(({ name }) => `${name} is off the screen`);
+  const menu = document.querySelector('#engines:popover-open')?.getBoundingClientRect();
+  if (menu && (menu.left < 0 || menu.right > innerWidth || menu.bottom > innerHeight)) {
+    faults.push('the engine menu is off the screen');
+  }
   panels.forEach(({ name, box: a }, i) => {
     for (const { name: other, box: b } of panels.slice(i + 1)) {
       const apart = a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1;
@@ -23,18 +27,19 @@ export function panelFaults(): string[] {
 
 /** Text wider than its box, or the language menu touching a neighbor. */
 export function textFaults(): string[] {
-  const TEXTS = `h1, h2, h3, #tagline, #specs, #specs dt, #specs dd, .pill, #parts, #parts button, #engines button,
+  const TEXTS = `h1, h2, h3, #tagline, #specs, #specs dt, #specs dd, .pill, #parts, #parts button, #engine, #engine b, #engine small, #engines button,
     #engines b, #engines small, #openDrawer, .brand, #dock .in, .group.main, .group.tools, #dock label, .presets,
     .presets button, .tool, #strokes b, #strokes span, #body, #drawer .top, .tags, .tags span, .readout, .readout dd,
     footer, #count`;
   const BOXES = {
     '#dock .in': '#dock button, #dock label, #dock input, #dock output',
+    '#engine': '#engine span',
     '#engines': '#engines span',
     footer: 'footer *',
     '#strokes': '#strokes b, #strokes span',
     '#title': '#title h1, #title dd, #title .iconbtn',
   };
-  const BESIDE_MENU = '#engineName, #collapseTitle, #engines, #openDrawer, #help, .pill, .brand, #drawer';
+  const BESIDE_MENU = '#engineName, #collapseTitle, #engine, #openDrawer, #help, .pill, .brand, #drawer';
   const all = (selector: string) =>
     [...document.querySelectorAll<HTMLElement>(selector)].filter(
       (element) => element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden',

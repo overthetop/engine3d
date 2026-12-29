@@ -13,6 +13,7 @@ export class Shortcuts {
 
   constructor(
     private readonly context: UiContext,
+    private readonly isMenuOpen: () => boolean,
     private readonly closeInspector: () => void,
   ) {
     byId('help').onclick = () => this.dialog.showModal();
@@ -69,7 +70,11 @@ export class Shortcuts {
       r: () => commands.resetView(),
       e: () => void commands.nextEngine(),
       '?': () => this.dialog.showModal(),
-      escape: () => (state.selected ? commands.select(null) : this.closeInspector()),
+      escape: () => {
+        if (this.isMenuOpen()) return; // the browser closes the menu
+        if (state.selected) commands.select(null);
+        else this.closeInspector();
+      },
     };
     if (digit > FILTERS.length) commands.select(state.assembly.engine.heroes[digit - FILTERS.length - 1]);
     else if (digit) commands.setFilter(FILTERS[digit - 1]);

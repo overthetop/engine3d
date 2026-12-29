@@ -54,20 +54,20 @@ The linter enforces this order. Types may be imported from anywhere above, code 
 
 An engine folder:
 
-| File                   | Content                                                                                |
-| ---------------------- | -------------------------------------------------------------------------------------- |
-| `entry.ts`             | Id, icon, tab text, and how to load the rest. The only file in the first download      |
-| `index.ts`             | `defineEngine({...})`: colors, home view, heroes, motion, and a builder for every part |
-| `catalog.ts`           | Part data: explode path, pivot, view, what hides it                                    |
-| `dims.ts`              | Dimensions and timing                                                                  |
-| `parts/<id>.ts`        | One function that builds one part                                                      |
-| `moving.ts`, `pose.ts` | The pieces that move, and where they are at any phase                                  |
-| `text/<language>.ts`   | All text of the engine in one language                                                 |
-| `theme.css`            | Colors of the page                                                                     |
+| File                   | Content                                                                                          |
+| ---------------------- | ------------------------------------------------------------------------------------------------ |
+| `entry.ts`             | Id, icon, name in the engine menu, and how to load the rest. The only file in the first download |
+| `index.ts`             | `defineEngine({...})`: colors, home view, heroes, motion, and a builder for every part           |
+| `catalog.ts`           | Part data: explode path, pivot, view, what hides it                                              |
+| `dims.ts`              | Dimensions and timing                                                                            |
+| `parts/<id>.ts`        | One function that builds one part                                                                |
+| `moving.ts`, `pose.ts` | The pieces that move, and where they are at any phase                                            |
+| `text/<language>.ts`   | All text of the engine in one language                                                           |
+| `theme.css`            | Colors of the page                                                                               |
 
 **Conventions**
 
-- 1 unit = 100 mm. The crankshaft runs along Z at the origin, and +Y is up. Keep geometry within ±8 units on each axis, or `Kit.crease` breaks.
+- 1 unit = 100 mm. An engine too large for that sets `mmPerUnit`, and the inspector shows real distances. The crankshaft runs along Z at the origin, and +Y is up. Keep geometry within ±8 units on each axis, or `Kit.crease` breaks.
 - Write geometry in engine coordinates. `Part` handles the pivot.
 - `phase` is the angle of the motion in degrees; for a four-stroke engine, crank angle from 0 to 720. `explode` goes from 0 to 1.
 - `window.__engine` is the running `App`, for tests and debugging.
@@ -108,7 +108,7 @@ Interface text is in `src/i18n/ui/`, engine text in `src/engines/<id>/text/`. En
 - **Never write visible text in code or HTML.** Use `t('key')`, or `data-text`, `data-label` (`aria-label`) and `data-tip` (`title`) on the element, and add the key to all six files.
 - **Change all languages together.** An edit to an English text changes the other five in the same commit.
 - **Translate the meaning, not the words.** Use the terms a mechanic in that language uses. Keep every figure, and use that language's decimal mark, units and quotation marks. Text that names a control must match its label.
-- **Keep names short.** Tabs, filters, stroke names and dock buttons have little room.
+- **Keep names short.** The engine menu, filters, stroke names and dock buttons have little room.
 - **Layout goes both ways.** Use logical CSS (`margin-inline`, `inset-inline-start`, `text-align: start`), `var(--flip)` for transforms and gradients, and the class `flip` for icons that point sideways.
 - **System fonts only.** Each script has its own `html:lang()` font stack.
 - A language change must not rebuild geometry or lose the selection, filter or explode position.
@@ -132,11 +132,11 @@ For any other engine, check the same kind of facts, such as speeds, ratios, blad
 
 ### 2. Create the folder
 
-- **`entry.ts`:** id, tab text in six languages, and an icon on a 32 × 32 grid in the style of the others.
+- **`entry.ts`:** id, name and note for the engine menu in six languages, and an icon on a 32 × 32 grid in the style of the others.
 - **`theme.css`:** a `body[data-engine='boxer']` rule that is clearly different from the others, with readable contrast. The accessibility tests check it.
 - **`index.ts`:** `defineEngine({...})`. `heroes` are four part ids for keys `6`–`9`. Set `bankDeg` only for a V engine with two banks.
 - **Filters:** the subsystem ids are always `rotating`, `topend`, `fuel` and `block`, and all four must have parts. The engine's text gives them labels that fit, such as "Combustor" or "Windings".
-- **`registry.ts`:** add the entry to `ENGINES`. The tab, `#boxer` link, parts list, specs, read-out and `E` key then work by themselves.
+- **`registry.ts`:** add the entry to `ENGINES`. The menu entry, `#boxer` link, parts list, specs, read-out and `E` key then work by themselves.
 
 ### 3. Write the catalog and text
 
@@ -216,7 +216,6 @@ If you exceed it, merge more and cut hidden detail. Do not raise the limit.
 
 ### 8. Update the shared pieces
 
-- **Tabs:** two engines nearly fill the tab bar on a 390 px phone. A third needs a layout change there.
 - **Description:** `description` in every file of `src/i18n/ui/` names the engines.
 - **`README.md`:** the comparison table, parts list, figures from `npm run bench`, and three screenshots in `docs/`.
 - CI needs no change.

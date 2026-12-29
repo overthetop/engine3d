@@ -1,4 +1,4 @@
-import type { EngineEntry, EngineText, TabText } from '../engines/types';
+import type { EngineEntry, EngineText, EngineLabel } from '../engines/types';
 import { LANGUAGES, type LanguageId, markLanguage } from './languages';
 import type { ListKey, Translate, UiText } from './types';
 import { ar } from './ui/ar';
@@ -44,8 +44,8 @@ export class I18n {
     return UI[this.current][key];
   };
 
-  tab(engineId: string): TabText {
-    return this.entry(engineId).tabs[this.current];
+  label(engineId: string): EngineLabel {
+    return this.entry(engineId).labels[this.current];
   }
 
   /** Text of an engine, which must be loaded. */

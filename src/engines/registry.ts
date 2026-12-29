@@ -2,5 +2,5 @@ import { diesel } from './diesel/entry';
 import type { EngineEntry } from './types';
 import { vtwin } from './vtwin/entry';
 
-/** Every engine on the page, in the order of the tabs. The first one opens by default. */
+/** Every engine on the page, in the order of the menu. The first one opens by default. */
 export const ENGINES: readonly EngineEntry[] = [diesel, vtwin];

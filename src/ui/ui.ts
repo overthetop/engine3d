@@ -3,7 +3,7 @@ import type { Part } from '../modeling/part';
 import type { Inset } from '../scene/camera-rig';
 import { Dock } from './dock';
 import { byId } from './dom';
-import { EngineTabs } from './engine-tabs';
+import { EngineMenu } from './engine-menu';
 import { IndexPanel } from './index-panel';
 import { Inspector } from './inspector';
 import { LanguageMenu } from './language-menu';
@@ -20,7 +20,7 @@ export class Ui {
   readonly inspector: Inspector;
   readonly readout: Readout;
   readonly dock: Dock;
-  private readonly tabs: EngineTabs;
+  private readonly menu: EngineMenu;
   private readonly index: IndexPanel;
   private readonly languages: LanguageMenu;
   private readonly shortcuts: Shortcuts;
@@ -32,13 +32,17 @@ export class Ui {
     private readonly context: UiContext,
     engines: readonly EngineEntry[],
   ) {
-    this.tabs = new EngineTabs(context, context.i18n, engines);
+    this.menu = new EngineMenu(context, engines);
     this.index = new IndexPanel(context);
     this.dock = new Dock(context);
     this.readout = new Readout(context);
     this.inspector = new Inspector(context);
     this.languages = new LanguageMenu(context.commands);
-    this.shortcuts = new Shortcuts(context, () => this.inspector.setOpen(false));
+    this.shortcuts = new Shortcuts(
+      context,
+      () => this.menu.open,
+      () => this.inspector.setOpen(false),
+    );
     new ResizeObserver(() => {
       this.syncDock();
       context.commands.layout();
@@ -50,7 +54,6 @@ export class Ui {
     const { i18n } = this.context;
     fillStaticText(i18n);
     this.languages.setLanguage(i18n.language);
-    this.tabs.setLanguage();
     this.shortcuts.setLanguage(i18n);
     this.updateEngine(true);
     this.syncDock();
@@ -59,7 +62,7 @@ export class Ui {
   updateEngine(keepScroll = false): void {
     const { id } = this.context.state.assembly.engine;
     document.body.dataset.engine = id;
-    this.tabs.setEngine(id);
+    this.menu.update(id);
     this.index.setEngine();
     this.readout.setEngine();
     this.inspector.render(keepScroll);

@@ -23,6 +23,9 @@ for (const engine of Object.keys(EXPECTED)) {
         expect(await violations(view), state).toEqual([]);
       };
       await check('at the start');
+      await view.page.locator('#engine').click();
+      await check('with the engine menu open');
+      await view.page.keyboard.press('Escape');
       await view.page.locator('#btnCycle').click();
       await view.page.locator('#openDrawer').click();
       await check('with the inspector open and the engine running');

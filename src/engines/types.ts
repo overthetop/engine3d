@@ -36,18 +36,18 @@ export interface EngineText<PartId extends string = string> {
   parts: Readonly<Record<PartId, PartText>>;
 }
 
-export interface TabText {
+export interface EngineLabel {
   name: string;
   note: string;
 }
 
-/** The small part of an engine that every page needs: its tab, and how to load the rest. */
+/** The small part of an engine that every page needs: its name in the menu, and how to load the rest. */
 export interface EngineEntry {
   /** Lower case. Also the link (#id) and the theme (body[data-engine=id]). */
   id: string;
   /** SVG content on a 32 × 32 grid. */
   icon: string;
-  tabs: Readonly<Record<LanguageId, TabText>>;
+  labels: Readonly<Record<LanguageId, EngineLabel>>;
   load: () => Promise<{ default: EngineDefinition }>;
   text: Readonly<Record<LanguageId, () => Promise<{ default: EngineText }>>>;
 }
@@ -71,6 +71,8 @@ export interface EngineDefinition {
   view: readonly [azimuth: number, elevation: number];
   /** Parts for keys 6 to 9. */
   heroes: readonly [string, string, string, string];
+  /** Real size of one unit. Leave out for 100 mm; a large engine is modeled smaller to fit. */
+  mmPerUnit?: number;
   /** Half the angle between two cylinder banks, in degrees. Leave out if there are none. */
   bankDeg?: number;
   catalog: readonly PartDefinition[];
