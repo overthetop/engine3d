@@ -1,0 +1,17 @@
+body[data-engine='ship'] {
+  --bg-1: #10222a;
+  --bg-0: #071116;
+  --panel: #0d1b22;
+  --panel-2: #17303a;
+  --line: #24424d;
+  --line-2: #3d6470;
+  --ink: #eef6f6;
+  --ink-2: #aec5c9;
+  --ink-3: #86a2a8;
+  --accent: #4fd3c4;
+  --accent-ink: #04211e;
+  --rotating: #f2a07b;
+  --topend: #8fc4ee;
+  --fuel: #ecc368;
+  --block: #8ed0b0;
+}
