@@ -24,14 +24,14 @@ export const STROKES = ['power', 'exhaust', 'intake', 'compression'] as const;
 export type Stroke = (typeof STROKES)[number];
 
 /** Degrees since this cylinder last fired, 0 to 720. */
-export const sinceFiring = (dims: FourStrokeDims, phase: number, cylinder: number): number =>
+export const sinceFiring = (dims: Pick<FourStrokeDims, 'tdcOffset'>, phase: number, cylinder: number): number =>
   wrap(phase - dims.tdcOffset[cylinder], CYCLE_DEG);
 
 export const strokeOf = (dims: FourStrokeDims, phase: number, cylinder: number): Stroke =>
   STROKES[Math.floor(sinceFiring(dims, phase, cylinder) / 180) % 4];
 
 /** Crankpin (x, y), height of the piston pin, and tilt of the rod, in the frame of the cylinder's bore. */
-export function crankAt(dims: FourStrokeDims, phase: number, cylinder: number) {
+export function crankAt(dims: Pick<FourStrokeDims, 'crankR' | 'rodL' | 'tdcOffset'>, phase: number, cylinder: number) {
   const { crankR: r, rodL: l } = dims;
   const a = sinceFiring(dims, phase, cylinder) * RAD;
   const x = r * Math.sin(a);

@@ -42,7 +42,7 @@ If Chromium is missing, run `npx playwright install chromium`. A failed browser 
 | `src/ui/`                | One class per panel, and the style sheets. Reads `AppState`, calls `Commands`                      | `i18n`, types of the rest             |
 | `src/scene/`             | Camera, explosion, X-ray, outline, shading. `Viewer` ties them together                            | `modeling`, `motion` types            |
 | `src/engines/`           | `registry.ts` lists the engines. **One folder per engine**                                         | `modeling`, `motion`                  |
-| `src/motion/`            | `Motion`, the interface for how an engine runs, and the four-stroke version of it                  | `modeling`                            |
+| `src/motion/`            | `Motion`, the interface for how an engine runs, and its four-stroke and two-stroke versions        | `modeling`                            |
 | `src/modeling/`          | `Kit` (geometry helpers), finishes and shader, `Part`, `Assembly`                                  | `math.ts`                             |
 | `src/i18n/`              | Languages, text lookup, and the interface text in `ui/`                                            | nothing, types only                   |
 | `tests/unit/`            | Shared code, module by module                                                                      |                                       |
@@ -86,7 +86,7 @@ An engine folder:
 
 - **One reason to change.** A file does one thing, and its name says what. A panel does not touch the scene, and an engine does not touch the page. The linter stops files over 450 lines and functions with more than 15 branches.
 - **Open to extension.** A new engine is a new folder and one line in `registry.ts`. Shared code never names an engine and never asks which one it is. If an engine needs something new, add an optional field to `PartDefinition`, `EngineDefinition` or `Motion`, and handle it for all of them.
-- **Substitutable.** Every engine passes the same tests in `tests/engines/contract.test.ts` and `tests/e2e/`. Nothing outside `src/motion/four-stroke*.ts` and the piston engines may assume cylinders, strokes or a crankshaft.
+- **Substitutable.** Every engine passes the same tests in `tests/engines/contract.test.ts` and `tests/e2e/`. Nothing outside `four-stroke*.ts`, `two-stroke*.ts`, `gas.ts` and `cylinder-readout.ts` in `src/motion/` and the piston engines may assume cylinders, strokes or a crankshaft.
 - **Small interfaces.** Panels receive `AppState` and `Commands`, not `App`. A function asks for the values it uses, not for the object that has them.
 - **Depend on types, not on parts of the page.** Pass collaborators to the constructor. Code that computes takes numbers and returns numbers, so that a test needs no browser.
 
@@ -177,7 +177,7 @@ Each file in `parts/` exports a function `(p, moving)`:
 
 ### 5. Make it move
 
-- **`motion`:** use `fourStroke(dims, bore)` for a four-stroke engine. For anything else, implement `Motion` from `src/motion/types.ts`: speed, period, and what the read-out shows. `createEffect` draws what only shows while it runs, such as gas or a flame. New read-out words and tones go in all six files of `src/i18n/ui/` and in `readout.css`.
+- **`motion`:** use `fourStroke(dims, bore)` for a four-stroke engine, and `twoStroke(cycle, chamber)` for a two-stroke one with ports. For anything else, implement `Motion` from `src/motion/types.ts`: speed, period, and what the read-out shows. `createEffect` draws what only shows while it runs, such as gas or a flame. New read-out words and tones go in all six files of `src/i18n/ui/` and in `readout.css`.
 - **`createPose(moving, parts)`** returns `(phase, explode) => void`, which places every moving piece. Allocate nothing in it per frame: reuse matrices and vectors, and set `instanceMatrix.needsUpdate`. Pass `lateral(explode, 1)` for instanced parts marked `bank`, as the V-twin does, or they will not follow their cylinder.
 
 ### 6. Level of detail

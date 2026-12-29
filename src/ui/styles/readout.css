@@ -55,7 +55,8 @@
 [data-tone='exhaust'] {
   --sc: #8b95a5;
 }
-[data-tone='intake'] {
+[data-tone='intake'],
+[data-tone='scavenge'] {
   --sc: #5aa9ff;
 }
 [data-tone='compression'] {
