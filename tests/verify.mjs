@@ -11,7 +11,7 @@ const ENGINES = {
   diesel: { parts: 23, title: 'Inline-4 Turbo Diesel', heroes: ['pistons', 'crank', 'injectors', 'intake'], strokes: 'Cylinder 1Power,Cylinder 2Exhaust,Cylinder 3Compression,Cylinder 4Intake' },
   vtwin: { parts: 19, title: 'Air-Cooled V-Twin', heroes: ['cylinders', 'crank', 'ignition', 'gearbox'], strokes: 'FrontPower,RearIntake' },
 };
-const PER_ENGINE = ['select', 'controls', 'drift', 'responsive', 'load', 'failure', 'mechanics'], ALL = ['switch', ...PER_ENGINE.flatMap((g) => Object.keys(ENGINES).map((e) => `${g}:${e}`))];
+const PER_ENGINE = ['select', 'controls', 'drift', 'responsive', 'load', 'failure', 'mechanics', 'language'], ALL = ['switch', ...PER_ENGINE.flatMap((g) => Object.keys(ENGINES).map((e) => `${g}:${e}`))];
 const args = process.argv.slice(2), only = args.length ? ALL.filter((n) => args.some((a) => n === a || n.split(':')[0] === a)) : ALL; if (!only.length) { console.log(`Unknown group. Choose from: ${ALL.join(', ')}`); process.exit(1); }
 
 // More than one group: run each in its own process, three at a time
@@ -43,6 +43,24 @@ const mute = (page) => page.evaluate(() => { const r = __engine.renderer; r._dra
 const idle = (page) => page.waitForFunction(() => !__engine.raf && !__engine.dirty, null, { polling: 50 });
 const draw = (page) => page.evaluate(() => { const r = __engine.renderer; r.render = r._draw; r.render(__engine.scene, __engine.camera); r.render = () => {}; });
 const seats = (page) => page.evaluate(() => __engine.asm.parts.filter((p) => { const g = p.group, u = g.userData; return !(g.position.equals(u.assembledPos) && g.quaternion.equals(u.assembledQuat) && (p.banks ?? []).every((b) => b.position.x === 0)); }).map((p) => p.id));
+
+/** Panels that leave the screen or cover each other. */
+const panels = (page) => page.evaluate(() => { const vis = (s) => { const e = document.querySelector(s); return e && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' ? e.getBoundingClientRect() : null; };
+        const bad = [], R = {}; for (const s of ['#title', '#engines', '#dock', '#drawer', '#openDrawer', '#strokes']) { const r = R[s] = vis(s); if (r && (r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1)) bad.push(`${s} off screen`); }
+        const k = Object.entries(R).filter(([, r]) => r); k.forEach(([a, p], i) => k.slice(i + 1).forEach(([b, q]) => { if (p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom - 1 && q.top < p.bottom - 1) bad.push(`${a} overlaps ${b}`); })); if (document.documentElement.scrollWidth > innerWidth) bad.push('page scrolls sideways'); return bad; });
+/** Text wider than its box, or the language menu touching a neighbor. */
+const clipped = (page) => page.evaluate(() => {
+  const bad = [], seen = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden', name = (e) => `${e.id || e.className || e.tagName}: ${e.textContent.trim().slice(0, 24)}`;
+  for (const e of document.querySelectorAll('h1, h2, h3, #tagline, #specs, #specs dt, #specs dd, .pill, #parts, #parts button, #engines button, #engines b, #engines small, #openDrawer, .brand, #dock .in, .group.main, .group.tools, #dock label, .presets, .presets button, .tool, #strokes b, #strokes span, #body, #drawer .top, .tags, .tags span, .readout, .readout dd, footer, #count')) if (seen(e) && e.scrollWidth > e.clientWidth + 1 && e.clientWidth) bad.push(`${name(e)} is cut off`);
+  for (const [box, items] of [['#dock .in', '#dock button, #dock label, #dock input, #dock output'], ['#engines', '#engines span'], ['footer', 'footer *'], ['#strokes', '#strokes b, #strokes span'], ['#title', '#title h1, #title dd, #title .iconbtn']]) {
+    const r = document.querySelector(box).getBoundingClientRect(); for (const e of document.querySelectorAll(items)) { if (!seen(e)) continue; const range = document.createRange(); range.selectNodeContents(e); for (const q of [e.getBoundingClientRect(), range.getBoundingClientRect()]) if (q.width && (q.left < r.left - 1 || q.right > r.right + 1)) bad.push(`${name(e)} sticks out of ${box}`); } }
+  const cells = [...document.querySelectorAll('#strokes div')].filter(seen).map((d) => [d.getBoundingClientRect(), ...[...d.children].map((c) => { const g = document.createRange(); g.selectNodeContents(c); return g.getBoundingClientRect(); })]); if (cells.some(([d, ...t]) => t.some((q) => q.left < d.left - 1 || q.right > d.right + 1))) bad.push('stroke names run into each other');
+  const m = document.querySelector('.lang').getBoundingClientRect(); if (m.left < 0 || m.right > innerWidth || !m.width) bad.push('language menu off screen');
+  for (const e of document.querySelectorAll('#engineName, #collapseTitle, #engines, #openDrawer, #help, .pill, .brand, #drawer')) { if (!seen(e)) continue; const q = e.getBoundingClientRect(); if (q.left < m.right - 1 && m.left < q.right - 1 && q.top < m.bottom - 1 && m.top < q.bottom - 1) bad.push(`language menu covers ${name(e)}`); }
+  return [...new Set(bad)];
+});
+
+const LANGUAGES = { en: ['en', 'ltr'], bg: ['bg', 'ltr'], ja: ['ja', 'ltr'], zh: ['zh-Hans', 'ltr'], ar: ['ar', 'rtl'], de: ['de', 'ltr'] };
 
 const groups = {
   async load() {
@@ -179,11 +197,57 @@ const groups = {
     const { page } = await launch(); await page.evaluate(() => __engine.renderer.forceContextLoss()); await page.waitForSelector('.diag'); check('context lost: diagnostic shown', (await page.locator('.diag h2').textContent()) === 'The graphics context was lost');
     await page.evaluate(() => __engine.renderer.forceContextRestore()); await page.waitForFunction(() => document.querySelector('#cover').classList.contains('done')); const n = await page.evaluate(() => __engine.perf.frames); await page.keyboard.press('x'); await page.waitForFunction((n) => __engine.perf.frames > n + 1, n); check('context restored: rendering resumes', true); await page.close();
   },
+  async language() {
+    const { page, log } = await launch({ to: `${url}?dpr=1&ao=0#${id}`, w: 1500, h: 900 }); await mute(page);
+    check('all six languages are offered, English first', JSON.stringify(await page.evaluate(() => [...document.querySelector('#lang').options].map((o) => o.value))) === JSON.stringify(Object.keys(LANGUAGES)));
+    // The text itself
+    const text = await page.evaluate((id) => {
+      const bad = [], read = (l) => JSON.parse(document.querySelector(`script[data-lang=${l}]`).textContent), en = read('en').ui, script = { bg: /[а-яА-Я]/, ja: /[ぁ-んァ-ヶ一-龠]/, zh: /[一-龠]/, ar: /[ء-ي]/ };
+      const leaves = (v, k = '') => v && typeof v === 'object' ? Object.entries(v).flatMap(([n, x]) => leaves(x, `${k}.${n}`)) : [[k, v]];
+      // Decimal and thousands marks differ by language, and small numbers are often written as words, so compare the digits of 10 and up
+      const figures = (t) => (String(t).replace(/(?<=\d)[.,\s\u00a0](?=\d)/g, '').match(/\d+/g) ?? []), shared = /^(\.colon|\.gap|\.keyEsc|\.benchCols\.[1-4]|\.name|\.tabNote)$/;
+      const compare = (l, where, source, target) => { const A = leaves(source), B = new Map(leaves(target)); if (A.length !== B.size) bad.push(`${l} ${where}: ${B.size} texts instead of ${A.length}`);
+        for (const [k, a] of A) { const b = B.get(k); if (typeof b !== 'string' || (!b.trim() && a.trim() && k !== '.gap')) { bad.push(`${l} ${where}${k} is missing`); continue; }
+          if (JSON.stringify((a.match(/\{\w+\}/g) ?? []).sort()) !== JSON.stringify((b.match(/\{\w+\}/g) ?? []).sort())) bad.push(`${l} ${where}${k}: placeholders differ`);
+          const have = figures(b); for (const f of figures(a)) if (f >= 10 && !have.includes(f)) bad.push(`${l} ${where}${k}: figure ${f} is gone`);
+          if (/[a-z]{4}/i.test(a) && !shared.test(k) && (l === 'de' ? a === b && a.includes(' ') : !script[l].test(b) && /[a-z]{3}/.test(b))) bad.push(`${l} ${where}${k} is not translated: ${b}`); } };
+      const pick = (g, subs) => ({ tab: g.tab, tabNote: g.tabNote, name: g.name, tagline: g.tagline, specs: g.specs, subsystems: subs, noteTitle: g.noteTitle, ...(g.cylinderNames ? { cylinderNames: g.cylinderNames } : {}), primer: g.primer });
+      const E = __engine.asm.engine, cat = Object.fromEntries(E.catalog.map((p) => [p.id, [p.name, p.material, p.what, p.purpose, p.note, p.wear]]));
+      for (const l of Object.keys(script).concat('de')) { const d = read(l), g = d.engines[id]; compare(l, 'ui', en, d.ui); compare(l, id, pick(E, Object.values(E.subsystems)), pick(g, g.subsystems)); compare(l, `${id} parts`, cat, g.parts); if (Object.keys(g.parts).join() !== Object.keys(cat).join()) bad.push(`${l}: parts are in a different order`); }
+      return bad;
+    }, id); check('every text exists in every language, with the same figures', !text.length, text.slice(0, 12).join('; '));
+    // Switching live
+    await page.keyboard.press('7'); await page.keyboard.press('2'); await page.locator('[data-preset="50"]').click(); await idle(page); const state = () => page.evaluate(() => JSON.stringify([__engine.selected?.id, __engine.cutaway.filter, __engine.explosion.value, document.querySelector('.pill[aria-pressed=true]').dataset.sub, document.querySelector('#parts [aria-current]')?.dataset.part, Object.keys(__engine.built).length, __engine.renderer.info.memory.geometries])), was = await state();
+    for (const [l, [tag, dir]] of Object.entries(LANGUAGES).reverse()) {
+      await page.locator('#lang').selectOption(l); await idle(page);
+      const r = await page.evaluate(() => { const e = __engine, T = e.i18n.part(e.asm.engine.id, e.selected.id), q = (s) => document.querySelector(s).textContent, F = document.querySelector('#drawer').getBoundingClientRect(), C = document.querySelector('#title').getBoundingClientRect(); return { tag: document.documentElement.lang, dir: document.documentElement.dir, name: q('#partName') === T.name && q('#parts [aria-current]') === T.name && q('#leader text').replace(/[\u2066-\u2069]/g, '') === T.name && q('#body').includes(T.what) && document.title.startsWith(q('#engineName')), sides: F.left < C.left, blank: [...document.querySelectorAll('[data-text],[data-label],[data-tip]')].filter((n) => (n.dataset.text && !n.textContent) || (n.dataset.label && !n.getAttribute('aria-label')) || (n.dataset.tip && !n.title)).length }; });
+      const now = await state(); check(`${l}: switches live and keeps the selection, filter and explode state`, r.tag === tag && r.dir === dir && r.name && !r.blank && r.sides === (dir === 'rtl') && now === was, now === was ? JSON.stringify(r) : `${was} → ${now}`);
+    }
+    // Every size, with the longest texts
+    await page.evaluate(() => { __engine.select(null); __engine.setFilter('all'); __engine.setExplode(0); }); await page.locator('#btnCycle').click(); const faults = {};
+    for (const [w, h] of [[1920, 1080], [1280, 760], [1024, 768], [820, 1180], [390, 844], [360, 740], [844, 390]]) {
+      await page.setViewportSize({ width: w, height: h });
+      for (const l of Object.keys(LANGUAGES)) {
+        const note = (what, list) => { if (list.length) (faults[l] ??= []).push(`${w}×${h} ${what}: ${list.join(', ')}`); };
+        await page.evaluate((l) => { __engine.select(null); __engine.ui.setOpen(false); __engine.setLanguage(l); document.getAnimations().forEach((a) => a.finish()); }, l); await page.waitForTimeout(60); note('closed', [...await panels(page), ...await clipped(page)]);
+        await page.evaluate(() => { __engine.ui.setOpen(true); document.getAnimations().forEach((a) => a.finish()); }); await page.waitForTimeout(60); note('primer', [...await panels(page), ...await clipped(page)]);
+        note('parts', await page.evaluate(() => __engine.asm.parts.filter((p) => { __engine.ui.render(p); return ['#partName', '#tags', '#body', '#drawer .top', '#body .readout', '#drawer footer'].some((s) => { const e = document.querySelector(s); return e.scrollWidth > e.clientWidth + 1; }) || document.querySelector('#body').clientHeight < 60; }).map((p) => p.id)));
+      }
+    }
+    for (const l of Object.keys(LANGUAGES)) check(`${l}: nothing overlaps, sticks out or is cut off at any size`, !faults[l], (faults[l] ?? []).slice(0, 8).join('; '));
+    // Right to left
+    await page.setViewportSize({ width: 1500, height: 900 }); await page.locator('#btnCycle').click(); await page.evaluate(() => { __engine.setLanguage('ar'); __engine.select(null); __engine.ui.setOpen(true); }); await idle(page); await page.locator('#stage canvas').focus();
+    const at = () => page.evaluate(() => __engine.asm.parts.indexOf(__engine.selected)); await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft'); const two = await at(); await page.keyboard.press('ArrowRight'); check('Arabic: the left arrow key goes forward, like the mirrored buttons', two === 1 && await at() === 0); await idle(page);
+    const free = await page.evaluate(() => { const { l, r } = __engine.rig.inset, D = document.querySelector('#drawer').getBoundingClientRect(), C = document.querySelector('#title').getBoundingClientRect(); return l >= D.right - 1 && innerWidth - r <= C.left + 1; }); check('Arabic: the engine is framed between the mirrored panels', free);
+    const slid = await page.locator('#explode').boundingBox(); await page.mouse.click(slid.x + slid.width * 0.1, slid.y + slid.height / 2); check('Arabic: the slider fills from the right', await page.evaluate(() => __engine.explosion.target) > 0.8);
+    await page.reload(); await page.waitForSelector('#cover.done'); check('the choice is remembered', await page.evaluate(() => document.documentElement.lang === 'ar' && document.querySelector('#lang').value === 'ar')); check('no errors', !log.length, log.join(' | ')); await page.close();
+    // How the first language is chosen, and the error screens
+    const start = async (locale, query = '') => { const c = await browser.newContext({ locale, viewport: { width: 1280, height: 760 } }), p = await c.newPage(); await p.route('**/cdn.jsdelivr.net/**', (r) => r.abort()); await p.goto(`${url}${query}#${id}`); await p.waitForSelector('.diag'); const r = await p.evaluate(() => [document.documentElement.lang, document.querySelector('.diag h2').textContent === JSON.parse(document.querySelector(`script[data-lang=${document.documentElement.lang.split('-')[0]}]`).textContent).ui.libTitle, document.querySelectorAll('.diag li').length].join()); await c.close(); return r; };
+    const got = await Promise.all([start('de-AT'), start('zh-TW'), start('fr-FR'), start('fr-FR', '?lang=bg'), start('ja-JP', '?lang=xx')]); check('starts in the browser language, ?lang= wins, anything else is English; error screens follow', got.join(' ') === 'de,true,2 zh-Hans,true,2 en,true,2 bg,true,2 ja,true,2', got.join(' '));
+  },
   async responsive() {
     for (const [w, h] of [[1920, 1080], [1024, 768], [820, 1180], [390, 844], [844, 390]]) {
-      const { page, log } = await launch({ w, h }); await mute(page); const probe = () => page.evaluate(() => { const vis = (s) => { const e = document.querySelector(s); return e && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' ? e.getBoundingClientRect() : null; };
-        const bad = [], R = {}; for (const s of ['#title', '#engines', '#dock', '#drawer', '#openDrawer', '#strokes']) { const r = R[s] = vis(s); if (r && (r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1)) bad.push(`${s} off screen`); }
-        const k = Object.entries(R).filter(([, r]) => r); k.forEach(([a, p], i) => k.slice(i + 1).forEach(([b, q]) => { if (p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom - 1 && q.top < p.bottom - 1) bad.push(`${a} overlaps ${b}`); })); if (document.documentElement.scrollWidth > innerWidth) bad.push('page scrolls sideways'); return bad; });
+      const { page, log } = await launch({ w, h }); await mute(page); const probe = () => panels(page);
       await page.locator('#btnCycle').click(); await page.waitForTimeout(600); const c = await probe(); await page.locator('#openDrawer').click(); await page.locator('#next').click(); await page.waitForTimeout(700); const o = await probe(); check(`${w}×${h}: panels fit without overlap`, !c.length && !o.length && !log.length, [...c, ...o, ...log].join('; ')); await page.close();
     }
   },

@@ -12,7 +12,7 @@ npm test -- mechanics:vtwin      # one group on one engine
 npm run bench -- vtwin           # draw calls, triangles, script time
 ```
 
-Test groups: `load`, `mechanics`, `drift`, `select`, `controls`, `responsive`, `failure` (each takes `:<engine>`) and `switch`. A failed check saves a screenshot in `test-results/`. If Chromium is missing, run `npx playwright install chromium`.
+Test groups: `load`, `mechanics`, `drift`, `select`, `controls`, `responsive`, `failure`, `language` (each takes `:<engine>`) and `switch`. A failed check saves a screenshot in `test-results/`. If Chromium is missing, run `npx playwright install chromium`.
 
 ## Hard rules
 
@@ -24,6 +24,7 @@ Test groups: `load`, `mechanics`, `drift`, `select`, `controls`, `responsive`, `
 - **Every part must be clickable,** and the 3D highlight, parts list and inspector must agree.
 - **Zero console errors or warnings** from the app.
 - **Honest claims.** Only quote performance numbers you measured, and say on what hardware. The test browser has no GPU, so its FPS says nothing about real devices.
+- **Six languages, always complete.** Every text a person can see or hear from a screen reader exists in `en`, `bg`, `ja`, `zh`, `ar` and `de`. See [Text and languages](#text-and-languages).
 - **No real brands,** logos or product names. Engines are representative designs.
 
 ## Code map
@@ -32,8 +33,10 @@ All in `index.html`, in this order:
 
 | Section | Role |
 |---|---|
+| `LANGS` (in the head) | Languages, and which one to start in |
+| `I18n` | Text lookup: `t(key)`, `I18n.engine(id)`, `I18n.part(engineId, partId)` |
 | `SCENE_CONFIG` | Camera, damping, quality |
-| `PARTS_CATALOG` | Per engine: part data and inspector text |
+| `PARTS_CATALOG` | Per engine: part data and English inspector text |
 | `ENGINES` | Per engine: name, specs, theme colors, filters, dimensions, builder |
 | `Kit` | Geometry helpers: `lathe`, `cyl`, `ring`, `ext`, `plan`, `box`, `loft`, `tube`, `gear`, `bolt` |
 | `Materials` | Finishes (`defs`) and the one shared shader |
@@ -41,6 +44,7 @@ All in `index.html`, in this order:
 | `Part`, `AssemblyBuilder` | Shared part and engine set-up |
 | `DieselBuilder`, `VTwinBuilder` | One method per part, plus `bore(c)` and `pose(phi, e)` |
 | `ExplosionController`, `CutawayController`, `CameraRig`, `InspectionUI`, `App` | Shared behavior |
+| `<script data-lang=…>` | One JSON block per language, after the main script |
 
 Shared sections must not name a specific engine. If a new engine needs something different, add a field to `ENGINES` or the catalog and read that.
 
@@ -49,7 +53,22 @@ Shared sections must not name a specific engine. If a new engine needs something
 - 1 unit = 100 mm. The crankshaft runs along Z at the origin, and +Y is up. Keep geometry within ±8 units on each axis, or `Kit.crease` breaks.
 - Write geometry in engine coordinates. `Part` handles the pivot.
 - `phi` is crank angle in degrees, 0–720. `e` is the explode amount, 0–1.
-- `window.__engine` is the running app, for tests and debugging: `select(id)`, `setExplode(0..1)`, `setXray(on)`, `setCycle(on)`, `setGuides(on)`, `setEngine(id)`.
+- `window.__engine` is the running app, for tests and debugging: `select(id)`, `setExplode(0..1)`, `setXray(on)`, `setCycle(on)`, `setGuides(on)`, `setEngine(id)`, `setLanguage(id)`.
+
+## Text and languages
+
+English engine text lives in `PARTS_CATALOG` and `ENGINES`. Interface text and all translations live in the `data-lang` blocks.
+
+- **Never write visible text in code or HTML.** Use `t('key')`, or `data-text`, `data-label` (`aria-label`) and `data-tip` (`title`) on the element, and add the key to all six blocks. For an engine's text, use `I18n.engine(id)` or `I18n.part(...)`, not `p.name`.
+- **Change all languages together.** An edit to an English text changes the other five in the same commit.
+- **Translate the meaning, not the words.** Use the terms a mechanic in that language uses. Keep every figure, and use that language's decimal mark, units and quotation marks. Text that names a control must match its label.
+- **Keep names short.** Tabs, filters, stroke names and dock buttons have little room.
+- **Layout goes both ways.** Use logical CSS (`margin-inline`, `inset-inline-start`, `text-align: start`), `var(--flip)` for transforms and gradients, and the class `flip` for icons that point sideways. `App.layout()` gives real left and right insets.
+- **System fonts only.** Each script has its own `html:lang()` font stack.
+- A language change must not rebuild geometry or lose the selection, filter or explode position.
+- Marks printed on the model with `p.label` are not translated.
+
+**To add a language:** add it to `LANGS`, copy a `data-lang` block and translate it, add a font stack if the script needs one, add a line to the `noscript` text, and add it to `LANGUAGES` in `tests/verify.mjs` and to the README.
 
 ## Adding an engine
 
@@ -97,6 +116,8 @@ Each part needs `id`, `name`, `subsystem`, `material`, `explode: [direction, dis
 | `note` | What is special in *this* type of engine, ideally compared with another one on the page | 20–40 words |
 | `wear` | Two or more `[symptom, likely cause]` pairs | One short line each |
 
+**Translations:** add the engine to the `engines` section of all five translation blocks, with the same fields and part ids in the same order. The `language` test lists anything missing.
+
 ### 4. Build the parts
 
 `build()` calls the method named after each part id. In it:
@@ -135,6 +156,7 @@ If you exceed it, merge more and cut hidden detail. Do not raise the limit.
 
 - **Tabs:** two engines nearly fill the tab bar on a 390 px phone. A third needs a layout change there.
 - **`tests/verify.mjs`:** add the engine to `ENGINES` with its part count, title, heroes and expected strokes. In `mechanics()`, add its own check, or it will run the diesel's.
+- **Description:** `description` in every `data-lang` block names the engines.
 - **`README.md`:** the comparison table, parts list, figures from `npm run bench`, and three screenshots in `docs/`.
 - CI needs no change. It runs every engine in the test list.
 
@@ -157,6 +179,7 @@ Tests cannot tell whether an engine looks right. Before you finish, take screens
 - [ ] the whole engine at 0%, 50% and 100%
 - [ ] desktop, tablet and phone sizes, with the inspector open and closed
 - [ ] switching to and from every other engine
+- [ ] every language, especially Arabic (mirrored) and German and Bulgarian (long words)
 
 Common faults: floating or intersecting parts, a selected part hidden behind others, wrong finish, flickering surfaces, unreadable labels.
 
