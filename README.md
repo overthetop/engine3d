@@ -2,6 +2,8 @@
 
 An interactive 3D model of a 4-stroke, common-rail inline-4 diesel. Pull it apart with a slider, see through the block, run the engine cycle, and click any part to learn what it does and how it fails.
 
+**[Open the live version](https://overthetop.github.io/motors3d/)**
+
 Everything is in one file, [`index.html`](index.html). All geometry is generated in code, so there are no model or texture files.
 
 ![Assembled engine](docs/assembled.jpg)
@@ -111,6 +113,16 @@ npm test
 ```
 
 The tests cover a clean start over `http://` and `file://`, zero drift after repeated explode cycles, a real mouse click on all 16 parts, Previous/Next, every shortcut, piston and valve clearance through the full 720° cycle, five screen sizes, and the failure screens. Run one group with, for example, `node tests/verify.mjs drift`. Use `HEADED=1 npm run bench` to benchmark in a real browser window.
+
+## Contributing
+
+Contributions are welcome through pull requests:
+
+1. Fork the repository and create a branch.
+2. Make your change and run `npm test`.
+3. Open a pull request into `main`.
+
+The repository owner reviews, approves and merges every pull request. Merging into `main` updates the live site.
 
 ## Troubleshooting
 
