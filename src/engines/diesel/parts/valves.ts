@@ -1,4 +1,3 @@
-import { CatmullRomCurve3, TubeGeometry, Vector3 } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { DieselMoving } from '../moving';
 import { dims } from '../dims';
@@ -40,12 +39,7 @@ export function valves(p: Part, moving: DieselMoving): void {
     0.72,
     0,
   );
-  const coil = [];
-  for (let i = 0; i <= 54; i++) {
-    const a = (i / 54) * Math.PI * 2 * 4.5;
-    coil.push(new Vector3(Math.cos(a) * 0.082, 0.012 + (i / 54) * 0.236, Math.sin(a) * 0.082));
-  }
-  const spring = new TubeGeometry(new CatmullRomCurve3(coil), 72, 0.0125, 6).toNonIndexed();
+  const spring = Kit.coil(0.082, 0.0125, 0.26, 4.5);
   // Finger follower: pivot at x = 0, valve pad at x = -0.28, roller half way
   const arm = [
     Kit.at(Kit.box(0.33, 0.045, 0.028, 0.006), -0.14, 0.005, 0.036),

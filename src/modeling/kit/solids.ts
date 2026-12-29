@@ -25,6 +25,7 @@ export interface LoftOptions {
 
 /** Revolve [r, y] points around Y. Profile runs bottom, outward, up, back in. */
 export function lathe(pts: readonly Vec2[], seg = 32, axis: Axis = 'y'): BufferGeometry {
+  pts = pts.filter(([r, y], i) => !i || r !== pts[i - 1][0] || y !== pts[i - 1][1]); // a chamfer of 0 adds nothing
   const m = pts.length - 1;
   const N: Vec2[] = [];
   for (let i = 0; i < m; i++) {
