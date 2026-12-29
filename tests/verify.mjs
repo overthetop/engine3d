@@ -76,7 +76,8 @@ const groups = {
   async drift() {
     const { page, log } = await launch(); await mute(page); const s = page.locator('#explode');
     for (const v of [100, 0, 100, 0]) { await s.fill(String(v)); await idle(page); if (v) { const off = await seats(page); check('100%: every part except the fixed anchor has moved', off.length === N - 1, `${off.length} moved`); } else check('0%: exact assembled position and rotation', !(await seats(page)).length, (await seats(page)).join()); }
-    await page.locator('#btnCycle').click(); for (const v of [100, 35, 80, 0]) { await s.fill(String(v)); await page.waitForTimeout(v ? 250 : 3000); }
+    await page.locator('#btnCycle').click(); for (const v of [100, 35, 80, 0]) { await s.fill(String(v)); if (v) await page.waitForTimeout(250); }
+    await page.waitForFunction(() => __engine.explosion.value === __engine.explosion.target); // a slow machine needs more than a fixed wait
     check('0% while the cycle runs, after mid-travel reversals', !(await seats(page)).length); await page.locator('#btnCycle').click();
     await page.keyboard.press('Space'); await page.waitForFunction(() => __engine.explosion.value > 0.6); const g = await seats(page); await page.keyboard.press('Space'); const v = await page.evaluate(() => __engine.explosion.target);
     check('auto explode plays, and Space pauses it in place', g.length === N - 1 && v > 0.5, `paused at ${Math.round(v * 100)}%`); await page.locator('[data-preset="0"]').click(); await idle(page); check('0% after auto explode', !(await seats(page)).length);
