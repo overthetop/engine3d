@@ -50,7 +50,7 @@ export class EngineLibrary {
     return assembly;
   }
 
-  /** The next engine in the order of the tabs. */
+  /** The next engine in the order of the menu. */
   after(id: string): string {
     return this.ids[(this.ids.indexOf(id) + 1) % this.ids.length];
   }

@@ -1,7 +1,7 @@
 /* Every text in every language: nothing missing, nothing left in English, and the same figures. */
 import { describe, expect, it } from 'vitest';
 import { ENGINES } from '../../src/engines/registry';
-import type { EngineText, TabText } from '../../src/engines/types';
+import type { EngineText, EngineLabel } from '../../src/engines/types';
 import type { LanguageId } from '../../src/i18n/languages';
 import type { UiText } from '../../src/i18n/types';
 import { ar } from '../../src/i18n/ui/ar';
@@ -64,13 +64,13 @@ function problems(language: LanguageId, english: unknown, translated: unknown): 
 describe.each(Object.entries(TRANSLATIONS) as [LanguageId, UiText][])('%s', (language, ui) => {
   it('interface', () => expect(problems(language, en, ui)).toEqual([]));
 
-  it.each(ENGINES)('$id', async ({ tabs, text }) => {
-    const load = async (id: LanguageId): Promise<{ tab: TabText; text: EngineText }> => ({
-      tab: tabs[id],
+  it.each(ENGINES)('$id', async ({ labels, text }) => {
+    const load = async (id: LanguageId): Promise<{ label: EngineLabel; text: EngineText }> => ({
+      label: labels[id],
       text: (await text[id]()).default,
     });
     const [english, translated] = [await load('en'), await load(language)];
-    expect(problems(language, english.tab, translated.tab)).toEqual([]);
+    expect(problems(language, english.label, translated.label)).toEqual([]);
     expect(problems(language, english.text, translated.text)).toEqual([]);
     expect(Object.keys(translated.text.parts)).toEqual(Object.keys(english.text.parts));
   });

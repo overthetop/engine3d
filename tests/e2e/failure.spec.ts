@@ -40,7 +40,7 @@ test('another engine or language does not arrive: says so, and a reload opens it
   const view = await open({ mayFail: true, query: 'lang=en' });
   const { page } = view;
   await page.route('**/assets/*.js', (route) => route.abort());
-  await page.locator('#engines [data-engine=vtwin]').click();
+  await view.choose('vtwin');
   await expect(heading(page)).toHaveText('Part of the page did not load');
   await expect(page).toHaveURL(/#vtwin$/);
   await page.unroute('**/assets/*.js');

@@ -58,10 +58,11 @@ export class Inspector {
   /** How far the selected part is from its seat. */
   updateOffset(): void {
     const { i18n, state } = this.context;
-    const { selected: part } = state;
+    const { selected: part, assembly } = state;
     if (!part) return;
+    const { mmPerUnit = 100 } = assembly.engine;
     const distance = part.offset(state.explode, this.offset, part.definition.bank ? 1 : 0).length();
-    this.offsetValue.textContent = i18n.t('mm', { n: Math.round(distance * 100) });
+    this.offsetValue.textContent = i18n.t('mm', { n: Math.round(distance * mmPerUnit) });
   }
 
   private renderPart(part: Part, text: PartText, engine: EngineText): void {

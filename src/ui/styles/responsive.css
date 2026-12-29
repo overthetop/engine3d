@@ -42,19 +42,13 @@
   #bar .brand {
     display: none;
   }
-  #engines button {
-    padding-inline-end: 12px;
+  #engine {
+    justify-self: start;
   }
-  body.drawer #engines button {
-    gap: 7px;
-    padding-inline: 6px 9px;
-  }
-  body.drawer #engines button svg {
-    width: 24px;
-    height: 24px;
-  }
-  body.drawer #engines button b {
-    font-size: 13px;
+  #engines,
+  body.drawer #engines {
+    inset-inline: 0;
+    margin-inline: var(--gap) auto;
   }
   html:not(:lang(en)) #title h1 {
     font-size: 25px;
@@ -94,20 +88,6 @@
   }
   #bar {
     gap: 6px;
-  }
-  #engines button {
-    gap: 7px;
-    padding-inline: 6px 9px;
-  }
-  #engines button svg {
-    width: 24px;
-    height: 24px;
-  }
-  #engines button b {
-    font-size: 13px;
-  }
-  #engines button small {
-    display: none;
   }
   #help {
     display: none;
@@ -189,7 +169,7 @@
   }
 }
 @media (max-height: 500px) {
-  #engines button small {
+  #engine small {
     display: none;
   }
   #title header .iconbtn {

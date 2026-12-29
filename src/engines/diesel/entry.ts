@@ -4,7 +4,7 @@ import './theme.css';
 export const diesel: EngineEntry = {
   id: 'diesel',
   icon: '<path d="M5 12h22v13H5zM8 25v3h16v-3M7 12V7h18v5M10 7V4M14.7 7V4M19.3 7V4M24 7V4M10.500 12v8M16 12v8M21.500 12v8"/>',
-  tabs: {
+  labels: {
     en: { name: 'Diesel inline-4', note: '2.0 L turbo' },
     bg: { name: 'Редови дизел', note: '2,0 л турбо' },
     ja: { name: '直4ディーゼル', note: '2.0 L ターボ' },

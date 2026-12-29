@@ -45,12 +45,12 @@ it('knows its languages', () => {
 });
 
 describe('I18n', () => {
-  it('looks up text, lists and tabs, and fills in values', () => {
+  it('looks up text, lists and labels, and fills in values', () => {
     const i18n = new I18n([motor], 'en');
     expect(i18n.t('app')).toBe('Engine Inspector');
     expect(i18n.t('count', { n: 23 })).toBe('23 parts');
     expect(i18n.list('benchCols')).toHaveLength(5);
-    expect(i18n.tab('motor').name).toBe('Test motor');
+    expect(i18n.label('motor').name).toBe('Test motor');
   });
 
   it('marks the page with the language and its direction', () => {
@@ -75,6 +75,6 @@ describe('I18n', () => {
   });
 
   it('rejects an engine it does not know', () => {
-    expect(() => new I18n([motor], 'en').tab('boat')).toThrow('Unknown engine');
+    expect(() => new I18n([motor], 'en').label('boat')).toThrow('Unknown engine');
   });
 });

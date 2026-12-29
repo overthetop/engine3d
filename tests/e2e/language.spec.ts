@@ -93,6 +93,9 @@ for (const engine of Object.keys(EXPECTED)) {
           app.ui.inspector.setOpen(false);
         });
         await note(`${size}, closed`);
+        await page.locator('#engine').click();
+        await note(`${size}, engine menu`);
+        await page.keyboard.press('Escape');
         await view.run((app) => app.ui.inspector.setOpen(true));
         await note(`${size}, open`);
         const tooWide = await view.run((app) => {

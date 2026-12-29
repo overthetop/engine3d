@@ -37,7 +37,7 @@ test('switching engines starts clean and builds each one once', async ({ open })
     await page.locator('[data-preset="100"]').click();
     await page.keyboard.press('7');
     await page.keyboard.press('4');
-    await page.locator(`#engines [data-engine=${to}]`).click();
+    await view.choose(to);
     await expectFresh(view, to);
   }
   expect(await view.run((app) => app.library.built)).toBe(2);
@@ -79,7 +79,7 @@ test('a running engine goes on running after the switch', async ({ open }) => {
 test('an engine without cylinders works like any other', async ({ open }) => {
   const view = await open({ query: 'motor', width: 1500, height: 900 });
   const { page } = view;
-  await page.locator('#engines [data-engine=motor]').click();
+  await view.choose('motor');
   await view.shows('motor');
   await expect(page.locator('#engineName')).toHaveText('Test Motor');
   await page.locator('#btnCycle').click();
@@ -90,8 +90,29 @@ test('an engine without cylinders works like any other', async ({ open }) => {
   await view.explode(100);
   expect(await view.selected()).toBe('rotor');
   expect(await view.unseated()).toHaveLength(3);
+  await expect(page.locator('#body .readout')).toContainText('200 mm'); // 4 units of 50 mm
   await page.keyboard.press('e'); // after the last one comes the first
   await view.shows('diesel');
+});
+
+test('the menu names the open engine, and closes without changing anything', async ({ open }) => {
+  const view = await open({ engine: 'vtwin', width: 1500, height: 900 });
+  const { page } = view;
+  const menu = page.locator('#engines');
+  await expect(page.locator('#engine')).toContainText('Motorcycle V-twin');
+  await page.keyboard.press('7');
+  await page.locator('#engine').focus();
+  await page.keyboard.press('Enter');
+  await expect(menu).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  expect(await view.selected()).toBe('crank'); // Escape was for the menu
+  await page.locator('#engine').click();
+  await page.mouse.click(5, 500); // beside the menu
+  await expect(menu).toBeHidden();
+  await view.choose('vtwin'); // the open one
+  await expect(menu).toBeHidden();
+  expect(await view.run((app) => app.assembly.engine.id)).toBe('vtwin');
 });
 
 test('the parts list, 3D view and inspector agree', async ({ open }) => {
