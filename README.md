@@ -2,7 +2,7 @@
 
 Two engines, modelled in 3D, that you can take apart in the browser: a common-rail **diesel inline-4** and an air-cooled **gasoline motorcycle V-twin**. Pull them apart with a slider, see through the castings, run the engine cycle, and click any part to learn what it does and how it fails.
 
-**Open the live version: [diesel](https://overthetop.github.io/engines3d/) · [V-twin](https://overthetop.github.io/engines3d/#vtwin)**
+**Open the live version: [diesel](https://overthetop.github.io/engine3d/) · [V-twin](https://overthetop.github.io/engine3d/#vtwin)**
 
 Everything is in one file, [`index.html`](index.html). All geometry is generated in code, so there are no model or texture files.
 

@@ -1,5 +1,5 @@
 {
-  "name": "engines3d",
+  "name": "engine3d",
   "private": true,
   "type": "module",
   "description": "3D exploded inspector for a diesel inline-4 and a gasoline motorcycle V-twin. The app is index.html; this file only supports local serving and tests.",
