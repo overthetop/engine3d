@@ -13,6 +13,7 @@ export class Stats {
   frames = 0;
   private frameMs = 0;
   private scriptMs = 0;
+  private shown = false;
   private readonly box = byId('stats');
 
   constructor(
@@ -25,10 +26,11 @@ export class Stats {
     this.frames++;
     if (frameMs) this.frameMs = smoothed(this.frameMs, frameMs);
     this.scriptMs = smoothed(this.scriptMs, scriptMs);
-    if (!this.box.hidden && this.frames % EVERY === 0) this.show();
+    if (this.shown && this.frames % EVERY === 0) this.show();
   }
 
   enable(): void {
+    this.shown = true;
     this.box.hidden = false;
   }
 

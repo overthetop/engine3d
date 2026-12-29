@@ -1,6 +1,6 @@
 import { byId } from './dom';
 
-/** The name next to the pointer. */
+/** The name next to the pointer. Screen readers get names from the parts list and the inspector. */
 export class Tooltip {
   private readonly root = byId('tip');
 

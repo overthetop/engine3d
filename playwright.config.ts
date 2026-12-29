@@ -5,6 +5,13 @@ import { defineConfig } from '@playwright/test';
 const installed = '/opt/pw-browsers/chromium';
 const executablePath = existsSync(installed) ? installed : undefined;
 
+/** Build and serve the page. With PREBUILT=1 the folder is already there. */
+const server = (port: number, mode: string) => ({
+  command: `${process.env.PREBUILT ? '' : `npx vite build ${mode} && `}npx vite preview ${mode} --port ${port} --strictPort`,
+  url: `http://localhost:${port}/`,
+  reuseExistingServer: !process.env.CI,
+});
+
 export default defineConfig({
   testDir: 'tests/e2e',
   outputDir: 'test-results',
@@ -24,15 +31,7 @@ export default defineConfig({
     },
   },
   webServer: [
-    {
-      command: 'npx vite build --mode test && npx vite preview --mode test --port 4173 --strictPort',
-      url: 'http://localhost:4173/',
-      reuseExistingServer: !process.env.CI,
-    },
-    {
-      command: 'npx vite build && npx vite preview --port 4174 --strictPort',
-      url: 'http://localhost:4174/',
-      reuseExistingServer: !process.env.CI,
-    },
+    server(4173, '--mode test'), // readable code for the coverage report, and the engine that only the tests use
+    server(4174, ''), // the page as it is published
   ],
 });

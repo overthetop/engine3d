@@ -1,8 +1,10 @@
-# Publishes the site to GitHub Pages, then opens the live address to check it.
+# Builds and publishes the site to GitHub Pages after every merge, then opens the live address to check it.
 # Needs Settings > Pages > Source set to "GitHub Actions".
 name: Pages
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 # One publish at a time; never cut one off half way
@@ -32,11 +34,21 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Collect the site
-        run: mkdir _site && cp index.html _site/
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
-          path: _site
+          path: dist
+      - name: Keep the page for the live check
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: page
+          path: dist/index.html
+          retention-days: 1
       - id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
@@ -55,7 +67,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Open both engines at the live address
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: page
+          path: published
+      - name: Open every engine at the live address
         env:
           SITE_URL: ${{ needs.deploy.outputs.url }}
-        run: node tests/live.mjs "$SITE_URL" index.html
+        run: node tests/live.ts "$SITE_URL" published/index.html

@@ -89,6 +89,7 @@ export class App implements AppState, Commands {
     this.invalidate();
     await nextFrame();
     await nextFrame();
+    performance.mark('ready');
     hideCover();
     if (this.query.has('stats')) this.stats.enable();
     if (this.query.has('bench')) {

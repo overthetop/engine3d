@@ -50,7 +50,7 @@ interface MotorMoving {
   rotor: Group;
 }
 
-/** A field that turns three times as fast as the rotor would in a piston engine, and never changes stroke. */
+/** Turns steadily. There are no strokes to show. */
 const motion: Motion = {
   degreesPerSecond: 120,
   period: 360,

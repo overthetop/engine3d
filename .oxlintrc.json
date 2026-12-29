@@ -59,6 +59,116 @@
         "vitest/require-mock-type-parameters": "off",
         "vitest/expect-expect": "off"
       }
+    },
+    {
+      "files": ["src/i18n/**"],
+      "rules": {
+        "typescript/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/app/*",
+                  "**/ui/ui",
+                  "**/scene/*",
+                  "**/modeling/**",
+                  "**/motion/*",
+                  "**/engines/*/*",
+                  "**/engines/registry"
+                ],
+                "message": "Text knows nothing about the rest. See the code map in AGENTS.md.",
+                "allowTypeImports": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/modeling/**", "src/motion/**"],
+      "rules": {
+        "typescript/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/app/*", "**/ui/*", "**/scene/*", "**/engines/*/*", "**/engines/registry"],
+                "message": "Geometry and motion know nothing about the page or about one engine. See the code map in AGENTS.md.",
+                "allowTypeImports": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/scene/**"],
+      "rules": {
+        "typescript/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/app/*", "**/ui/*", "**/engines/*/*", "**/engines/registry"],
+                "message": "The scene knows nothing about the panels or about one engine. See the code map in AGENTS.md.",
+                "allowTypeImports": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/ui/**"],
+      "rules": {
+        "typescript/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/app/*", "**/scene/*", "**/engines/*/*", "**/engines/registry"],
+                "message": "Panels use AppState and Commands. See the code map in AGENTS.md.",
+                "allowTypeImports": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/app/**"],
+      "rules": {
+        "typescript/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/engines/*/*", "**/engines/registry"],
+                "message": "The app gets its engines from main.ts. See the code map in AGENTS.md.",
+                "allowTypeImports": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/engines/*/**"],
+      "rules": {
+        "typescript/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/app/*", "**/ui/*", "**/scene/*"],
+                "message": "An engine knows nothing about the page. See the code map in AGENTS.md.",
+                "allowTypeImports": true
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

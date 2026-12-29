@@ -1,136 +1,186 @@
 # Guide for coding agents
 
-Engine Inspector is a single-page 3D viewer of engines that can be taken apart. Live at <https://overthetop.github.io/engine3d/>. `README.md` explains it to users; this file is for anyone changing the code.
+Engine Inspector is a 3D viewer of engines that can be taken apart, live at <https://overthetop.github.io/engine3d/>. `README.md` explains it to users; this file is for anyone changing the code.
+
+It is TypeScript and Three.js, built with Vite into static files. There is no server and no user interface framework.
 
 ## Commands
 
 ```bash
 npm ci
-npm start                        # http://localhost:8080
-npm test                         # every check, every engine (several minutes)
-npm test -- mechanics:vtwin      # one group on one engine
-npm run bench -- vtwin           # draw calls, triangles, script time
+npm start                               # http://localhost:8080, updates as you type
+npm run check                           # types, lint and format
+npm run test:unit                       # unit and engine tests, seconds
+npm run test:e2e                        # browser tests, several minutes
+npm run test:e2e -- select -g vtwin     # one file, one engine
+npm test                                # all tests, then the coverage of both together
+npm run bench -- vtwin                  # sizes, draw calls, script time
+npm run format:fix
 ```
 
-Test groups: `load`, `mechanics`, `drift`, `select`, `controls`, `responsive`, `failure`, `language` (each takes `:<engine>`) and `switch`. A failed check saves a screenshot in `test-results/`. If Chromium is missing, run `npx playwright install chromium`.
+If Chromium is missing, run `npx playwright install chromium`. A failed browser test saves a screenshot in `test-results/`.
 
 ## Hard rules
 
-- **One file.** The app is `index.html`. No build step, framework, or extra runtime file.
-- **No external assets.** Geometry, textures and icons are made in code. Three.js 0.180.0 from the CDN is the only download.
+- **No external assets.** Geometry, textures and icons are made in code. Nothing is downloaded from another site. Three.js stays at 0.180.0 and is the only runtime dependency.
 - **Zero drift.** At 0% every part is exactly at `assembledPos` / `assembledQuat`. Compute positions from the explode value; never add up increments.
 - **Draw only on change.** Call `invalidate()` when something changes. An idle page must render nothing.
 - **The user's hand wins.** A drag cancels any camera move.
 - **Every part must be clickable,** and the 3D highlight, parts list and inspector must agree.
 - **Zero console errors or warnings** from the app.
+- **Coverage of at least 90%** in lines, statements, functions and branches, unit and browser tests together. CI fails below that. Raise the limit, never lower it.
 - **Honest claims.** Only quote performance numbers you measured, and say on what hardware. The test browser has no GPU, so its FPS says nothing about real devices.
 - **Six languages, always complete.** Every text a person can see or hear from a screen reader exists in `en`, `bg`, `ja`, `zh`, `ar` and `de`. See [Text and languages](#text-and-languages).
 - **No real brands,** logos or product names. Engines are representative designs.
 
 ## Code map
 
-All in `index.html`, in this order:
+| Folder                   | Role                                                                                               | May import                            |
+| ------------------------ | -------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| `src/main.ts`, `boot.ts` | Start: language, WebGL check, then load the app and the first engine side by side                  | anything                              |
+| `src/app/`               | `App` holds the state, carries out commands and draws frames. Loading engines, pointer, statistics | `scene`, `ui`, `engines/types`, below |
+| `src/ui/`                | One class per panel, and the style sheets. Reads `AppState`, calls `Commands`                      | `i18n`, types of the rest             |
+| `src/scene/`             | Camera, explosion, X-ray, outline, shading. `Viewer` ties them together                            | `modeling`, `motion` types            |
+| `src/engines/`           | `registry.ts` lists the engines. **One folder per engine**                                         | `modeling`, `motion`                  |
+| `src/motion/`            | `Motion`, the interface for how an engine runs, and the four-stroke version of it                  | `modeling`                            |
+| `src/modeling/`          | `Kit` (geometry helpers), finishes and shader, `Part`, `Assembly`                                  | `math.ts`                             |
+| `src/i18n/`              | Languages, text lookup, and the interface text in `ui/`                                            | nothing, types only                   |
+| `tests/unit/`            | Shared code, module by module                                                                      |                                       |
+| `tests/engines/`         | What every engine must fulfill, and the mechanics of each                                          |                                       |
+| `tests/e2e/`             | The page in a real browser. `screenshots/` holds the expected pictures                             |                                       |
+| `tests/fixtures/motor/`  | An engine without cylinders, never published. It proves that shared code needs none                |                                       |
 
-| Section | Role |
-|---|---|
-| `LANGS` (in the head) | Languages, and which one to start in |
-| `I18n` | Text lookup: `t(key)`, `I18n.engine(id)`, `I18n.part(engineId, partId)` |
-| `SCENE_CONFIG` | Camera, damping, quality |
-| `PARTS_CATALOG` | Per engine: part data and English inspector text |
-| `ENGINES` | Per engine: name, specs, theme colors, filters, dimensions, builder |
-| `Kit` | Geometry helpers: `lathe`, `cyl`, `ring`, `ext`, `plan`, `box`, `loft`, `tube`, `gear`, `bolt` |
-| `Materials` | Finishes (`defs`) and the one shared shader |
-| `EngineCycle` | Pure four-stroke math: piston, rod tilt, valve lift |
-| `Part`, `AssemblyBuilder` | Shared part and engine set-up |
-| `DieselBuilder`, `VTwinBuilder` | One method per part, plus `bore(c)` and `pose(phi, e)` |
-| `ExplosionController`, `CutawayController`, `CameraRig`, `InspectionUI`, `App` | Shared behavior |
-| `<script data-lang=…>` | One JSON block per language, after the main script |
+The linter enforces this order. Types may be imported from anywhere above, code may not.
 
-Shared sections must not name a specific engine. If a new engine needs something different, add a field to `ENGINES` or the catalog and read that.
+An engine folder:
+
+| File                   | Content                                                                                |
+| ---------------------- | -------------------------------------------------------------------------------------- |
+| `entry.ts`             | Id, icon, tab text, and how to load the rest. The only file in the first download      |
+| `index.ts`             | `defineEngine({...})`: colors, home view, heroes, motion, and a builder for every part |
+| `catalog.ts`           | Part data: explode path, pivot, view, what hides it                                    |
+| `dims.ts`              | Dimensions and timing                                                                  |
+| `parts/<id>.ts`        | One function that builds one part                                                      |
+| `moving.ts`, `pose.ts` | The pieces that move, and where they are at any phase                                  |
+| `text/<language>.ts`   | All text of the engine in one language                                                 |
+| `theme.css`            | Colors of the page                                                                     |
 
 **Conventions**
 
 - 1 unit = 100 mm. The crankshaft runs along Z at the origin, and +Y is up. Keep geometry within ±8 units on each axis, or `Kit.crease` breaks.
 - Write geometry in engine coordinates. `Part` handles the pivot.
-- `phi` is crank angle in degrees, 0–720. `e` is the explode amount, 0–1.
-- `window.__engine` is the running app, for tests and debugging: `select(id)`, `setExplode(0..1)`, `setXray(on)`, `setCycle(on)`, `setGuides(on)`, `setEngine(id)`, `setLanguage(id)`.
+- `phase` is the angle of the motion in degrees; for a four-stroke engine, crank angle from 0 to 720. `explode` goes from 0 to 1.
+- `window.__engine` is the running `App`, for tests and debugging.
+
+## How to write code here
+
+**Keep it simple.** The best change is the smallest one that reads well.
+
+- Write what is needed now. No options, layers or helpers for a future that nobody asked for.
+- Prefer a plain function. Use a class only for something that holds state over time.
+- Copying three lines is better than a helper with four parameters. Extract when the third copy appears.
+- Say why in a comment when the code cannot. Do not repeat what it says.
+- A new dependency needs a strong reason. Ask the owner first.
+
+**SOLID, in terms of this code**
+
+- **One reason to change.** A file does one thing, and its name says what. A panel does not touch the scene, and an engine does not touch the page. The linter stops files over 450 lines and functions with more than 15 branches.
+- **Open to extension.** A new engine is a new folder and one line in `registry.ts`. Shared code never names an engine and never asks which one it is. If an engine needs something new, add an optional field to `PartDefinition`, `EngineDefinition` or `Motion`, and handle it for all of them.
+- **Substitutable.** Every engine passes the same tests in `tests/engines/contract.test.ts` and `tests/e2e/`. Nothing outside `src/motion/four-stroke*.ts` and the piston engines may assume cylinders, strokes or a crankshaft.
+- **Small interfaces.** Panels receive `AppState` and `Commands`, not `App`. A function asks for the values it uses, not for the object that has them.
+- **Depend on types, not on parts of the page.** Pass collaborators to the constructor. Code that computes takes numbers and returns numbers, so that a test needs no browser.
+
+**TypeScript:** strict. No `any`, no `!`, no `@ts-ignore`. Let the compiler find what is missing: derive types from data with `as const satisfies`, as the catalogs do.
+
+## Tests
+
+- Every change comes with a test that fails without it. For a bug, write that test first.
+- Test at the lowest level that can show the fault: math and state in `tests/unit`, geometry in `tests/engines`, and only what needs a page in `tests/e2e`.
+- Test behavior, not private details. In the browser, act as a person does, with mouse and keys, and wait for a state, never for a time.
+- Never skip, loosen or delete a check to make it pass. Find the cause.
+- `npm run coverage` lists the lines that no test runs.
+- After a change that is meant to look different, run `npm run test:e2e -- screenshots --update-snapshots` and look at the new pictures before you commit them.
 
 ## Text and languages
 
-English engine text lives in `PARTS_CATALOG` and `ENGINES`. Interface text and all translations live in the `data-lang` blocks.
+Interface text is in `src/i18n/ui/`, engine text in `src/engines/<id>/text/`. English defines the type, so a missing key does not compile.
 
-- **Never write visible text in code or HTML.** Use `t('key')`, or `data-text`, `data-label` (`aria-label`) and `data-tip` (`title`) on the element, and add the key to all six blocks. For an engine's text, use `I18n.engine(id)` or `I18n.part(...)`, not `p.name`.
+- **Never write visible text in code or HTML.** Use `t('key')`, or `data-text`, `data-label` (`aria-label`) and `data-tip` (`title`) on the element, and add the key to all six files.
 - **Change all languages together.** An edit to an English text changes the other five in the same commit.
 - **Translate the meaning, not the words.** Use the terms a mechanic in that language uses. Keep every figure, and use that language's decimal mark, units and quotation marks. Text that names a control must match its label.
 - **Keep names short.** Tabs, filters, stroke names and dock buttons have little room.
-- **Layout goes both ways.** Use logical CSS (`margin-inline`, `inset-inline-start`, `text-align: start`), `var(--flip)` for transforms and gradients, and the class `flip` for icons that point sideways. `App.layout()` gives real left and right insets.
+- **Layout goes both ways.** Use logical CSS (`margin-inline`, `inset-inline-start`, `text-align: start`), `var(--flip)` for transforms and gradients, and the class `flip` for icons that point sideways.
 - **System fonts only.** Each script has its own `html:lang()` font stack.
 - A language change must not rebuild geometry or lose the selection, filter or explode position.
 - Marks printed on the model with `p.label` are not translated.
 
-**To add a language:** add it to `LANGS`, copy a `data-lang` block and translate it, add a font stack if the script needs one, add a line to the `noscript` text, and add it to `LANGUAGES` in `tests/verify.mjs` and to the README.
+**To add a language:** add it to `LANGUAGES` in `src/i18n/languages.ts` and let `npm run types` show what is missing. Then add a font stack if the script needs one, a line in the `noscript` text, and the language in `tests/e2e/fixtures.ts` and the README.
 
 ## Adding an engine
 
-Use one lowercase id everywhere, such as `boxer`. Read `VTwinBuilder` first: it is the closest template.
+Use one lowercase id everywhere, such as `boxer`. Closest example for a piston engine: `src/engines/vtwin`. Smallest complete example, without cylinders: `tests/fixtures/motor`.
 
 ### 1. Research and fix the numbers
 
-Choose a typical engine of its kind. Settle bore, stroke, rod length, compression, valve timing, firing order and bank angle **before** modeling. Check that:
+Choose a typical engine of its kind and settle its dimensions and timing **before** modeling. For a piston engine, check that:
 
 - displacement = π/4 × bore² × stroke × cylinders, and matches the specs shown
 - `crankR` is half the stroke
 - the firing gaps in `tdcOffset` add up to 720°
 
-### 2. Register it
+For any other engine, check the same kind of facts, such as speeds, ratios, blade or pole counts and power.
 
-- **`ENGINES.boxer`:** copy the fields of an existing entry. `dims` must have `crankR`, `rodL`, `boreR`, `headY`, `pinToCrown`, `tdcOffset` (one per cylinder) and the valve angles `evoDeg`, `evcDeg`, `ivoDeg`, `ivcDeg`.
-- **Filters:** use the subsystem ids `all`, `rotating`, `topend`, `fuel`, `block`. Labels may differ, but the colors and keys `1`–`5` depend on the ids.
-- **`heroes`:** four part ids for keys `6`–`9`. The second must be `crank`.
-- **Icon:** an SVG `<symbol id="i-boxer">`, 32 × 32, in the style of the others.
-- **Theme:** a `body[data-engine=boxer]` CSS rule that is clearly different from the others, with readable contrast.
+### 2. Create the folder
 
-The tab, `#boxer` link, parts list, specs, stroke read-out and `E` key then work by themselves.
+- **`entry.ts`:** id, tab text in six languages, and an icon on a 32 × 32 grid in the style of the others.
+- **`theme.css`:** a `body[data-engine='boxer']` rule that is clearly different from the others, with readable contrast. The accessibility tests check it.
+- **`index.ts`:** `defineEngine({...})`. `heroes` are four part ids for keys `6`–`9`. Set `bankDeg` only for a V engine with two banks.
+- **Filters:** the subsystem ids are always `rotating`, `topend`, `fuel` and `block`, and all four must have parts. The engine's text gives them labels that fit, such as "Combustor" or "Windings".
+- **`registry.ts`:** add the entry to `ENGINES`. The tab, `#boxer` link, parts list, specs, read-out and `E` key then work by themselves.
 
-### 3. Write the catalog
+### 3. Write the catalog and text
 
-Each part needs `id`, `name`, `subsystem`, `material`, `explode: [direction, distance, stage]`, `pivot`, `view: [azimuth, elevation]`, `hiddenBy`, and the text fields below.
+`src/modeling/definition.ts` explains every field of a part.
 
-| Flag | Use it for |
-|---|---|
-| `shell` | Housings that turn to glass in X-ray. At least three |
-| `boreShell` | The part around the cylinders. Exactly one, also a `shell`; the colored gas shows through it |
-| `reveal` | The fixed housing, if parts sit inside it |
-| `internal` | Parts nobody can see while the engine is closed. They are then not drawn |
-| `bank` | Parts that travel along each cylinder's own axis |
-| `clear` | Parts to turn to glass when this one is selected and exploded (`hiddenBy` does it when assembled) |
+| Flag        | Use it for                                                                                                                      |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `shell`     | Housings that turn to glass in X-ray. At least three                                                                            |
+| `boreShell` | The part around the cylinders, also a `shell`; the colored gas shows through it. Exactly one in a piston engine, none in others |
+| `reveal`    | The fixed housing, if parts sit inside it                                                                                       |
+| `internal`  | Parts nobody can see while the engine is closed. They are then not drawn                                                        |
+| `bank`      | Parts that travel along each cylinder bank's own axis                                                                           |
+| `clear`     | Parts to turn to glass when this one is selected and exploded (`hiddenBy` does it when assembled)                               |
 
 **Explode layout:** exactly one part stays fixed, with distance 0. The others leave in the order a mechanic would remove them; use `stage` to delay inner layers. At 100% nothing should overlap or hide another part.
 
 **Text:** plain English for a curious beginner, factual and specific.
 
-| Field | Content | Length |
-|---|---|---|
-| `what` | What it is and where it sits | 15–35 words |
-| `purpose` | What it does and where the forces or heat go | 20–45 words |
-| `note` | What is special in *this* type of engine, ideally compared with another one on the page | 20–40 words |
-| `wear` | Two or more `[symptom, likely cause]` pairs | One short line each |
+| Field     | Content                                                                                 | Length              |
+| --------- | --------------------------------------------------------------------------------------- | ------------------- |
+| `what`    | What it is and where it sits                                                            | 15–35 words         |
+| `purpose` | What it does and where the forces or heat go                                            | 20–45 words         |
+| `note`    | What is special in _this_ type of engine, ideally compared with another one on the page | 20–40 words         |
+| `wear`    | Two or more `[symptom, likely cause]` pairs                                             | One short line each |
 
-**Translations:** add the engine to the `engines` section of all five translation blocks, with the same fields and part ids in the same order. The `language` test lists anything missing.
+Then translate it into the other five languages. The compiler finds missing parts and fields; `text.test.ts` finds missing figures and text left in English.
 
 ### 4. Build the parts
 
-`build()` calls the method named after each part id. In it:
+Each file in `parts/` exports a function `(p, moving)`:
 
 - `p.add(finish, ...geometry)` for static pieces. **Use this by default:** all finishes of a part merge into at most two meshes.
-- `p.addBank(c, finish, ...)` for pieces that belong to one bank. Needs `dims.bankDeg`, and supports two banks.
+- `p.mesh(finish, geometry, group)` for a piece that turns or shifts as a whole. Keep the group in `moving`.
+- `p.addBank(c, finish, ...)` for pieces that belong to one cylinder bank.
 - `p.instanced({ finish: [...] }, count)` for repeated pieces that move, such as pistons, valves and springs.
 - `p.label(text, w, h, place)` for casting marks and stickers. Each costs a draw call, so use a few.
 - `p.anchors` for the points that name labels attach to. Every part needs at least one.
 
-Implement `bore(c)`, the matrix from a cylinder's own frame to the engine, and `pose(phi, e)`, which sets every moving part from `EngineCycle`. Allocate nothing per frame in `pose`: reuse cached matrices and vectors, and set `instanceMatrix.needsUpdate`. For instanced parts marked `bank`, pass `lateral(e, 1)` to `bore()` as `VTwinBuilder.pose` does, or they will not follow their cylinder when exploded.
+### 5. Make it move
 
-### 5. Level of detail
+- **`motion`:** use `fourStroke(dims, bore)` for a four-stroke engine. For anything else, implement `Motion` from `src/motion/types.ts`: speed, period, and what the read-out shows. `createEffect` draws what only shows while it runs, such as gas or a flame. New read-out words and tones go in all six files of `src/i18n/ui/` and in `readout.css`.
+- **`createPose(moving, parts)`** returns `(phase, explode) => void`, which places every moving piece. Allocate nothing in it per frame: reuse matrices and vectors, and set `instanceMatrix.needsUpdate`. Pass `lateral(explode, 1)` for instanced parts marked `bank`, as the V-twin does, or they will not follow their cylinder.
+
+### 6. Level of detail
 
 Match the existing engines. They have 19 and 23 parts, at about 350k triangles.
 
@@ -138,37 +188,38 @@ Match the existing engines. They have 19 and 23 parts, at about 350k triangles.
 - **Real shapes:** pistons with ring grooves and pin bosses, rods with split caps and bolts, crank webs with counterweights, coils on springs, teeth on gears. Never a bare box or cylinder.
 - **Small hardware:** bolts at flanges, gaskets, clamps, connectors, wiring, casting ribs and marks. Hoses and wires follow a believable route; where they leave the model, end them cleanly.
 - **Chamfer every edge** that catches light. Sharp edges look fake.
-- **Several finishes per part,** chosen from `Materials.defs`: cast, machined, forged, plated, rubber. Add a finish only if none fits.
+- **Several finishes per part,** chosen from `src/modeling/finishes.ts`: cast, machined, forged, plated, rubber. Add a finish only if none fits.
 - **Smooth where it shows:** more segments on large visible curves, fewer on small or hidden ones.
 - **Parts must touch** what they bolt to. Nothing floats, and nothing passes through another part.
 - **Moving parts must work:** gears mesh, belts and chains wrap their wheels, and cam lobe shapes match the valve lift.
 
-**Budget per engine** (enforced by the `load` test):
+**Budget per engine** (enforced by the tests, in `tests/engines/expected.ts`):
 
-| State | Draw calls | Triangles |
-|---|---|---|
-| At rest | ≤ 160 (today 71–83) | ≤ 450k |
-| Moving, with shadows | ≤ 260 (today about 163) | – |
+| State                | Draw calls              | Triangles |
+| -------------------- | ----------------------- | --------- |
+| At rest              | ≤ 160 (today 71–83)     | ≤ 450k    |
+| Moving, with shadows | ≤ 260 (today about 163) | –         |
 
 If you exceed it, merge more and cut hidden detail. Do not raise the limit.
 
-### 6. Update the shared pieces
+### 7. Test it
+
+- **`tests/engines/expected.ts`:** part count, title, heroes and read-out. Every shared test then runs on the engine.
+- **`tests/engines/boxer.test.ts`:** its mechanics. Test the built geometry with `measure.ts`, not the formulas that made it. For a piston engine, over the full 720°, at least:
+  - piston crown clears the head, and valves clear the piston
+  - piston skirts clear the crank
+  - rods stay joined to crankpin and piston pin
+  - cam lobes match the valve lift
+  - top dead centers are at the intended angles
+- For other engines, test what must hold there: rotors clear their housings, gears turn at the right ratio, blades do not touch the vanes.
+- **Screenshots:** make the pictures for the new engine and look at them.
+
+### 8. Update the shared pieces
 
 - **Tabs:** two engines nearly fill the tab bar on a 390 px phone. A third needs a layout change there.
-- **`tests/verify.mjs`:** add the engine to `ENGINES` with its part count, title, heroes and expected strokes. In `mechanics()`, add its own check, or it will run the diesel's.
-- **Description:** `description` in every `data-lang` block names the engines.
+- **Description:** `description` in every file of `src/i18n/ui/` names the engines.
 - **`README.md`:** the comparison table, parts list, figures from `npm run bench`, and three screenshots in `docs/`.
-- CI needs no change. It runs every engine in the test list.
-
-### 7. The mechanics check
-
-Test the built geometry, not the formulas that made it. Over the full 720°, at least:
-
-- piston crown clears the head, and valves clear the piston
-- piston skirts clear the crank
-- rods stay joined to crankpin and piston pin
-- cam lobes match the valve lift
-- top dead centers are at the intended angles
+- CI needs no change.
 
 ## Look at it
 
@@ -185,8 +236,8 @@ Common faults: floating or intersecting parts, a selected part hidden behind oth
 
 ## Finishing a change
 
-1. Run the groups you touched while working, then all of `npm test`.
+1. Run `npm run check` and the tests you touched while working, then all of `npm test`.
 2. After changes to geometry, shaders or rendering, run `npm run bench` and update the README figures.
-3. Never skip, loosen or delete a check to make it pass. Find the cause.
-4. Work on a branch and open a pull request into `main`. The `CI` check must pass, and the owner merges. Merging updates the live site.
-5. Never force-push `main`, and keep secrets and personal email addresses out of the repository.
+3. Work on a branch and open a pull request into `main`. The `CI` check must pass, and the owner merges. Merging publishes the site and checks the live address.
+4. Never force-push `main`, and keep secrets and personal email addresses out of the repository.
+5. Keep this file true. If a change makes a line here wrong, fix the line in the same pull request.

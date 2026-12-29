@@ -10,6 +10,8 @@ export default defineConfig(({ mode }) => {
   const testing = mode === 'test' && !process.env.VITEST;
   return {
     base: './', // works in any folder of a web server
+    server: { port: 8080 },
+    preview: { port: 8080 },
     plugins: testing ? [testPage] : [],
     build: {
       outDir: testing ? 'dist-test' : 'dist',

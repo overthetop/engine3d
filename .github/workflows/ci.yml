@@ -1,4 +1,4 @@
-# Runs the full check suite on every pull request, including those from forks.
+# Runs every check on every pull request, including those from forks.
 name: CI
 
 on:
@@ -13,20 +13,77 @@ permissions:
   contents: read
 
 jobs:
-  test:
-    name: Test (${{ matrix.groups }})
+  check:
+    name: Types, lint, format
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run types
+      - run: npm run lint
+        if: success() || failure()
+      - run: npm run format
+        if: success() || failure()
+
+  unit:
+    name: Unit and engine tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:unit
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-unit
+          path: coverage/unit/coverage-final.json
+          retention-days: 1
+
+  build:
+    name: Build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run build:test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: |
+            dist/
+            dist-test/
+          retention-days: 1
+
+  browser:
+    name: Browser tests (${{ matrix.part }} of 4)
+    needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        # Every group runs for both engines, except "switch", which uses them together
-        include:
-          - { id: select, groups: select }
-          - { id: controls, groups: controls drift }
-          - { id: layout, groups: responsive switch }
-          - { id: core, groups: load mechanics failure }
-          - { id: language, groups: language }
+        part: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -37,31 +94,66 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Run checks
-        shell: bash
-        run: |
-          mkdir -p test-results
-          npm test -- ${{ matrix.groups }} 2>&1 | tee test-results/log.txt
-      - name: Keep log and screenshots
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+      - run: npm run test:e2e -- --shard=${{ matrix.part }}/4
+        env:
+          PREBUILT: 1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-browser-${{ matrix.part }}
+          path: coverage/e2e/
+          retention-days: 1
+      - name: Keep screenshots of failed tests
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: failed-${{ matrix.id }}
+          name: failed-browser-${{ matrix.part }}
           path: test-results/
           retention-days: 7
           if-no-files-found: ignore
 
+  coverage:
+    name: Coverage
+    needs: [unit, browser]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: coverage-unit
+          path: coverage/unit
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: coverage-browser-*
+          path: coverage/e2e
+          merge-multiple: true
+      - name: At least 90% together
+        run: npm run coverage
+
   # One stable name to look at, or to require in a branch ruleset
   ci:
     name: CI
-    needs: test
+    needs: [check, unit, build, browser, coverage]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
-      - name: Every test job must have passed
+      - name: Every job must have passed
         env:
-          RESULT: ${{ needs.test.result }}
+          RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
-          echo "Test jobs: $RESULT"
-          test "$RESULT" = success
+          echo "Jobs: $RESULTS"
+          test "$RESULTS" = "success success success success success"

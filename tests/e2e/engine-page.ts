@@ -3,8 +3,8 @@ import type { App } from '../../src/app/app';
 
 declare global {
   interface Window {
-    /** Set by stopDrawing. */
-    __draw?: () => void;
+    /** How to draw, while drawing is stopped. */
+    __draw?: App['viewer']['renderer']['render'];
   }
 }
 
@@ -24,7 +24,15 @@ export class EnginePage {
   /** Replace drawing with nothing. Everything around it goes on as usual. */
   stopDrawing(): Promise<void> {
     return this.run((app) => {
-      app.viewer.renderer.render = () => {};
+      const { renderer } = app.viewer;
+      window.__draw = renderer.render.bind(renderer);
+      renderer.render = () => {};
+    });
+  }
+
+  resumeDrawing(): Promise<void> {
+    return this.run((app) => {
+      if (window.__draw) app.viewer.renderer.render = window.__draw;
     });
   }
 

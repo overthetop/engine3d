@@ -26,7 +26,7 @@ export class EngineTabs {
       const { name, note } = this.i18n.tab(button.dataset.engine ?? '');
       button.querySelector('b')?.replaceChildren(name);
       button.querySelector('small')?.replaceChildren(note);
-      button.setAttribute('aria-label', `${name}, ${note}`);
+      button.setAttribute('aria-label', `${name} ${note}`);
     }
   }
 

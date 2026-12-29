@@ -9,6 +9,7 @@
   "scripts": {
     "start": "vite",
     "build": "vite build",
+    "build:test": "vite build --mode test",
     "preview": "vite preview",
     "check": "npm run types && npm run lint && npm run format",
     "types": "tsc",
@@ -26,11 +27,12 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
+    "@bcoe/v8-coverage": "1.0.2",
     "@playwright/test": "1.66.1",
     "@types/node": "26.6.12",
     "@types/three": "0.180.0",
     "@vitest/coverage-v8": "5.1.2",
-    "ast-v8-to-istanbul": "^1.1.1",
+    "ast-v8-to-istanbul": "1.1.1",
     "jsdom": "31.3.0",
     "oxlint": "1.100.0",
     "oxlint-tsgolint": "7.1.2000",
