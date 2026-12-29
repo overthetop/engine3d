@@ -3,8 +3,8 @@ import type { Part } from '../../../modeling/part';
 
 /** Oil pump and pickup. */
 export function oilpump(p: Part): void {
-  const y = -0.6,
-    z = 1;
+  const y = -0.6;
+  const z = 1;
   p.add(
     'alu',
     Kit.at(

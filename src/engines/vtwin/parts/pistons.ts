@@ -7,14 +7,14 @@ import type { Part } from '../../../modeling/part';
 
 /** Pistons, origin at the pin. */
 export function pistons(p: Part, moving: VTwinMoving): void {
-  const c = dims.pinToCrown,
-    R = 0.472,
-    g = (a: number, b: number): Vec2[] => [
-      [R, a],
-      [0.435, a],
-      [0.435, b],
-      [R, b],
-    ];
+  const c = dims.pinToCrown;
+  const R = 0.472;
+  const g = (a: number, b: number): Vec2[] => [
+    [R, a],
+    [0.435, a],
+    [0.435, b],
+    [R, b],
+  ];
   const crown = Kit.lathe(
     [
       [0.36, c - 0.3],
@@ -30,11 +30,11 @@ export function pistons(p: Part, moving: VTwinMoving): void {
     ],
     60,
   );
-  const a0 = 0.8,
-    a1 = 0.66,
-    Ri = 0.42,
-    skirt = new Shape(),
-    inner = new Path();
+  const a0 = 0.8;
+  const a1 = 0.66;
+  const Ri = 0.42;
+  const skirt = new Shape();
+  const inner = new Path();
   skirt.moveTo(Math.cos(a0) * R, -Math.sin(a0) * R);
   skirt.absarc(0, 0, R - 0.003, -a0, a0, false);
   skirt.lineTo(0.2, 0.26);

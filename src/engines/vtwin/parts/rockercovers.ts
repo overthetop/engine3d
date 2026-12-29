@@ -7,13 +7,13 @@ import { sideOf } from '../shapes';
 /** Rocker covers. */
 export function rockercovers(p: Part): void {
   for (const c of [0, 1]) {
-    const S = sideOf(c),
-      add = (k: Finish, ...g: (BufferGeometry | BufferGeometry[])[]) => p.addBank(c, k, ...g),
-      wall = (w: number, d: number, r: number, y0: number, y1: number, key: Finish) => {
-        const s = Kit.rect(w, d, r, 0, -0.18);
-        s.holes.push(Kit.rectPath(w - 0.1, d - 0.1, r - 0.04, 0, -0.18));
-        add(key, Kit.plan(s, y0, y1, { bevel: 0.012 }));
-      };
+    const S = sideOf(c);
+    const add = (k: Finish, ...g: (BufferGeometry | BufferGeometry[])[]) => p.addBank(c, k, ...g);
+    const wall = (w: number, d: number, r: number, y0: number, y1: number, key: Finish) => {
+      const s = Kit.rect(w, d, r, 0, -0.18);
+      s.holes.push(Kit.rectPath(w - 0.1, d - 0.1, r - 0.04, 0, -0.18));
+      add(key, Kit.plan(s, y0, y1, { bevel: 0.012 }));
+    };
     wall(1.28, 1.36, 0.17, 3.342, 3.46, 'polish');
     wall(1.3, 1.38, 0.18, 3.468, 3.56, 'chrome');
     add(

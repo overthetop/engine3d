@@ -70,8 +70,8 @@ export function rectPath(w: number, h: number, r = 0.05, cx = 0, cy = 0): Path {
 }
 
 function trace<T extends Path>(s: T, w: number, h: number, r: number, cx: number, cy: number): T {
-  const x = cx - w / 2,
-    y = cy - h / 2;
+  const x = cx - w / 2;
+  const y = cy - h / 2;
   s.moveTo(x + r, y);
   s.lineTo(x + w - r, y);
   s.quadraticCurveTo(x + w, y, x + w, y + r);

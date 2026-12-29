@@ -4,9 +4,9 @@ import type { Part } from '../../../modeling/part';
 
 /** High-pressure fuel pump. */
 export function hpump(p: Part): void {
-  const x = -dims.camX,
-    y = dims.camY,
-    z = -2.42;
+  const x = -dims.camX;
+  const y = dims.camY;
+  const z = -2.42;
   p.add(
     'alu',
     Kit.at(Kit.ext(Kit.rect(0.46, 0.4, 0.1), 0.05), x, 3.55, -2.25),

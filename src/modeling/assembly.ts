@@ -1,10 +1,12 @@
-import { Box3, Group, InstancedMesh, Matrix4, Sphere, Vector3 } from 'three';
+import { Box3, Group, InstancedMesh, Matrix4, type Mesh, Sphere, Vector3 } from 'three';
 import type { EngineDefinition, Pose } from '../engines/types';
 import { Part } from './part';
 
 /** Room around instanced pieces for the whole stroke and spread. */
 const MOTION_MARGIN = 1.1;
 const HULL_DIRECTIONS = 42;
+/** Every how many vertices to look at one. */
+const HULL_STEP = 7;
 
 /** A built engine: every part in its seat, ready to be posed, exploded and drawn. */
 export class Assembly {
@@ -54,54 +56,56 @@ export class Assembly {
 function measure(part: Part): void {
   part.box = new Box3().setFromObject(part.group);
   part.hull = hullPoints(part);
-  const matrix = new Matrix4();
-  const sphere = new Sphere();
   for (const mesh of part.meshes) {
-    if (!(mesh instanceof InstancedMesh)) continue;
-    mesh.geometry.computeBoundingSphere();
-    const single = mesh.geometry.boundingSphere;
-    const all = new Sphere().makeEmpty();
-    for (let i = 0; single && i < mesh.count; i++) {
-      mesh.getMatrixAt(i, matrix);
-      all.union(sphere.copy(single).applyMatrix4(matrix));
-    }
-    all.radius += MOTION_MARGIN + part.bankShift;
-    mesh.boundingSphere = all;
+    if (mesh instanceof InstancedMesh) mesh.boundingSphere = boundsOfCopies(mesh, MOTION_MARGIN + part.bankShift);
   }
+}
+
+function boundsOfCopies(mesh: InstancedMesh, margin: number): Sphere {
+  const all = new Sphere().makeEmpty();
+  const copy = new Sphere();
+  const matrix = new Matrix4();
+  mesh.geometry.computeBoundingSphere();
+  for (let i = 0; i < mesh.count; i++) {
+    mesh.getMatrixAt(i, matrix);
+    if (mesh.geometry.boundingSphere) all.union(copy.copy(mesh.geometry.boundingSphere).applyMatrix4(matrix));
+  }
+  all.radius += margin;
+  return all;
 }
 
 /** Extreme surface points in many directions: a tight, cheap stand-in for framing. */
 function hullPoints(part: Part): Vector3[] {
-  const directions = Array.from({ length: HULL_DIRECTIONS }, (_, i) => {
+  const extremes = Array.from({ length: HULL_DIRECTIONS }, (_, i) => {
     const y = 1 - (i + 0.5) / (HULL_DIRECTIONS / 2);
     const r = Math.sqrt(1 - y * y);
     const a = i * 2.39996; // golden angle: evenly spread
-    return [Math.cos(a) * r, y, Math.sin(a) * r];
+    return { x: Math.cos(a) * r, y, z: Math.sin(a) * r, reach: -Infinity, point: new Vector3() };
   });
-  const best = directions.map(() => -Infinity);
-  const points = directions.map(() => new Vector3());
-  const matrix = new Matrix4();
   const v = new Vector3();
   for (const mesh of part.meshes) {
     const position = mesh.geometry.getAttribute('position');
-    const copies = mesh instanceof InstancedMesh ? mesh.count : 1;
-    for (let i = 0; i < copies; i++) {
-      if (mesh instanceof InstancedMesh) {
-        mesh.getMatrixAt(i, matrix);
-        matrix.premultiply(mesh.matrixWorld);
-      } else matrix.copy(mesh.matrixWorld);
-      for (let j = 0; j < position.count; j += 7) {
+    for (const matrix of placements(mesh)) {
+      for (let j = 0; j < position.count; j += HULL_STEP) {
         v.fromBufferAttribute(position, j).applyMatrix4(matrix);
-        for (let n = 0; n < directions.length; n++) {
-          const [x, y, z] = directions[n];
-          const reach = v.x * x + v.y * y + v.z * z;
-          if (reach > best[n]) {
-            best[n] = reach;
-            points[n].copy(v);
-          }
+        for (const extreme of extremes) {
+          const reach = v.x * extreme.x + v.y * extreme.y + v.z * extreme.z;
+          if (reach <= extreme.reach) continue;
+          extreme.reach = reach;
+          extreme.point.copy(v);
         }
       }
     }
   }
-  return points;
+  return extremes.map(({ point }) => point);
+}
+
+/** Where a mesh, or each of its copies, is drawn. */
+function placements(mesh: Mesh | InstancedMesh): Matrix4[] {
+  if (!(mesh instanceof InstancedMesh)) return [mesh.matrixWorld];
+  return Array.from({ length: mesh.count }, (_, i) => {
+    const matrix = new Matrix4();
+    mesh.getMatrixAt(i, matrix);
+    return matrix.premultiply(mesh.matrixWorld);
+  });
 }

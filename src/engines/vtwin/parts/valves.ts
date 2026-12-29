@@ -6,29 +6,29 @@ import type { Part } from '../../../modeling/part';
 /** Valves, springs, rocker arms. */
 export function valves(p: Part, moving: VTwinMoving): void {
   const valve = (r: number) =>
-      Kit.lathe(
-        [
-          [0, 0],
-          [r - 0.01, 0],
-          [r, 0.012],
-          [r, 0.026],
-          [r * 0.82, 0.05],
-          [r * 0.45, 0.09],
-          [0.045, 0.16],
-          [0.034, 0.24],
-          [0.034, 0.7],
-          [0, 0.71],
-        ],
-        32,
-      ),
-    coil = (R: number, w: number, n: number) => {
-      const q: Vector3[] = [];
-      for (let i = 0; i <= 64; i++) {
-        const a = (i / 64) * Math.PI * 2 * n;
-        q.push(new Vector3(Math.cos(a) * R, (i / 64) * 0.26, Math.sin(a) * R));
-      }
-      return new TubeGeometry(new CatmullRomCurve3(q), 84, w, 6).toNonIndexed();
-    };
+    Kit.lathe(
+      [
+        [0, 0],
+        [r - 0.01, 0],
+        [r, 0.012],
+        [r, 0.026],
+        [r * 0.82, 0.05],
+        [r * 0.45, 0.09],
+        [0.045, 0.16],
+        [0.034, 0.24],
+        [0.034, 0.7],
+        [0, 0.71],
+      ],
+      32,
+    );
+  const coil = (R: number, w: number, n: number) => {
+    const q: Vector3[] = [];
+    for (let i = 0; i <= 64; i++) {
+      const a = (i / 64) * Math.PI * 2 * n;
+      q.push(new Vector3(Math.cos(a) * R, (i / 64) * 0.26, Math.sin(a) * R));
+    }
+    return new TubeGeometry(new CatmullRomCurve3(q), 84, w, 6).toNonIndexed();
+  };
   const keep = () =>
     Kit.at(
       Kit.lathe(

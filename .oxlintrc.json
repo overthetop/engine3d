@@ -1,0 +1,64 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "import", "unicorn", "vitest"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "warn"
+  },
+  "options": {
+    "typeAware": true
+  },
+  "rules": {
+    "one-var": ["error", "never"],
+    "no-var": "error",
+    "prefer-const": "error",
+    "eqeqeq": "error",
+    "complexity": ["error", 15],
+    "max-depth": ["error", 5],
+    "max-params": ["error", 7],
+    "max-lines": ["error", 450],
+    "import/no-cycle": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/consistent-type-imports": [
+      "error",
+      {
+        "disallowTypeAnnotations": false
+      }
+    ],
+    "no-await-in-loop": "off",
+    "no-underscore-dangle": "off",
+    "import/no-unassigned-import": "off",
+    "unicorn/prefer-add-event-listener": "off",
+    "unicorn/consistent-function-scoping": "off",
+    "unicorn/no-array-reverse": "off",
+    "typescript/no-unnecessary-type-parameters": "off",
+    "typescript/no-misused-spread": "off",
+    "typescript/no-unsafe-type-assertion": "off",
+    "typescript/consistent-return": "off"
+  },
+  "ignorePatterns": ["dist", "dist-test", "coverage", "test-results"],
+  "overrides": [
+    {
+      "files": ["src/engines/*/parts/**", "src/modeling/kit/**"],
+      "rules": {
+        "complexity": "off"
+      }
+    },
+    {
+      "files": ["tests/**"],
+      "rules": {
+        "vitest/valid-expect": [
+          "error",
+          {
+            "maxArgs": 2
+          }
+        ],
+        "vitest/no-conditional-expect": "off",
+        "vitest/require-mock-type-parameters": "off",
+        "vitest/expect-expect": "off"
+      }
+    }
+  ]
+}

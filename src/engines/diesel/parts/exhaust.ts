@@ -4,9 +4,9 @@ import type { Part } from '../../../modeling/part';
 
 /** Exhaust manifold. */
 export function exhaust(p: Part): void {
-  const lx = -1.06,
-    ly = 2.98,
-    ty = 2.72 + 0.29 + 0.1275;
+  const lx = -1.06;
+  const ly = 2.98;
+  const ty = 2.72 + 0.29 + 0.1275;
   for (const z of dims.bores) {
     p.add(
       'heat',

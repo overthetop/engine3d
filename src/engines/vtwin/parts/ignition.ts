@@ -7,14 +7,14 @@ import { sideOf } from '../shapes';
 /** Spark plugs, leads, coil. */
 export function ignition(p: Part): void {
   for (const c of [0, 1]) {
-    const S = sideOf(c),
-      dir = new Vector3(0, 0.55, -0.83).normalize(),
-      m = new Matrix4().compose(
-        new Vector3(0, 2.735, -0.2),
-        new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), dir),
-        new Vector3(1, 1, 1),
-      ),
-      put = (k: Finish, ...g: BufferGeometry[]) => p.addBank(c, k, ...g.map((x) => x.applyMatrix4(m)));
+    const S = sideOf(c);
+    const dir = new Vector3(0, 0.55, -0.83).normalize();
+    const m = new Matrix4().compose(
+      new Vector3(0, 2.735, -0.2),
+      new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), dir),
+      new Vector3(1, 1, 1),
+    );
+    const put = (k: Finish, ...g: BufferGeometry[]) => p.addBank(c, k, ...g.map((x) => x.applyMatrix4(m)));
     put(
       'steel',
       Kit.lathe(

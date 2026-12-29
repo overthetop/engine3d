@@ -7,43 +7,43 @@ import type { Part } from '../../../modeling/part';
 
 /** Gearbox. */
 export function gearbox(p: Part, moving: VTwinMoving): void {
-  const [mx, my] = dims.clutch,
-    [cx, cy] = dims.counter,
-    G = (x: number, y: number) => {
-      const g = new Group();
-      g.position.set(x, y, 0);
-      p.content.add(g);
-      return g;
-    },
-    m = (moving.main = G(mx, my)),
-    k = (moving.counter = G(cx, cy)),
-    d = my - cy;
+  const [mx, my] = dims.clutch;
+  const [cx, cy] = dims.counter;
+  const G = (x: number, y: number) => {
+    const g = new Group();
+    g.position.set(x, y, 0);
+    p.content.add(g);
+    return g;
+  };
+  const m = (moving.main = G(mx, my));
+  const k = (moving.counter = G(cx, cy));
+  const d = my - cy;
   const set = [
-      [-0.42, 0.3],
-      [-0.2, 0.42],
-      [0.0, 0.36],
-      [0.2, 0.25],
-      [0.42, 0.34],
-    ],
-    gear = (r: number, z: number, n: number) =>
-      Kit.at(
-        Kit.gear(r + 0.018, n, 0.13, {
-          bore: 0.07,
-          depth: 0.036,
-          holes: r > 0.24 ? 6 : 0,
-          holeR: 0.03,
-          holeAt: r * 0.62,
-        }),
-        0,
-        0,
-        z,
-      ),
-    dog = (r: number, z: number) =>
-      Array.from({ length: 5 }, (_, i) =>
-        Kit.at(Kit.box(0.05, 0.05, 0.05, 0.008), Math.cos(i * 1.2566) * r, Math.sin(i * 1.2566) * r, z),
-      ),
-    g0 = [],
-    g1 = [];
+    [-0.42, 0.3],
+    [-0.2, 0.42],
+    [0.0, 0.36],
+    [0.2, 0.25],
+    [0.42, 0.34],
+  ];
+  const gear = (r: number, z: number, n: number) =>
+    Kit.at(
+      Kit.gear(r + 0.018, n, 0.13, {
+        bore: 0.07,
+        depth: 0.036,
+        holes: r > 0.24 ? 6 : 0,
+        holeR: 0.03,
+        holeAt: r * 0.62,
+      }),
+      0,
+      0,
+      z,
+    );
+  const dog = (r: number, z: number) =>
+    Array.from({ length: 5 }, (_, i) =>
+      Kit.at(Kit.box(0.05, 0.05, 0.05, 0.008), Math.cos(i * 1.2566) * r, Math.sin(i * 1.2566) * r, z),
+    );
+  const g0 = [];
+  const g1 = [];
   for (const [z, r] of set) {
     const n = Math.round(r * 84);
     g0.push(gear(r, z, n));
@@ -77,8 +77,8 @@ export function gearbox(p: Part, moving: VTwinMoving): void {
     pulley,
   );
   // Shift drum with cam slots, two forks
-  const sx = -2.36,
-    sy = -0.44;
+  const sx = -2.36;
+  const sy = -0.44;
   p.add('alu', Kit.at(Kit.cyl(0.13, 0.9, 'z', 36), sx, sy, 0));
   for (const z of [-0.22, 0.12]) {
     const q: Vec3[] = [];

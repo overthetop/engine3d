@@ -6,12 +6,12 @@ import type { Part } from '../../../modeling/part';
 
 /** Primary cover. */
 export function primarycover(p: Part): void {
-  const [cx, cy] = dims.clutch,
-    a: Circle = [0, 0, 0.62],
-    b: Circle = [cx, cy, 0.8];
+  const [cx, cy] = dims.clutch;
+  const a: Circle = [0, 0, 0.62];
+  const b: Circle = [cx, cy, 0.8];
   p.add('polish', dish(a, b, -0.71, -1.62, 0.05, 0.1));
-  const P = capsule(a, b, -0.06, 14),
-    pts: Vec2[] = [];
+  const P = capsule(a, b, -0.06, 14);
+  const pts: Vec2[] = [];
   for (let i = 0; i < P.length; i += 3) pts.push(P[i]);
   boltsOn(p, 'chrome', pts, -1.565, -1, 0.034);
   p.add(

@@ -1,0 +1,28 @@
+/**
+ * What each engine should be, stated independently of its code. Every engine on the page needs an entry.
+ * "running" is the read-out 60° into the motion.
+ */
+export interface Expected {
+  parts: number;
+  title: string;
+  heroes: readonly [string, string, string, string];
+  running: readonly string[];
+}
+
+export const EXPECTED: Readonly<Record<string, Expected>> = {
+  diesel: {
+    parts: 23,
+    title: 'Inline-4 Turbo Diesel',
+    heroes: ['pistons', 'crank', 'injectors', 'intake'],
+    running: ['Cylinder 1Power', 'Cylinder 2Exhaust', 'Cylinder 3Compression', 'Cylinder 4Intake'],
+  },
+  vtwin: {
+    parts: 19,
+    title: 'Air-Cooled V-Twin',
+    heroes: ['cylinders', 'crank', 'ignition', 'gearbox'],
+    running: ['FrontPower', 'RearIntake'],
+  },
+};
+
+/** The most an engine may cost to draw. Do not raise it: merge more, or cut hidden detail. */
+export const BUDGET = { calls: 160, callsMoving: 260, triangles: 450_000 };

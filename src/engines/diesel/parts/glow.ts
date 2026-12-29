@@ -6,11 +6,11 @@ import type { Part } from '../../../modeling/part';
 
 /** Glow plugs: authored along +Y, then tilted into the chamber. */
 export function glow(p: Part): void {
-  const dir = new Vector3(-0.72, 0.58, 0.38).normalize(),
-    q = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), dir);
+  const dir = new Vector3(-0.72, 0.58, 0.38).normalize();
+  const q = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), dir);
   for (const z of dims.bores) {
-    const m = new Matrix4().compose(new Vector3(-0.27, 2.42, z), q, new Vector3(1, 1, 1)),
-      put = (k: Finish, ...g: BufferGeometry[]) => p.add(k, ...g.map((x) => x.applyMatrix4(m)));
+    const m = new Matrix4().compose(new Vector3(-0.27, 2.42, z), q, new Vector3(1, 1, 1));
+    const put = (k: Finish, ...g: BufferGeometry[]) => p.add(k, ...g.map((x) => x.applyMatrix4(m)));
     put(
       'ceramic',
       Kit.lathe(

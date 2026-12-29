@@ -8,9 +8,9 @@ import { finEdge, finShape, sideOf } from '../shapes';
 /** Finned cylinders. */
 export function cylinders(p: Part): void {
   for (const c of [0, 1]) {
-    const S = sideOf(c),
-      add = (k: Finish, ...g: (BufferGeometry | BufferGeometry[])[]) => p.addBank(c, k, ...g),
-      base = Kit.rect(1.3, 1.34, 0.14);
+    const S = sideOf(c);
+    const add = (k: Finish, ...g: (BufferGeometry | BufferGeometry[])[]) => p.addBank(c, k, ...g);
+    const base = Kit.rect(1.3, 1.34, 0.14);
     Kit.hole(base, 0, 0, 0.53);
     add(
       'wrinkle',
@@ -28,10 +28,10 @@ export function cylinders(p: Part): void {
       ),
     );
     for (let i = 0; i < 11; i++) {
-      const s = 1.59 + i * 0.09,
-        hw = 0.8 + 0.12 * Math.min(1, i / 4),
-        fin = finShape(s, hw, -hw * 0.98, 0.7, S),
-        edge = finEdge(s, hw, -hw * 0.98, 0.7, S);
+      const s = 1.59 + i * 0.09;
+      const hw = 0.8 + 0.12 * Math.min(1, i / 4);
+      const fin = finShape(s, hw, -hw * 0.98, 0.7, S);
+      const edge = finEdge(s, hw, -hw * 0.98, 0.7, S);
       Kit.hole(fin, 0, 0, 0.55);
       for (const x of [-0.5, 0.5]) for (const z of [-0.5, 0.5]) Kit.hole(fin, x, z, 0.045);
       add('wrinkle', Kit.plan(fin, s - 0.018, s + 0.018, { bevel: 0.005, curve: 10 }));

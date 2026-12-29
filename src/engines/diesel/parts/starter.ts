@@ -5,10 +5,10 @@ import type { Part } from '../../../modeling/part';
 
 /** Starter motor. */
 export function starter(p: Part, moving: DieselMoving): void {
-  const x = -1.18,
-    y = 0.55,
-    z = -2.41,
-    spin = (moving.starter = new Group());
+  const x = -1.18;
+  const y = 0.55;
+  const z = -2.41;
+  const spin = (moving.starter = new Group());
   spin.position.set(x, y, 0);
   p.content.add(spin);
   p.mesh(

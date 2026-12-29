@@ -9,18 +9,18 @@ import type { Finish } from '../../../modeling/finishes';
 
 /** Alternator, A/C compressor, idler and ribbed belt. */
 export function accessory(p: Part, moving: DieselMoving): void {
-  const z = 2.79,
-    wheels = [
-      { x: 0, y: 0, r: 0.432 },
-      { x: 1.4, y: 0.16, r: 0.27 },
-      { x: 0.86, y: 1.24, r: 0.15 },
-      { x: -1.4, y: 1.14, r: 0.14 },
-    ];
+  const z = 2.79;
+  const wheels = [
+    { x: 0, y: 0, r: 0.432 },
+    { x: 1.4, y: 0.16, r: 0.27 },
+    { x: 0.86, y: 1.24, r: 0.15 },
+    { x: -1.4, y: 1.14, r: 0.14 },
+  ];
   moving.accessory = [];
   p.add('rubber', belt(wheels, z, 0.2).geometry);
   const wheel = (i: number, key: Finish, ...g: BufferGeometry[]) => {
-    const w = wheels[i],
-      spin = new Group();
+    const w = wheels[i];
+    const spin = new Group();
     spin.position.set(w.x, w.y, 0);
     p.content.add(spin);
     p.mesh(key, g, spin);
@@ -111,8 +111,8 @@ export function accessory(p: Part, moving: DieselMoving): void {
     roughness: 0.5,
   });
   // Alternator: finned fan behind the pulley, slotted housings, copper stator ends
-  const A = [-1.4, 1.14],
-    fan = [grooved(0.14, 0.05)];
+  const A = [-1.4, 1.14];
+  const fan = [grooved(0.14, 0.05)];
   for (let i = 0; i < 12; i++) {
     const b = Kit.box(0.012, 0.11, 0.06, 0.003);
     b.translate(0, 0.25, 2.6);

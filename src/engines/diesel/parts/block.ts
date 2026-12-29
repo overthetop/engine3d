@@ -8,9 +8,9 @@ import { headBoltZ } from '../shapes';
 
 /** Block and liners. */
 export function block(p: Part, moving: DieselMoving): void {
-  const B = dims.bores,
-    hw = 0.62,
-    L = 2.22;
+  const B = dims.bores;
+  const hw = 0.62;
+  const L = 2.22;
   // Upper block: siamese barrel outline with four bores
   const side: Vec2[] = [];
   for (let i = 0; i <= 72; i++) {
@@ -142,14 +142,14 @@ export function block(p: Part, moving: DieselMoving): void {
   // Front and rear crank seal housings
   for (const f of [1, -1]) {
     const s = Kit.poly([
-        [-0.8, -0.48],
-        [0.8, -0.48],
-        [0.8, 0.5],
-        [0.45, 0.92],
-        [-0.45, 0.92],
-        [-0.8, 0.5],
-      ]),
-      r = f > 0 ? 0.17 : 0.3;
+      [-0.8, -0.48],
+      [0.8, -0.48],
+      [0.8, 0.5],
+      [0.45, 0.92],
+      [-0.45, 0.92],
+      [-0.8, 0.5],
+    ]);
+    const r = f > 0 ? 0.17 : 0.3;
     Kit.hole(s, 0, 0, r);
     p.add('alu', Kit.at(Kit.ext(s, 0.05, { curve: 20 }), 0, 0, f * 2.245));
     p.add('rubber', Kit.at(Kit.ring(r - 0.035, r, 0.045, 'z', 40), 0, 0, f * 2.25));

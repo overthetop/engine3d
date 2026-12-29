@@ -5,8 +5,8 @@ import type { Part } from '../../../modeling/part';
 
 /** Starter. */
 export function starter(p: Part, moving: VTwinMoving): void {
-  const x = -2.3,
-    y = 0.74;
+  const x = -2.3;
+  const y = 0.74;
   p.add('chrome', Kit.at(Kit.cyl(0.19, 0.72, 'z', 48, 0.02), x, y, 0.12));
   p.add(
     'gloss',

@@ -25,35 +25,35 @@ export interface LoftOptions {
 
 /** Revolve [r, y] points around Y. Profile runs bottom, outward, up, back in. */
 export function lathe(pts: readonly Vec2[], seg = 32, axis: Axis = 'y'): BufferGeometry {
-  const m = pts.length - 1,
-    N: Vec2[] = [];
+  const m = pts.length - 1;
+  const N: Vec2[] = [];
   for (let i = 0; i < m; i++) {
-    const dr = pts[i + 1][0] - pts[i][0],
-      dy = pts[i + 1][1] - pts[i][1],
-      l = Math.hypot(dr, dy) || 1;
+    const dr = pts[i + 1][0] - pts[i][0];
+    const dy = pts[i + 1][1] - pts[i][1];
+    const l = Math.hypot(dr, dy) || 1;
     N.push([dy / l, -dr / l]);
   }
   const blend = (a: Vec2, b?: Vec2): Vec2 => {
     if (!b || a[0] * b[0] + a[1] * b[1] < 0.8) return a;
-    const x = a[0] + b[0],
-      y = a[1] + b[1],
-      l = Math.hypot(x, y);
+    const x = a[0] + b[0];
+    const y = a[1] + b[1];
+    const l = Math.hypot(x, y);
     return [x / l, y / l];
   };
-  const pos: number[] = [],
-    nrm: number[] = [];
+  const pos: number[] = [];
+  const nrm: number[] = [];
   for (let i = 0; i < m; i++) {
-    const [r0, y0] = pts[i],
-      [r1, y1] = pts[i + 1],
-      n0 = blend(N[i], N[i - 1]),
-      n1 = blend(N[i], N[i + 1]);
+    const [r0, y0] = pts[i];
+    const [r1, y1] = pts[i + 1];
+    const n0 = blend(N[i], N[i - 1]);
+    const n1 = blend(N[i], N[i + 1]);
     for (let s = 0; s < seg; s++) {
-      const a = (s / seg) * Math.PI * 2,
-        b = (((s + 1) % seg) / seg) * Math.PI * 2;
-      const sa = Math.sin(a),
-        ca = Math.cos(a),
-        sb = Math.sin(b),
-        cb = Math.cos(b);
+      const a = (s / seg) * Math.PI * 2;
+      const b = (((s + 1) % seg) / seg) * Math.PI * 2;
+      const sa = Math.sin(a);
+      const ca = Math.cos(a);
+      const sb = Math.sin(b);
+      const cb = Math.cos(b);
       const v = (r: number, y: number, S: number, C: number, n: Vec2) => {
         pos.push(r * S, y, r * C);
         nrm.push(n[0] * S, n[1], n[0] * C);
@@ -138,50 +138,50 @@ export function loft(
   { capTop = true, capBottom = true, seg = 5 }: LoftOptions = {},
 ): BufferGeometry {
   const perim = ({ w, d, r, x = 0, z = 0 }: LoftRing) => {
-    const out: OutlinePoint[] = [],
-      cs = [
-        [1, 1, 0],
-        [1, -1, 1],
-        [-1, -1, 2],
-        [-1, 1, 3],
-      ];
+    const out: OutlinePoint[] = [];
+    const cs = [
+      [1, 1, 0],
+      [1, -1, 1],
+      [-1, -1, 2],
+      [-1, 1, 3],
+    ];
     for (const [sx, sz, q] of cs)
       for (let i = 0; i <= seg; i++) {
-        const a = ((q + i / seg) * Math.PI) / 2,
-          nx = Math.sin(a),
-          nz = Math.cos(a);
+        const a = ((q + i / seg) * Math.PI) / 2;
+        const nx = Math.sin(a);
+        const nz = Math.cos(a);
         out.push([x + sx * (w / 2 - r) + nx * r, z + sz * (d / 2 - r) + nz * r, nx, nz]);
       }
     return out;
   };
-  const R = rings.map(perim),
-    pos: number[] = [],
-    nrm: number[] = [],
-    n = R[0].length;
+  const R = rings.map(perim);
+  const pos: number[] = [];
+  const nrm: number[] = [];
+  const n = R[0].length;
   const norm = (a: OutlinePoint, b: OutlinePoint, ya: number, yb: number): Vec3 => {
     // perpendicular to both the outline tangent and the wall slope
-    const ux = b[0] - a[0],
-      uy = yb - ya,
-      uz = b[1] - a[1],
-      tx = a[3],
-      tz = -a[2];
-    const x = -tz * uy,
-      y = tz * ux - tx * uz,
-      z = tx * uy,
-      l = Math.hypot(x, y, z) || 1;
+    const ux = b[0] - a[0];
+    const uy = yb - ya;
+    const uz = b[1] - a[1];
+    const tx = a[3];
+    const tz = -a[2];
+    const x = -tz * uy;
+    const y = tz * ux - tx * uz;
+    const z = tx * uy;
+    const l = Math.hypot(x, y, z) || 1;
     return [x / l, y / l, z / l];
   };
   for (let k = 0; k < rings.length - 1; k++) {
-    const ya = rings[k].y,
-      yb = rings[k + 1].y;
+    const ya = rings[k].y;
+    const yb = rings[k + 1].y;
     for (let i = 0; i < n; i++) {
-      const j = (i + 1) % n,
-        a = R[k][i],
-        b = R[k][j],
-        c = R[k + 1][j],
-        d = R[k + 1][i],
-        ni = norm(a, d, ya, yb),
-        nj = norm(b, c, ya, yb);
+      const j = (i + 1) % n;
+      const a = R[k][i];
+      const b = R[k][j];
+      const c = R[k + 1][j];
+      const d = R[k + 1][i];
+      const ni = norm(a, d, ya, yb);
+      const nj = norm(b, c, ya, yb);
       pos.push(a[0], ya, a[1], b[0], ya, b[1], c[0], yb, c[1], a[0], ya, a[1], c[0], yb, c[1], d[0], yb, d[1]);
       nrm.push(...ni, ...nj, ...nj, ...ni, ...nj, ...ni);
     }
@@ -202,31 +202,31 @@ export function loft(
 export function volute(r0: number, tMin: number, tMax: number, out: number, seg = 56, rad = 14): BufferGeometry {
   const F = [];
   for (let i = 0; i <= seg; i++) {
-    const f = i / seg,
-      a = (0.06 + 0.94 * f) * Math.PI * 2,
-      t = tMin + (tMax - tMin) * f,
-      R = r0 + t * 0.85;
+    const f = i / seg;
+    const a = (0.06 + 0.94 * f) * Math.PI * 2;
+    const t = tMin + (tMax - tMin) * f;
+    const R = r0 + t * 0.85;
     F.push([0, Math.cos(a) * R, Math.sin(a) * R, Math.cos(a), Math.sin(a), t]);
   }
   const e = F[seg];
   F.push([0, e[1], e[2] + out, 1, 0, tMax]);
-  const pos: number[] = [],
-    nrm: number[] = [],
-    pt = (f: readonly number[], k: number) => {
-      const b = ((k % rad) / rad) * Math.PI * 2,
-        c = Math.cos(b),
-        s = Math.sin(b);
-      return [
-        [s * f[5], f[1] + c * f[3] * f[5], f[2] + c * f[4] * f[5]],
-        [s, c * f[3], c * f[4]],
-      ];
-    };
+  const pos: number[] = [];
+  const nrm: number[] = [];
+  const pt = (f: readonly number[], k: number) => {
+    const b = ((k % rad) / rad) * Math.PI * 2;
+    const c = Math.cos(b);
+    const s = Math.sin(b);
+    return [
+      [s * f[5], f[1] + c * f[3] * f[5], f[2] + c * f[4] * f[5]],
+      [s, c * f[3], c * f[4]],
+    ];
+  };
   for (let i = 0; i < F.length - 1; i++)
     for (let k = 0; k < rad; k++) {
-      const a = pt(F[i], k),
-        b = pt(F[i], k + 1),
-        c = pt(F[i + 1], k + 1),
-        d = pt(F[i + 1], k);
+      const a = pt(F[i], k);
+      const b = pt(F[i], k + 1);
+      const c = pt(F[i + 1], k + 1);
+      const d = pt(F[i + 1], k);
       for (const v of [a, b, c, a, c, d]) {
         pos.push(...v[0]);
         nrm.push(...v[1]);

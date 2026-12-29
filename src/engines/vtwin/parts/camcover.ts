@@ -7,8 +7,8 @@ import { boltsOn, type Circle, dish, pushrod } from '../shapes';
 
 /** Cam cover and pushrod tubes. */
 export function camcover(p: Part): void {
-  const a: Circle = [0, dims.camY + 0.02, 0.6],
-    b: Circle = [0, -0.02, 0.52];
+  const a: Circle = [0, dims.camY + 0.02, 0.6];
+  const b: Circle = [0, -0.02, 0.52];
   p.add('chrome', dish(a, b, 0.705, 1.52));
   boltsOn(
     p,
@@ -39,14 +39,18 @@ export function camcover(p: Part): void {
   const up = new Vector3(0, 1, 0);
   for (const c of [0, 1])
     for (const ex of [false, true]) {
-      const { direction: d, z, top } = pushrod(c, ex),
-        at = (k: number) => new Vector3(d[0] * k, dims.camY + d[1] * k, z),
-        A = at(0.72),
-        B = new Vector3(...top).lerp(A, 0.06),
-        dir = B.clone().sub(A),
-        len = dir.length(),
-        m = new Matrix4().compose(A, new Quaternion().setFromUnitVectors(up, dir.normalize()), new Vector3(1, 1, 1)),
-        put = (k: Finish, ...g: BufferGeometry[]) => p.add(k, ...g.map((x) => x.applyMatrix4(m)));
+      const { direction: d, z, top } = pushrod(c, ex);
+      const at = (k: number) => new Vector3(d[0] * k, dims.camY + d[1] * k, z);
+      const A = at(0.72);
+      const B = new Vector3(...top).lerp(A, 0.06);
+      const dir = B.clone().sub(A);
+      const len = dir.length();
+      const m = new Matrix4().compose(
+        A,
+        new Quaternion().setFromUnitVectors(up, dir.normalize()),
+        new Vector3(1, 1, 1),
+      );
+      const put = (k: Finish, ...g: BufferGeometry[]) => p.add(k, ...g.map((x) => x.applyMatrix4(m)));
       const h = len * 0.52;
       put(
         'chrome',
@@ -78,8 +82,8 @@ export function camcover(p: Part): void {
         Kit.at(Kit.ring(0.045, 0.075, 0.02), 0, h + 0.036, 0),
         Kit.at(Kit.ring(0.045, 0.08, 0.02), 0, 0.01, 0),
       );
-      const g = Kit.at(Kit.box(0.17, 0.3, 0.12, 0.012), 0, 0.6, 0, 0, 0, 0),
-        ang = Math.atan2(d[1], d[0]) - Math.PI / 2;
+      const g = Kit.at(Kit.box(0.17, 0.3, 0.12, 0.012), 0, 0.6, 0, 0, 0, 0);
+      const ang = Math.atan2(d[1], d[0]) - Math.PI / 2;
       g.rotateZ(ang).translate(0, dims.camY, z);
       p.add('polish', g);
     }

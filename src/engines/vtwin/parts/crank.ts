@@ -6,12 +6,12 @@ import type { Part } from '../../../modeling/part';
 
 /** Crankshaft and flywheels. */
 export function crank(p: Part, moving: VTwinMoving): void {
-  const r = dims.crankR,
-    spin = (moving.crank = new Group());
+  const r = dims.crankR;
+  const spin = (moving.crank = new Group());
   p.content.add(spin);
-  const fw = [],
-    steel = [],
-    dark = [];
+  const fw = [];
+  const steel = [];
+  const dark = [];
   for (const f of [1, -1]) {
     const s = new Shape();
     s.absarc(0, 0, 0.86, 0, Math.PI * 2, false);

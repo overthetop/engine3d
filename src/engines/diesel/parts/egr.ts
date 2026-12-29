@@ -3,8 +3,8 @@ import type { Part } from '../../../modeling/part';
 
 /** EGR cooler and valve. */
 export function egr(p: Part): void {
-  const x = -0.95,
-    y = 2.28;
+  const x = -0.95;
+  const y = 2.28;
   p.add('polish', Kit.at(Kit.box(0.34, 0.34, 1.7, 0.03), x, y, 0.1));
   for (let i = 0; i < 9; i++) p.add('polish', Kit.at(Kit.box(0.365, 0.365, 0.035, 0.01), x, y, 0.78 - i * 0.17));
   for (const z of [0.97, -0.77])

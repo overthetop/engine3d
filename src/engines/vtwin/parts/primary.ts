@@ -6,19 +6,19 @@ import type { Part } from '../../../modeling/part';
 
 /** Primary chain, clutch, alternator. */
 export function primary(p: Part, moving: VTwinMoving): void {
-  const [cx, cy] = dims.clutch,
-    z = -1.08,
-    A = { x: 0, y: 0, r: 0.3 },
-    B = { x: cx, y: cy, r: 0.6 },
-    G = (x: number, y: number) => {
-      const g = new Group();
-      g.position.set(x, y, 0);
-      p.content.add(g);
-      return g;
-    };
+  const [cx, cy] = dims.clutch;
+  const z = -1.08;
+  const A = { x: 0, y: 0, r: 0.3 };
+  const B = { x: cx, y: cy, r: 0.6 };
+  const G = (x: number, y: number) => {
+    const g = new Group();
+    g.position.set(x, y, 0);
+    p.content.add(g);
+    return g;
+  };
   // Alternator: fixed coils inside a spinning magnet cup
-  const fins = [],
-    wire = [];
+  const fins = [];
+  const wire = [];
   for (let i = 0; i < 12; i++) {
     const a = (i * Math.PI) / 6;
     fins.push(Kit.at(Kit.box(0.2, 0.055, 0.12, 0.008), Math.cos(a) * 0.29, Math.sin(a) * 0.29, -0.8, 0, 0, a));
@@ -26,8 +26,8 @@ export function primary(p: Part, moving: VTwinMoving): void {
   }
   p.add('satin', ...fins, Kit.at(Kit.ring(0.13, 0.19, 0.12, 'z', 36), 0, 0, -0.8));
   p.add('copperwire', ...wire);
-  const c0 = (moving.sprocket = G(0, 0)),
-    c1 = (moving.clutch = G(cx, cy));
+  const c0 = (moving.sprocket = G(0, 0));
+  const c1 = (moving.clutch = G(cx, cy));
   p.mesh(
     'forged',
     [
@@ -95,8 +95,8 @@ export function primary(p: Part, moving: VTwinMoving): void {
       ),
     );
   p.mesh('satin', bas, c1);
-  const fr = [],
-    st = [];
+  const fr = [];
+  const st = [];
   for (let i = 0; i < 7; i++) {
     fr.push(Kit.at(Kit.gear(0.535, 12, 0.026, { bore: 0.3, depth: 0.04, bevel: 0.003 }), 0, 0, -1.05 - i * 0.047));
     st.push(Kit.at(Kit.ring(0.28, 0.485, 0.014, 'z', 48, 0.002), 0, 0, -1.0735 - i * 0.047));
@@ -152,16 +152,16 @@ export function primary(p: Part, moving: VTwinMoving): void {
     c1,
   );
   // Duplex chain: links placed along the exact belt path
-  const dx = B.x,
-    dy = B.y,
-    d = Math.hypot(dx, dy),
-    th = Math.atan2(dy, dx),
-    k = Math.acos((A.r - B.r) / d),
-    T = Math.PI * 2,
-    arcB = 2 * k,
-    arcA = T - 2 * k,
-    line = Math.sqrt(d * d - (A.r - B.r) ** 2),
-    len = A.r * arcA + B.r * arcB + 2 * line;
+  const dx = B.x;
+  const dy = B.y;
+  const d = Math.hypot(dx, dy);
+  const th = Math.atan2(dy, dx);
+  const k = Math.acos((A.r - B.r) / d);
+  const T = Math.PI * 2;
+  const arcB = 2 * k;
+  const arcA = T - 2 * k;
+  const line = Math.sqrt(d * d - (A.r - B.r) ** 2);
+  const len = A.r * arcA + B.r * arcB + 2 * line;
   moving.chain = {
     links: Math.round(len / 0.0945 / 2) * 2,
     length: len,
@@ -170,11 +170,11 @@ export function primary(p: Part, moving: VTwinMoving): void {
       let s = ((distance % len) + len) % len;
       const P = (w: typeof A, q: number) =>
         [w.x + Math.cos(q) * w.r, w.y + Math.sin(q) * w.r, q + Math.PI / 2] as const;
-      const a0 = th - k,
-        b0 = th + k;
+      const a0 = th - k;
+      const b0 = th + k;
       if (s < line) {
-        const u = P(A, a0),
-          v = P(B, a0);
+        const u = P(A, a0);
+        const v = P(B, a0);
         return [
           u[0] + ((v[0] - u[0]) * s) / line,
           u[1] + ((v[1] - u[1]) * s) / line,
@@ -185,8 +185,8 @@ export function primary(p: Part, moving: VTwinMoving): void {
       if (s < B.r * arcB) return P(B, a0 + s / B.r);
       s -= B.r * arcB;
       if (s < line) {
-        const u = P(B, b0),
-          v = P(A, b0);
+        const u = P(B, b0);
+        const v = P(A, b0);
         return [
           u[0] + ((v[0] - u[0]) * s) / line,
           u[1] + ((v[1] - u[1]) * s) / line,
@@ -198,13 +198,13 @@ export function primary(p: Part, moving: VTwinMoving): void {
     },
   };
   const plate = (o: number, w: number) => {
-      const s = new Shape();
-      s.absarc(-0.047, 0, 0.036, Math.PI / 2, Math.PI * 1.5, false);
-      s.absarc(0.047, 0, 0.036, -Math.PI / 2, Math.PI / 2, false);
-      return Kit.at(Kit.ext(s, w, { bevel: 0, curve: 4 }), 0, 0, o);
-    },
-    n = moving.chain.links / 2,
-    roll = [-0.045, 0.045].map((o) => Kit.at(Kit.cyl(0.027, 0.06, 'z', 10, 0), 0, 0, o));
+    const s = new Shape();
+    s.absarc(-0.047, 0, 0.036, Math.PI / 2, Math.PI * 1.5, false);
+    s.absarc(0.047, 0, 0.036, -Math.PI / 2, Math.PI / 2, false);
+    return Kit.at(Kit.ext(s, w, { bevel: 0, curve: 4 }), 0, 0, o);
+  };
+  const n = moving.chain.links / 2;
+  const roll = [-0.045, 0.045].map((o) => Kit.at(Kit.cyl(0.027, 0.06, 'z', 10, 0), 0, 0, o));
   moving.links = [
     p.instanced('satin', [plate(-0.082, 0.01), plate(0, 0.012), plate(0.082, 0.01), ...roll], n),
     p.instanced(

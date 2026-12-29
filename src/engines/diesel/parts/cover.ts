@@ -5,8 +5,8 @@ import { gearCase } from '../shapes';
 
 /** Valve cover. */
 export function cover(p: Part): void {
-  const L = 2.2,
-    y0 = 3.382;
+  const L = 2.2;
+  const y0 = 3.382;
   const flange = Kit.rect(1.27, L * 2 + 0.06, 0.1);
   flange.holes.push(Kit.rectPath(1.04, L * 2 - 0.2, 0.06, 0, 0));
   p.add('alu', Kit.plan(flange, y0, y0 + 0.045, { bevel: 0.01 }));

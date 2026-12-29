@@ -6,14 +6,14 @@ import type { Part } from '../../../modeling/part';
 
 /** Crankshaft. */
 export function crank(p: Part, moving: DieselMoving): void {
-  const r = dims.crankR,
-    spin = (moving.crank = new Group());
+  const r = dims.crankR;
+  const spin = (moving.crank = new Group());
   p.content.add(spin);
   const web = () => {
     // pin eye, waist, then a counterweight fan
-    const s = new Shape(),
-      a = 1.02,
-      R = 0.7;
+    const s = new Shape();
+    const a = 1.02;
+    const R = 0.7;
     s.absarc(0, r, 0.265, -0.15, Math.PI + 0.15, false);
     s.lineTo(-0.31, 0.02);
     s.lineTo(-Math.sin(a) * R * 0.94, -Math.cos(a) * R * 0.8);
@@ -27,8 +27,8 @@ export function crank(p: Part, moving: DieselMoving): void {
   const dark: BufferGeometry[] = [];
   for (const z of dims.mains) steel.push(Kit.at(Kit.cyl(0.212, 0.3, 'z', 40), 0, 0, z));
   dims.bores.forEach((z, i) => {
-    const flip = i === 1 || i === 2,
-      y = flip ? -r : r;
+    const flip = i === 1 || i === 2;
+    const y = flip ? -r : r;
     for (const s of [-1, 1]) {
       const g = Kit.ext(web(), 0.155, { bevel: 0.02, curve: 20 });
       if (flip) g.rotateZ(Math.PI);

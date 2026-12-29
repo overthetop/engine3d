@@ -1,0 +1,6 @@
+dist/
+dist-test/
+coverage/
+test-results/
+package-lock.json
+docs/

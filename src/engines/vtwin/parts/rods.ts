@@ -7,29 +7,29 @@ import type { Part } from '../../../modeling/part';
 
 /** Fork and blade rods, origin at the crankpin. */
 export function rods(p: Part, moving: VTwinMoving): void {
-  const L = dims.rodL,
-    beam = (w: number, y0: number) => [
-      Kit.ext(
-        Kit.poly([
-          [-0.11, y0],
-          [0.11, y0],
-          [0.07, L - 0.13],
-          [-0.07, L - 0.13],
-        ]),
-        w * 0.45,
-        { bevel: 0 },
-      ),
-      ...[1, -1].map((s) => {
-        const q: Vec2[] = [
-          [s * 0.145, y0],
-          [s * 0.1, L - 0.12],
-          [s * 0.055, L - 0.12],
-          [s * 0.085, y0],
-        ];
-        return Kit.ext(Kit.poly(s > 0 ? q : q.slice().reverse()), w, { bevel: 0.01 });
-      }),
-      Kit.at(Kit.ring(0.13, 0.19, 0.24, 'z', 36), 0, L, 0),
-    ];
+  const L = dims.rodL;
+  const beam = (w: number, y0: number) => [
+    Kit.ext(
+      Kit.poly([
+        [-0.11, y0],
+        [0.11, y0],
+        [0.07, L - 0.13],
+        [-0.07, L - 0.13],
+      ]),
+      w * 0.45,
+      { bevel: 0 },
+    ),
+    ...[1, -1].map((s) => {
+      const q: Vec2[] = [
+        [s * 0.145, y0],
+        [s * 0.1, L - 0.12],
+        [s * 0.055, L - 0.12],
+        [s * 0.085, y0],
+      ];
+      return Kit.ext(Kit.poly(s > 0 ? q : q.slice().reverse()), w, { bevel: 0.01 });
+    }),
+    Kit.at(Kit.ring(0.13, 0.19, 0.24, 'z', 36), 0, L, 0),
+  ];
   const eye = (w: number, z: number) => Kit.at(Kit.ring(0.185, 0.275, w, 'z', 44), 0, 0, z);
   moving.rods = [0, 1].map(() => {
     const g = new Group();

@@ -7,8 +7,8 @@ import type { Part } from '../../../modeling/part';
 /** Rings: three per piston, split with a visible gap. */
 export function rings(p: Part, moving: DieselMoving): void {
   const ring = (h: number, ri: number) => {
-    const s = new Shape(),
-      a = 0.05;
+    const s = new Shape();
+    const a = 0.05;
     s.absarc(0, 0, 0.4035, a, Math.PI * 2 - a, false);
     s.absarc(0, 0, ri, Math.PI * 2 - a, a, true);
     return Kit.plan(s, -h / 2, h / 2, { bevel: 0, curve: 30, crease: 0.5 });

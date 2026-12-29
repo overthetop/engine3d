@@ -4,8 +4,8 @@ import type { Part } from '../../../modeling/part';
 
 /** Injectors and common rail. */
 export function injectors(p: Part): void {
-  const rx = 0.66,
-    ry = 3.86;
+  const rx = 0.66;
+  const ry = 3.86;
   for (const z of dims.bores) {
     p.add(
       'steel',

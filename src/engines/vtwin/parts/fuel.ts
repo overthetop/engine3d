@@ -8,11 +8,11 @@ import { boltsOn, inBank } from '../shapes';
 
 /** Throttle body, manifold, air cleaner. */
 export function fuel(p: Part): void {
-  const a = (dims.bankDeg * Math.PI) / 180,
-    y = 2.98;
+  const a = (dims.bankDeg * Math.PI) / 180;
+  const y = 2.98;
   for (const S of [1, -1]) {
-    const q = inBank(2.96, -0.76, S),
-      k = 0.16;
+    const q = inBank(2.96, -0.76, S);
+    const k = 0.16;
     p.add(
       'satin',
       Kit.tube(
@@ -31,8 +31,8 @@ export function fuel(p: Part): void {
     p.add('rubber', Kit.at(Kit.ring(0.15, 0.185, 0.07, 'x', 32), q[0] + S * 0.03, q[1] - 0.015, 0, 0, 0, -S * a));
     p.add('zinc', Kit.at(Kit.ring(0.184, 0.196, 0.024, 'x', 32), q[0] + S * 0.03, q[1] - 0.015, 0, 0, 0, -S * a));
     // Injector aimed at the intake valve, with connector
-    const m = new Matrix4().makeRotationFromEuler(new Euler(-0.35, 0, S * 0.55)).setPosition(S * 0.2, y + 0.2, 0.06),
-      put = (key: Finish, g: BufferGeometry) => p.add(key, g.applyMatrix4(m));
+    const m = new Matrix4().makeRotationFromEuler(new Euler(-0.35, 0, S * 0.55)).setPosition(S * 0.2, y + 0.2, 0.06);
+    const put = (key: Finish, g: BufferGeometry) => p.add(key, g.applyMatrix4(m));
     put(
       'satin',
       Kit.lathe(
@@ -162,8 +162,8 @@ export function fuel(p: Part): void {
   );
   const pl: Vec2[] = [];
   for (let i = 0; i < 144; i++) {
-    const r = i % 2 ? 0.52 : 0.475,
-      q = (i / 144) * Math.PI * 2;
+    const r = i % 2 ? 0.52 : 0.475;
+    const q = (i / 144) * Math.PI * 2;
     pl.push([Math.cos(q) * r, Math.sin(q) * r]);
   }
   p.add('red', Kit.at(Kit.ext(Kit.poly(pl), 0.24, { bevel: 0, crease: 0.2 }), 0, y, cz - 0.02));

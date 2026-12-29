@@ -14,14 +14,14 @@ export function cams(p: Part, moving: VTwinMoving): void {
   const lobes: BufferGeometry[] = [];
   for (const c of [0, 1])
     for (const ex of [false, true]) {
-      const { direction: d, z } = pushrod(c, ex),
-        [o, k] = ex ? [dims.evoDeg, dims.evcDeg] : [dims.ivoDeg, dims.ivcDeg],
-        half = (k - o) / 4,
-        pts: Vec2[] = [];
+      const { direction: d, z } = pushrod(c, ex);
+      const [o, k] = ex ? [dims.evoDeg, dims.evcDeg] : [dims.ivoDeg, dims.ivcDeg];
+      const half = (k - o) / 4;
+      const pts: Vec2[] = [];
       for (let i = 0; i < 72; i++) {
-        const a = (i / 72) * Math.PI * 2,
-          q = (Math.min(a, Math.PI * 2 - a) * 180) / Math.PI,
-          r = dims.camBase + (q < half ? dims.camLift * Math.cos(((q / half) * Math.PI) / 2) ** 2 : 0);
+        const a = (i / 72) * Math.PI * 2;
+        const q = (Math.min(a, Math.PI * 2 - a) * 180) / Math.PI;
+        const r = dims.camBase + (q < half ? dims.camLift * Math.cos(((q / half) * Math.PI) / 2) ** 2 : 0);
         pts.push([Math.cos(a) * r, Math.sin(a) * r]);
       }
       lobes.push(

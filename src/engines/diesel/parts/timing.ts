@@ -9,8 +9,8 @@ import { context2d } from '../../../modeling/canvas';
 
 /** Timing drive and water pump. */
 export function timing(p: Part, moving: DieselMoving): void {
-  const z = 2.52,
-    W = 0.19;
+  const z = 2.52;
+  const W = 0.19;
   const wheels = [
     { x: 0, y: 0, r: 0.2, t: 20 },
     { x: 0.62, y: 1.35, r: 0.2, t: 20 },

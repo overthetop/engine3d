@@ -20,19 +20,19 @@ const GEARBOX: readonly Vec2[] = [
 
 /** Crankcase and gearbox housing. */
 export function cases(p: Part): void {
-  const a = (dims.bankDeg * Math.PI) / 180,
-    D = 1.4,
-    R = 1.05,
-    ri = 0.93,
-    arc = (r: number, a0: number, a1: number, n: number): Vec2[] =>
-      Array.from({ length: n + 1 }, (_, i) => {
-        const q = a0 + ((a1 - a0) * i) / n;
-        return [Math.cos(q) * r, Math.sin(q) * r];
-      });
-  const tin = 0.55,
-    si = Math.sqrt(ri * ri - tin * tin),
-    start = inBank(si, tin),
-    aI = Math.atan2(start[1], start[0]);
+  const a = (dims.bankDeg * Math.PI) / 180;
+  const D = 1.4;
+  const R = 1.05;
+  const ri = 0.93;
+  const arc = (r: number, a0: number, a1: number, n: number): Vec2[] =>
+    Array.from({ length: n + 1 }, (_, i) => {
+      const q = a0 + ((a1 - a0) * i) / n;
+      return [Math.cos(q) * r, Math.sin(q) * r];
+    });
+  const tin = 0.55;
+  const si = Math.sqrt(ri * ri - tin * tin);
+  const start = inBank(si, tin);
+  const aI = Math.atan2(start[1], start[0]);
   // Crank chamber: open at both cylinder mouths, closed by two side walls
   const shell = Kit.poly([
     inBank(D, 0.68),
@@ -74,8 +74,8 @@ export function cases(p: Part): void {
   for (let i = 0; i < 9; i++) {
     const q = 0.18 - i * 0.44;
     if (Math.cos(q) < -0.86) continue;
-    const x = Math.cos(q) * 1.09,
-      y = Math.sin(q) * 1.09;
+    const x = Math.cos(q) * 1.09;
+    const y = Math.sin(q) * 1.09;
     p.add('case', Kit.at(Kit.cyl(0.07, 1.36, 'z', 18), x, y, 0));
     boltsOn(p, 'zinc', [[x, y]], 0.68, 1);
     p.add('zinc', Kit.at(Kit.cyl(0.045, 0.05, 'z', 6), x, y, -0.7));
@@ -94,8 +94,8 @@ export function cases(p: Part): void {
     );
   // Cylinder decks with studs
   for (const c of [0, 1]) {
-    const S = sideOf(c),
-      deck = Kit.rect(1.36, 1.4, 0.12);
+    const S = sideOf(c);
+    const deck = Kit.rect(1.36, 1.4, 0.12);
     Kit.hole(deck, 0, 0, 0.55);
     p.addBank(c, 'deck', Kit.plan(deck, 1.39, 1.42, { bevel: 0.006, curve: 28 }));
     for (const x of [-0.5, 0.5])
@@ -103,16 +103,16 @@ export function cases(p: Part): void {
     p.anchors.push([S * 0.62, 1.27, 0.6]);
   }
   // Gearbox housing behind the crank, open where the shafts sit
-  const box = Kit.poly(GEARBOX),
-    cav = Kit.poly([
-      [-1.14, 0.42],
-      [-2.45, 0.44],
-      [-2.53, 0.36],
-      [-2.53, -0.74],
-      [-2.4, -0.88],
-      [-1.0, -0.88],
-      [-1.08, -0.6],
-    ]);
+  const box = Kit.poly(GEARBOX);
+  const cav = Kit.poly([
+    [-1.14, 0.42],
+    [-2.45, 0.44],
+    [-2.53, 0.36],
+    [-2.53, -0.74],
+    [-2.4, -0.88],
+    [-1.0, -0.88],
+    [-1.08, -0.6],
+  ]);
   box.holes.push(new Path(cav.getPoints()));
   p.add('case', Kit.ext(box, 1.3, { bevel: 0.02 }));
   for (const f of [1, -1]) {

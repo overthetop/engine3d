@@ -104,7 +104,7 @@ export class Part {
     this.group.position.copy(this.assembledPos);
     this.content.position.copy(this.assembledPos).negate();
     this.group.add(this.content);
-    this.banks = bankDeg ? [1, -1].map((side) => this.createBank(side * bankDeg * RAD)) : [];
+    this.banks = bankDeg ? [-1, 1].map((turn) => this.createBank(turn * bankDeg * RAD)) : [];
   }
 
   /** Static geometry. Use this by default: all finishes of a part merge into at most two meshes. */
@@ -120,7 +120,9 @@ export class Part {
   /** Geometry inside a group that moves on its own. Also merged. */
   mesh(finish: Finish, geometry: readonly BufferGeometry[], parent: Object3D = this.content): void {
     if (OWN_MESH.has(finish)) {
-      this.register(new Mesh(texturedMerge(geometry), this.material(finish)), parent, !NO_SHADOW.has(finish));
+      const mesh = new Mesh(texturedMerge(geometry), this.material(finish));
+      mesh.name = finish;
+      this.register(mesh, parent, !NO_SHADOW.has(finish));
       return;
     }
     let queued = this.queue.get(parent);

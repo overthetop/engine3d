@@ -9,24 +9,24 @@ import type { Part } from '../../../modeling/part';
 export function cams(p: Part, moving: DieselMoving): void {
   moving.cams = [];
   for (const side of [1, -1]) {
-    const intake = side > 0,
-      spin = new Group();
+    const intake = side > 0;
+    const spin = new Group();
     spin.position.set(side * dims.camX, dims.camY, 0);
     p.content.add(spin);
-    const [open, close] = intake ? [dims.ivoDeg, dims.ivcDeg] : [dims.evoDeg, dims.evcDeg],
-      half = (close - open) / 4,
-      lobes: BufferGeometry[] = [];
+    const [open, close] = intake ? [dims.ivoDeg, dims.ivcDeg] : [dims.evoDeg, dims.evcDeg];
+    const half = (close - open) / 4;
+    const lobes: BufferGeometry[] = [];
     dims.bores.forEach((z, c) => {
       // Shape radius = base circle + lift, with the nose on +X before phasing
       const pts: Vec2[] = [];
       for (let i = 0; i < 64; i++) {
-        const a = (i / 64) * Math.PI * 2,
-          d = (Math.min(a, Math.PI * 2 - a) * 180) / Math.PI,
-          r = dims.camBase + (d < half ? dims.camLift * Math.cos(((d / half) * Math.PI) / 2) ** 2 : 0);
+        const a = (i / 64) * Math.PI * 2;
+        const d = (Math.min(a, Math.PI * 2 - a) * 180) / Math.PI;
+        const r = dims.camBase + (d < half ? dims.camLift * Math.cos(((d / half) * Math.PI) / 2) ** 2 : 0);
         pts.push([Math.cos(a) * r, Math.sin(a) * r]);
       }
-      const peak = (open + close) / 2 + dims.tdcOffset[c],
-        ang = -Math.PI / 2 + (side * (peak / 2) * Math.PI) / 180;
+      const peak = (open + close) / 2 + dims.tdcOffset[c];
+      const ang = -Math.PI / 2 + (side * (peak / 2) * Math.PI) / 180;
       for (const s of [-1, 1])
         lobes.push(Kit.at(Kit.ext(Kit.poly(pts), 0.1, { bevel: 0.006 }).rotateZ(ang), 0, 0, z + s * dims.valveZ));
     });

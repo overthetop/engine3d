@@ -6,9 +6,9 @@ import { gearCase, headBoltZ } from '../shapes';
 
 /** Cylinder head. */
 export function head(p: Part): void {
-  const y0 = dims.headY,
-    L = 2.22,
-    hw = 0.62;
+  const y0 = dims.headY;
+  const L = 2.22;
+  const hw = 0.62;
   const slab = Kit.rect(hw * 2, L * 2, 0.08);
   for (const z of dims.bores) {
     Kit.hole(slab, 0, z, 0.062);

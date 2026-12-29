@@ -7,26 +7,26 @@ import type { Part } from '../../../modeling/part';
 
 /** Exhaust pipes. */
 export function exhaust(p: Part): void {
-  const a = (dims.bankDeg * Math.PI) / 180,
-    port = (S: 1 | -1, t = 0.92): Vec3 => [...inBank(2.96, t, S), 0],
-    F = port(1),
-    B = port(-1),
-    F2 = port(1, 1.12),
-    B2 = port(-1, 1.12);
+  const a = (dims.bankDeg * Math.PI) / 180;
+  const port = (S: 1 | -1, t = 0.92): Vec3 => [...inBank(2.96, t, S), 0];
+  const F = port(1);
+  const B = port(-1);
+  const F2 = port(1, 1.12);
+  const B2 = port(-1, 1.12);
   const pipe = (pts: readonly Vec3[], x1: number) => {
     // first stretch tinted, then chrome, muffler and slash-cut tip
     const c = new CatmullRomCurve3(
-        pts.map((q) => new Vector3(...q)),
-        false,
-        'centripetal',
-      ),
-      P = c.getSpacedPoints(80),
-      sub = (i: number, j: number) =>
-        new TubeGeometry(new CatmullRomCurve3(P.slice(i, j + 1)), (j - i) * 2, 0.15, 28).toNonIndexed();
+      pts.map((q) => new Vector3(...q)),
+      false,
+      'centripetal',
+    );
+    const P = c.getSpacedPoints(80);
+    const sub = (i: number, j: number) =>
+      new TubeGeometry(new CatmullRomCurve3(P.slice(i, j + 1)), (j - i) * 2, 0.15, 28).toNonIndexed();
     p.add('blued', sub(0, 13));
     p.add('chrome', sub(13, 80));
-    const e = pts[pts.length - 1],
-      L = e[0] - x1;
+    const e = pts[pts.length - 1];
+    const L = e[0] - x1;
     p.add(
       'chrome',
       Kit.at(

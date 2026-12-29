@@ -6,8 +6,8 @@ import type { Part } from '../../../modeling/part';
 /** Rings. */
 export function rings(p: Part, moving: VTwinMoving): void {
   const ring = (h: number, ri: number) => {
-    const s = new Shape(),
-      a = 0.045;
+    const s = new Shape();
+    const a = 0.045;
     s.absarc(0, 0, 0.479, a, Math.PI * 2 - a, false);
     s.absarc(0, 0, ri, Math.PI * 2 - a, a, true);
     return Kit.plan(s, -h / 2, h / 2, { bevel: 0, curve: 34, crease: 0.5 });
