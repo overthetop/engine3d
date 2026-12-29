@@ -21,7 +21,7 @@ const STATES: Record<string, State> = {
   crank: { explode: 0.5, select: 'crank' },
 };
 /** Another browser version smooths edges differently. */
-const TOLERANCE = { threshold: 0.2, maxDiffPixelRatio: 0.01, timeout: 60_000 };
+const TOLERANCE = { threshold: 0.2, maxDiffPixelRatio: 0.01 };
 
 /** The size of the panels depends on the fonts of the computer, and the camera makes room for them. */
 const INSET = { left: 0, right: 0, top: 60, bottom: 110 };
