@@ -1,16 +1,16 @@
-# Inline-4 Diesel Engine: 3D Exploded Inspector
+# Engine Inspector: 3D Exploded Engines
 
-An interactive 3D model of a 4-stroke, common-rail inline-4 diesel. Pull it apart with a slider, see through the block, run the engine cycle, and click any part to learn what it does and how it fails.
+Two engines, modelled in 3D, that you can take apart in the browser: a common-rail **diesel inline-4** and an air-cooled **gasoline motorcycle V-twin**. Pull them apart with a slider, see through the castings, run the engine cycle, and click any part to learn what it does and how it fails.
 
-**[Open the live version](https://overthetop.github.io/motors3d/)**
+**Open the live version: [diesel](https://overthetop.github.io/motors3d/) · [V-twin](https://overthetop.github.io/motors3d/#vtwin)**
 
 Everything is in one file, [`index.html`](index.html). All geometry is generated in code, so there are no model or texture files.
 
-![Assembled engine](docs/assembled.jpg)
-
-| Exploded with guides | X-ray with the cycle running |
+| Diesel inline-4 | Motorcycle V-twin |
 |---|---|
-| ![Exploded view](docs/exploded.jpg) | ![X-ray view](docs/xray.jpg) |
+| ![Diesel, assembled](docs/diesel-assembled.jpg) | ![V-twin, assembled](docs/vtwin-assembled.jpg) |
+| ![Diesel, exploded](docs/diesel-exploded.jpg) | ![V-twin, exploded](docs/vtwin-exploded.jpg) |
+| ![Diesel, X-ray with the cycle running](docs/diesel-xray.jpg) | ![V-twin, X-ray with the cycle running](docs/vtwin-xray.jpg) |
 
 ![Part inspector](docs/inspector.jpg)
 
@@ -36,67 +36,94 @@ There is no build step. To host it, upload `index.html` to any static host.
 
 | Input | Action |
 |---|---|
+| Engine tabs, `E` | Switch engine |
 | Drag / scroll / right-drag | Orbit / zoom / pan |
 | Click a part | Select it, frame it and open the inspector |
+| Parts list | Hover a name to mark the part in 3D, click to select it |
 | Click empty space, `Esc` | Clear the selection |
 | `Space` | Play or pause auto explode |
 | `X` | X-ray cutaway |
 | `C` | Run the 4-stroke cycle |
 | `G` | Dashed explode guides |
 | `R` | Reset the camera |
-| `1`–`5` | All, Rotating, Top End, Fuel & Air, Block & Cooling |
-| `6` `7` `8` `9` | Pistons, crankshaft, injectors, intake and turbo |
+| `1`–`5` | All, rotating, top end, fuel (and air or spark), block (or cases and drive) |
+| `6` `7` `8` `9` | Diesel: pistons, crankshaft, injectors, intake and turbo. V-twin: cylinders, crankshaft, ignition, gearbox |
 | `←` `→` | Previous / next part |
+| `?` | Show all shortcuts |
 
-To see the strokes inside the bores, keep the engine assembled and turn on **X-ray** and **Cycle**.
+To see the strokes inside the bores, keep the engine assembled and turn on **X-ray** and **Run**.
 
 ## What is modelled
 
-A representative 2.0 L engine (81 × 95.5 mm, 16 valves, firing order 1-3-4-2), not a copy of a production one. There are 16 selectable parts: the block, crankshaft, bearing caps, pistons, rings, rods, head, valves, camshafts, injectors and rail, glow plugs, intake and turbo, exhaust manifold, timing drive and water pump, flywheel, and oil pan.
+Both are representative designs, not copies of production engines.
 
-- Pistons and rods follow exact slider-crank motion. Cams turn at half speed, and the lobe shapes match the valve lift.
-- Left out for clarity: valve cover, front timing cover, intercooler, high-pressure pump, oil pump and head bolts.
+| | Diesel inline-4 | Motorcycle V-twin |
+|---|---|---|
+| Displacement | 1,968 cc (81 × 95.5 mm) | 1,274 cc (96 × 88 mm) |
+| Layout | 16 valves, twin belt-driven cams, turbo, water-cooled | 52° V, 2 pushrod valves per cylinder, air-cooled |
+| Firing | 1-3-4-2, every 180° | Uneven, 308° then 412° |
+| Selectable parts | 23 | 19 |
+
+- **Diesel parts:** block, crankshaft, bearing caps, pistons, rings, rods, head, valves, camshafts, injectors and rail, glow plugs, intake and turbo, exhaust manifold, timing drive and water pump, flywheel, oil pan, valve cover, head gasket, accessory drive, high-pressure pump, EGR, oil pump, starter.
+- **V-twin parts:** cases, crankshaft and flywheels, fork-and-blade rods, pistons, rings, finned cylinders, heads, valves and rockers, rocker covers, camshaft and pushrods, cam cover, oil pump and filter, throttle body and air cleaner, spark plugs and coil, exhaust, primary drive with clutch and alternator, primary cover, gearbox, starter.
+- Pistons and rods follow exact slider-crank motion. Cams turn at half speed, and the lobe shapes match the valve lift. V-twin pushrods and rockers move with the lobes.
+- Left out for clarity: front timing cover and intercooler (diesel), and oil lines to the tank and the full wiring loom (V-twin).
 - Pressures, temperatures and wear signs are typical values for learning. Use the manufacturer's data for repairs.
 
 ## How the code is organised
 
 | Section | Role |
 |---|---|
-| `SCENE_CONFIG` | Dimensions, camera, damping and quality settings |
-| `PARTS_CATALOG` | Explode vectors, focus views and all inspector text |
+| `SCENE_CONFIG` | Camera, damping and quality settings |
+| `PARTS_CATALOG` | Per engine: explode vectors, focus views and all inspector text |
+| `ENGINES` | Per engine: name, specs, colors, filters, dimensions, firing and builder |
 | `Kit`, `Materials`, `EngineCycle` | Geometry helpers, the shared shader, and pure kinematics |
-| `AssemblyBuilder` | Builds one named `THREE.Group` per part, with its seat and explode data |
+| `AssemblyBuilder` | Shared base: one named `THREE.Group` per part, with its seat and explode data |
+| `DieselBuilder`, `VTwinBuilder` | The geometry and motion of each engine |
+| `ContactShading` | Soft shading where surfaces meet |
 | `ExplosionController` | Slider, auto explode and guides |
 | `CutawayController` | X-ray, filters, and clearing what hides the selected part |
 | `CameraRig`, `InspectionUI`, `App` | Framing, panels and input, render loop |
 
 To change a part's text or travel, edit its entry in `PARTS_CATALOG`.
 
+### Add another engine
+
+1. Add its parts to `PARTS_CATALOG` under a new id, such as `boxer`.
+2. Write a builder class that extends `AssemblyBuilder`, with one method per part and the motion in `pose()`. `VTwinBuilder` is the closest example.
+3. Add an entry with the same id to `ENGINES`, and an icon with the id `i-boxer`. The tab, parts list and `#boxer` link follow from that. Page colors go in a `body[data-engine=boxer]` CSS rule.
+4. Add the expected values to `ENGINES` in `tests/verify.mjs`, plus a mechanics check for its motion.
+
 ## Performance
 
 - Frames are drawn only when something changes. An idle page draws nothing.
-- Repeated parts are instanced and the rest are merged by material. Shadows update only when parts move.
-- Highlights and X-ray use one shared shader, with no post-processing.
-- Pixel ratio is capped at 2 and drops automatically if frames run slow.
+- Each engine is built when first opened, then kept, so switching back is immediate.
+- Repeated parts are instanced, and all static finishes of a part share one mesh. Shadows update only when parts move.
+- Internal parts are not drawn while the engine is closed.
+- Highlights and X-ray use one shared shader. Contact shading is computed at half resolution.
+- If frames run slow, contact shading turns off first, then the resolution drops. Pixel ratio is capped at 2.
 
 Measured with `npm run bench` at 1440 × 860:
 
-| Measure | Result |
-|---|---|
-| Three.js download | 154 KB |
-| Geometry build | about 230 ms |
-| Parts at rest | 91 draw calls, 239k triangles |
-| Parts moving, with shadows | 141 draw calls, 414k triangles |
-| Script time per frame, median / 95th percentile | 1.3–2.6 ms / up to 4.1 ms |
-| Hover detection, 95th percentile | 2.3 ms |
+| Measure | Diesel | V-twin |
+|---|---|---|
+| Three.js download | 154 KB | 154 KB |
+| Geometry build | about 350 ms | about 400–600 ms |
+| Parts at rest | 83 draw calls, 346k triangles | 71 draw calls, 363k triangles |
+| Parts moving, with shadows (peak) | 163 draw calls, 842k triangles | 162 draw calls, 818k triangles |
+| Script time per frame, median | 2.1–3.4 ms | 2.1–4.3 ms |
+| Script time per frame, 95th percentile | 2.7–6.1 ms | 2.9–16.6 ms |
+| Hover detection, 95th percentile | 4.5 ms | 7.4 ms |
 
-**About 60 FPS:** these figures come from a machine with no GPU, where drawing in software ran at only 2–4 FPS. Script time leaves most of the 16.7 ms frame budget free, but the frame rate on a real GPU has not been measured. To measure yours, open the page with `?bench=1`. It takes about 25 seconds and shows the results on screen.
+**About 60 FPS:** these figures come from a machine with no GPU, where drawing in software ran at only 1–2 FPS. Median script time leaves most of the 16.7 ms frame budget free, but the frame rate on a real GPU has not been measured. To measure yours, open the page with `?bench=1`. It measures the open engine, takes about 25 seconds and shows the results on screen.
 
 | URL option | Effect |
 |---|---|
 | `?bench=1` | Run the benchmark on this device |
 | `?stats=1` | Show live frame rate and draw calls |
 | `?dpr=1` | Fix the pixel ratio |
+| `?ao=0` | Turn contact shading off |
+| `#diesel`, `#vtwin` | Open an engine directly |
 
 ## Tests
 
@@ -112,7 +139,18 @@ npx playwright install chromium
 npm test
 ```
 
-The tests cover a clean start over `http://` and `file://`, zero drift after repeated explode cycles, a real mouse click on all 16 parts, Previous/Next, every shortcut, piston and valve clearance through the full 720° cycle, five screen sizes, and the failure screens. Run one group with, for example, `node tests/verify.mjs drift`. Use `HEADED=1 npm run bench` to benchmark in a real browser window.
+The tests run on both engines and cover:
+
+- a clean start over `http://` and `file://`, and the drawing budgets
+- zero drift after repeated explode cycles
+- a real mouse click on every part, Previous/Next, and every shortcut
+- piston, valve, rod, cam and pushrod motion through the full 720° cycle
+- switching engines, direct links and the parts list
+- five screen sizes and the failure screens
+
+Run one group with `npm test -- drift`, or one group on one engine with `npm test -- drift:vtwin`. A failed check saves a screenshot in `test-results/`.
+
+**On GitHub,** the [CI workflow](.github/workflows/ci.yml) runs all of this on every pull request. The check named `CI` passes only if every group passes. A failed run keeps its log and screenshots for 7 days.
 
 ## Contributing
 
@@ -120,7 +158,7 @@ Contributions are welcome through pull requests:
 
 1. Fork the repository and create a branch.
 2. Make your change and run `npm test`.
-3. Open a pull request into `main`.
+3. Open a pull request into `main`. CI runs the tests again.
 
 The repository owner reviews, approves and merges every pull request. Merging into `main` updates the live site.
 
