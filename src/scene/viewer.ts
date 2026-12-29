@@ -1,0 +1,190 @@
+import {
+  ACESFilmicToneMapping,
+  PCFSoftShadowMap,
+  PerspectiveCamera,
+  Raycaster,
+  Scene,
+  Vector2,
+  Vector3,
+  WebGLRenderer,
+} from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CONFIG } from '../config';
+import type { Assembly } from '../modeling/assembly';
+import { type Part, partOf } from '../modeling/part';
+import type { MotionEffect, MotionState } from '../motion/types';
+import { CameraRig, type Inset } from './camera-rig';
+import { ContactShading } from './contact-shading';
+import { Cutaway } from './cutaway';
+import { Explosion } from './explosion';
+import type { Quality } from './governor';
+import { Outline } from './outline';
+import { Studio } from './studio';
+
+/** Owns the renderer and everything in the 3D scene. Knows nothing about the interface around it. */
+export class Viewer {
+  readonly renderer = createRenderer();
+  readonly canvas = this.renderer.domElement;
+  readonly scene = new Scene();
+  readonly camera = createCamera();
+  readonly controls = createControls(this.camera, this.canvas);
+  readonly contact = new ContactShading(this.renderer);
+  readonly studio = new Studio(this.scene);
+  readonly outline = new Outline();
+  readonly explosion: Explosion;
+  readonly cutaway: Cutaway;
+  readonly rig: CameraRig;
+  width = 0;
+  height = 0;
+  /** Set when something that casts a shadow has moved. */
+  shadowsDue = true;
+  private effect: MotionEffect | undefined;
+  private readonly ray = new Raycaster();
+  private readonly pointer = new Vector2();
+  private readonly point = new Vector3();
+  private readonly offset = new Vector3();
+
+  constructor(
+    public assembly: Assembly,
+    public pixelRatio: number,
+  ) {
+    this.renderer.setPixelRatio(pixelRatio);
+    this.studio.buildEnvironment(this.renderer);
+    this.explosion = new Explosion(assembly);
+    this.cutaway = new Cutaway(assembly);
+    this.rig = new CameraRig(this.camera, this.controls, assembly);
+    this.scene.add(this.explosion.guides.lines);
+    this.mount(assembly);
+  }
+
+  /** Put another engine on show, assembled. */
+  show(assembly: Assembly): void {
+    this.scene.remove(this.assembly.root);
+    this.assembly = assembly;
+    assembly.pose(0, 0);
+    for (const part of assembly.parts) part.setHighlight(0);
+    this.explosion.use(assembly);
+    this.cutaway.use(assembly);
+    this.rig.use(assembly);
+    this.mount(assembly);
+  }
+
+  resize(width: number, height: number, inset: Inset): void {
+    if (this.width !== width || this.height !== height) {
+      this.width = width;
+      this.height = height;
+      this.camera.aspect = width / height;
+      this.camera.updateProjectionMatrix();
+      this.applySize();
+    }
+    this.rig.layout(width, height, inset);
+  }
+
+  get quality(): Quality {
+    return { pixelRatio: this.pixelRatio, contactShading: this.contact.on };
+  }
+
+  setQuality({ pixelRatio, contactShading }: Partial<Quality>): void {
+    if (contactShading !== undefined) this.contact.on = contactShading;
+    if (pixelRatio !== undefined) {
+      this.pixelRatio = pixelRatio;
+      this.renderer.setPixelRatio(pixelRatio);
+      this.applySize();
+    }
+  }
+
+  /** Move the floor and the shadows along with the exploded parts. */
+  placeStudio(): void {
+    const { value } = this.explosion;
+    this.studio.place(this.assembly.bounds(value), value);
+  }
+
+  restore(): void {
+    this.studio.buildEnvironment(this.renderer);
+    this.shadowsDue = true;
+  }
+
+  /** The part at a point of the window. Sees through glass first. */
+  pick(x: number, y: number): Part | null {
+    const parts = this.assembly.parts.filter((part) => part.group.visible && this.cutaway.matches(part));
+    this.scene.updateMatrixWorld();
+    this.pointer.set((x / this.width) * 2 - 1, 1 - (y / this.height) * 2);
+    this.ray.setFromCamera(this.pointer, this.camera);
+    const hits = this.ray.intersectObjects(
+      parts.flatMap((part) => part.meshes),
+      false,
+    );
+    const found = hits.map((hit) => partOf(hit.object)).filter((part) => part !== undefined);
+    return found.find((part) => part.ghost < 0.5) ?? found[0] ?? null;
+  }
+
+  /** Where a part's label should point to on the screen, or null if it is outside the free area. */
+  labelPoint(part: Part, minX: number): { x: number; y: number } | null {
+    const [ax, ay, az] = part.anchors[0];
+    const { point, width, height } = this;
+    const { right, top, bottom } = this.rig.inset;
+    point
+      .set(ax, ay, az)
+      .add(part.offset(this.explosion.value, this.offset, part.side(ax)))
+      .project(this.camera);
+    const x = ((point.x + 1) / 2) * width;
+    const y = ((1 - point.y) / 2) * height;
+    const free = x > minX && x < width - right && y > top && y < height - bottom;
+    return point.z < 1 && free ? { x, y } : null;
+  }
+
+  draw(state: MotionState): void {
+    this.effect?.update(state);
+    this.outline.update();
+    if (this.shadowsDue) this.renderer.shadowMap.needsUpdate = true;
+    this.shadowsDue = false;
+    this.renderer.info.reset(); // by hand, so that the counters include every pass
+    this.contact.render(this.scene, this.camera);
+    this.renderer.render(this.scene, this.camera);
+    this.assembly.warm = true;
+  }
+
+  private mount(assembly: Assembly): void {
+    if (this.effect) this.scene.remove(this.effect.object);
+    this.effect?.dispose();
+    this.effect = assembly.engine.motion.createEffect?.(assembly);
+    if (this.effect) this.scene.add(this.effect.object);
+    this.scene.add(assembly.root);
+    this.studio.setBackdrop(assembly.engine);
+    this.placeStudio();
+    this.shadowsDue = true;
+  }
+
+  private applySize(): void {
+    this.renderer.setSize(this.width, this.height, false);
+    this.contact.resize(this.width, this.height, this.pixelRatio);
+    this.outline.resize(this.width, this.height);
+  }
+}
+
+function createRenderer(): WebGLRenderer {
+  const renderer = new WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+  renderer.toneMapping = ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.02;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+  renderer.info.autoReset = false;
+  return renderer;
+}
+
+function createCamera(): PerspectiveCamera {
+  const { fov, near, far } = CONFIG.camera;
+  return new PerspectiveCamera(fov, 1, near, far);
+}
+
+function createControls(camera: PerspectiveCamera, canvas: HTMLCanvasElement): OrbitControls {
+  const controls = new OrbitControls(camera, canvas);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.09;
+  controls.minDistance = CONFIG.camera.minDist;
+  controls.maxDistance = CONFIG.camera.maxDist;
+  controls.maxPolarAngle = Math.PI * 0.66;
+  controls.rotateSpeed = 0.75;
+  return controls;
+}

@@ -49,15 +49,15 @@
     letter-spacing: -0.01em;
   }
 }
-[data-stroke='Power'] {
+[data-tone='power'] {
   --sc: #ff8b3d;
 }
-[data-stroke='Exhaust'] {
+[data-tone='exhaust'] {
   --sc: #8b95a5;
 }
-[data-stroke='Intake'] {
+[data-tone='intake'] {
   --sc: #5aa9ff;
 }
-[data-stroke='Compression'] {
+[data-tone='compression'] {
   --sc: #e2c14f;
 }

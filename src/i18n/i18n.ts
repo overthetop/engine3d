@@ -40,9 +40,9 @@ export class I18n {
   };
 
   /** A list of interface texts. */
-  list(key: ListKey): readonly string[] {
+  readonly list = (key: ListKey): readonly string[] => {
     return UI[this.current][key];
-  }
+  };
 
   tab(engineId: string): TabText {
     return this.entry(engineId).tabs[this.current];

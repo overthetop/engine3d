@@ -1,7 +1,11 @@
-/* Working on raw geometry: merging, moving, smoothing and texture coordinates. Every helper in this folder returns non-indexed geometry with position and normal, so any of them can be merged. */
+/*
+ * Working on raw geometry: merging, moving, smoothing and texture coordinates.
+ * Every helper in this folder returns non-indexed geometry with position and normal, so any of them can be merged.
+ */
 import { BufferAttribute, BufferGeometry, Euler, Float32BufferAttribute, Matrix4 } from 'three';
 
 export type Axis = 'x' | 'y' | 'z';
+
 export function geo(pos: ArrayLike<number>, nrm: ArrayLike<number>): BufferGeometry {
   const g = new BufferGeometry();
   g.setAttribute('position', new Float32BufferAttribute(pos, 3));
@@ -20,7 +24,7 @@ export function axis(g: BufferGeometry, a: Axis): BufferGeometry {
 }
 
 /** Exact spatial key: 17 bits per axis fits a double without collisions. */
-export function key(p: ArrayLike<number>, i: number): number {
+export function pointKey(p: ArrayLike<number>, i: number): number {
   const q = (v: number) => Math.round((v + 8) * 8191.9);
   return (q(p[i]) * 131072 + q(p[i + 1])) * 131072 + q(p[i + 2]);
 }
@@ -52,7 +56,7 @@ export function crease(g: BufferGeometry, angle = 0.6): BufferGeometry {
     }
   }
   for (let i = 0; i < n; i++) {
-    const k = key(p, i * 3),
+    const k = pointKey(p, i * 3),
       a = map.get(k);
     a ? a.push(i) : map.set(k, [i]);
   }
