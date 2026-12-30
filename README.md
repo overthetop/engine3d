@@ -1,22 +1,23 @@
 # Engine Inspector: 3D Exploded Engines
 
-Engines, modelled in 3D, that you can take apart in the browser: a common-rail **diesel inline-4**, an air-cooled **gasoline motorcycle V-twin**, a twin-turbo **V12 tank diesel**, an airliner's **jet turbofan**, the **electric drive unit** of a car, a ten-metre-tall **two-stroke ship diesel** and an opposed-piston **submarine diesel**. Pull them apart with a slider, see through the castings, run them, and click any part to learn what it does and how it fails.
+Engines, modelled in 3D, that you can take apart in the browser: a common-rail **diesel inline-4**, an air-cooled **gasoline motorcycle V-twin**, a twin-turbo **V12 tank diesel**, an airliner's **jet turbofan**, two **electric drive units** of cars, a ten-metre-tall **two-stroke ship diesel** and an opposed-piston **submarine diesel**. Pull them apart with a slider, see through the castings, run them, and click any part to learn what it does and how it fails.
 
-**Open the live version: [diesel](https://overthetop.github.io/engine3d/) · [V-twin](https://overthetop.github.io/engine3d/#vtwin) · [tank V12](https://overthetop.github.io/engine3d/#tank) · [jet turbofan](https://overthetop.github.io/engine3d/#jet) · [electric drive](https://overthetop.github.io/engine3d/#electric) · [ship engine](https://overthetop.github.io/engine3d/#ship) · [submarine](https://overthetop.github.io/engine3d/#submarine)**
+**Open the live version: [diesel](https://overthetop.github.io/engine3d/) · [V-twin](https://overthetop.github.io/engine3d/#vtwin) · [tank V12](https://overthetop.github.io/engine3d/#tank) · [jet turbofan](https://overthetop.github.io/engine3d/#jet) · [electric drive](https://overthetop.github.io/engine3d/#electric) · [rear electric drive](https://overthetop.github.io/engine3d/#reardrive) · [ship engine](https://overthetop.github.io/engine3d/#ship) · [submarine](https://overthetop.github.io/engine3d/#submarine)**
 
 The whole site is available in **English, Bulgarian, Japanese, Chinese (Simplified), Arabic and German**.
 
 It is written in TypeScript with [Three.js](https://threejs.org). All geometry is generated in code, so there are no model or texture files.
 
-|                   | Assembled                                                    | Exploded                                                   | X-ray, running                                      |
-| ----------------- | ------------------------------------------------------------ | ---------------------------------------------------------- | --------------------------------------------------- |
-| Diesel inline-4   | ![Diesel, assembled](docs/diesel-assembled.jpg)              | ![Diesel, exploded](docs/diesel-exploded.jpg)              | ![Diesel, X-ray](docs/diesel-xray.jpg)              |
-| Motorcycle V-twin | ![V-twin, assembled](docs/vtwin-assembled.jpg)               | ![V-twin, exploded](docs/vtwin-exploded.jpg)               | ![V-twin, X-ray](docs/vtwin-xray.jpg)               |
-| Tank V12          | ![Tank V12, assembled](docs/tank-assembled.jpg)              | ![Tank V12, exploded](docs/tank-exploded.jpg)              | ![Tank V12, X-ray](docs/tank-xray.jpg)              |
-| Jet turbofan      | ![Jet, assembled](docs/jet-assembled.jpg)                    | ![Jet, exploded](docs/jet-exploded.jpg)                    | ![Jet, X-ray](docs/jet-xray.jpg)                    |
-| Electric drive    | ![Electric drive, assembled](docs/electric-assembled.jpg)    | ![Electric drive, exploded](docs/electric-exploded.jpg)    | ![Electric drive, X-ray](docs/electric-xray.jpg)    |
-| Ship two-stroke   | ![Ship engine, assembled](docs/ship-assembled.jpg)           | ![Ship engine, exploded](docs/ship-exploded.jpg)           | ![Ship engine, X-ray](docs/ship-xray.jpg)           |
-| Submarine diesel  | ![Submarine diesel, assembled](docs/submarine-assembled.jpg) | ![Submarine diesel, exploded](docs/submarine-exploded.jpg) | ![Submarine diesel, X-ray](docs/submarine-xray.jpg) |
+|                     | Assembled                                                       | Exploded                                                      | X-ray, running                                         |
+| ------------------- | --------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------ |
+| Diesel inline-4     | ![Diesel, assembled](docs/diesel-assembled.jpg)                 | ![Diesel, exploded](docs/diesel-exploded.jpg)                 | ![Diesel, X-ray](docs/diesel-xray.jpg)                 |
+| Motorcycle V-twin   | ![V-twin, assembled](docs/vtwin-assembled.jpg)                  | ![V-twin, exploded](docs/vtwin-exploded.jpg)                  | ![V-twin, X-ray](docs/vtwin-xray.jpg)                  |
+| Tank V12            | ![Tank V12, assembled](docs/tank-assembled.jpg)                 | ![Tank V12, exploded](docs/tank-exploded.jpg)                 | ![Tank V12, X-ray](docs/tank-xray.jpg)                 |
+| Jet turbofan        | ![Jet, assembled](docs/jet-assembled.jpg)                       | ![Jet, exploded](docs/jet-exploded.jpg)                       | ![Jet, X-ray](docs/jet-xray.jpg)                       |
+| Electric drive      | ![Electric drive, assembled](docs/electric-assembled.jpg)       | ![Electric drive, exploded](docs/electric-exploded.jpg)       | ![Electric drive, X-ray](docs/electric-xray.jpg)       |
+| Rear electric drive | ![Rear electric drive, assembled](docs/reardrive-assembled.jpg) | ![Rear electric drive, exploded](docs/reardrive-exploded.jpg) | ![Rear electric drive, X-ray](docs/reardrive-xray.jpg) |
+| Ship two-stroke     | ![Ship engine, assembled](docs/ship-assembled.jpg)              | ![Ship engine, exploded](docs/ship-exploded.jpg)              | ![Ship engine, X-ray](docs/ship-xray.jpg)              |
+| Submarine diesel    | ![Submarine diesel, assembled](docs/submarine-assembled.jpg)    | ![Submarine diesel, exploded](docs/submarine-exploded.jpg)    | ![Submarine diesel, X-ray](docs/submarine-xray.jpg)    |
 
 ![Part inspector](docs/inspector.jpg)
 
@@ -60,7 +61,7 @@ The build minifies all code and obfuscates the project's own: most names and tex
 | `←` `→`                    | Previous / next part (reversed in Arabic)                                                                  |
 | `?`                        | Show all shortcuts                                                                                         |
 
-To see the strokes inside the bores, keep the engine assembled and turn on **X-ray** and **Run**. In the jet they show the air on its way around and through the core, and the flame. In the electric drive the same two buttons show the magnetic field: red teeth of the stator are north poles, blue ones south poles, and the rotor follows them.
+To see the strokes inside the bores, keep the engine assembled and turn on **X-ray** and **Run**. In the jet they show the air on its way around and through the core, and the flame. In the electric drives the same two buttons show the magnetic field: red teeth of the stator are north poles, blue ones south poles, and the rotor follows them. The rear drive also shows the cooling oil in gold and the currents in its three phase bars.
 
 ## What is modelled
 
@@ -78,21 +79,23 @@ All are representative designs, not copies of production engines.
 | ------------ | ------------------ | --------------------------------------------------------- | ------------------------------------ | ---------------- |
 | Jet turbofan | 120 kN at take-off | 1,550 mm fan, bypass ratio 5.3 : 1, pressure ratio 32 : 1 | Fan at 5,000 rpm, core at 14,000 rpm | 25               |
 
-| Engine         | Output                           | Motor                                                                            | Gears                                                          | Selectable parts |
-| -------------- | -------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------- | ---------------- |
-| Electric drive | 150 kW, 310 Nm, up to 16,000 rpm | 8 magnet poles, 48 slots, hairpin windings, 0.8 mm air gap, stator 220 mm across | 23 / 67 and 21 / 73 teeth, 10.13 : 1 in all, with differential | 24               |
+| Engine              | Output                           | Motor                                                                                              | Gears                                                          | Selectable parts |
+| ------------------- | -------------------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ---------------- |
+| Electric drive      | 150 kW, 310 Nm, up to 16,000 rpm | 8 magnet poles, 48 slots, hairpin windings, 0.8 mm air gap, stator 220 mm across                   | 23 / 67 and 21 / 73 teeth, 10.13 : 1 in all, with differential | 24               |
+| Rear electric drive | 200 kW, 400 Nm, up to 18,000 rpm | 6 magnet poles, 54 slots, round-wire windings, 0.7 mm air gap, stator 225 mm across, cooled by oil | 31 / 81 and 24 / 83 teeth, 9.04 : 1 in all, with differential  | 27               |
 
 - **Diesel parts:** block, crankshaft, bearing caps, pistons, rings, rods, head, valves, camshafts, injectors and rail, glow plugs, intake and turbo, exhaust manifold, timing drive and water pump, flywheel, oil pan, valve cover, head gasket, accessory drive, high-pressure pump, EGR, oil pump, starter.
 - **V-twin parts:** cases, crankshaft and flywheels, fork-and-blade rods, pistons, rings, finned cylinders, heads, valves and rockers, rocker covers, camshaft and pushrods, cam cover, oil pump and filter, throttle body and air cleaner, spark plugs and coil, exhaust, primary drive with clutch and alternator, primary cover, gearbox, starter.
 - **Tank V12 parts:** crankcase and cylinder banks, crankshaft, bearing caps, rods, pistons, rings, wet liners, twelve separate heads, valves and buckets, camshafts, camshaft covers, timing gears and case, vibration damper, coolant pumps, intake manifolds and air horn, charge-air cooler, in-line injection pump, injectors and fuel lines, turbochargers, exhaust manifolds, flywheel and its housing, oil pan, oil pumps, oil filters, starter.
 - **Jet parts:** fan case, nose cone, fan, booster, its vanes and splitter, fan frame, low-pressure shaft, high-pressure compressor, its case with variable vanes, bleed air pipes, combustion case, fuel nozzles and igniters, combustor, turbine inlet vanes, high-pressure turbine, turbine case, low-pressure turbine, turbine rear frame, exhaust nozzle, radial shaft and gears, accessory gearbox, starter, fuel pump, oil tank, engine computer.
 - **Electric drive parts:** motor housing, cooling jacket, stator core, hairpin windings, rotor core, magnets, rotor shaft, bearings, position sensor, end cover, gear housing cover, counter shaft, final gear and differential, parking lock, wheel shafts, oil pump with filter and cooler, phase bars, inverter housing, power modules, capacitor, control board, inverter lid, high-voltage cables, coolant hoses.
+- **Rear electric drive parts:** gear housing, motor housing, motor end cover, stator core, windings, oil spray rings, rotor core, magnets, rotor shaft, bearings, position sensor, gear housing cover, counter shaft, final gear and differential, oil shroud, half shafts, electric oil pump, heat exchanger and oil filter, phase bars with current sensors, inverter housing, 24 silicon carbide modules, busbars, capacitor, control board, inverter lid, high-voltage cables, coolant hoses.
 - **Ship engine parts:** frame box with crosshead guides, bedplate, crankshaft, main and thrust bearings, connecting rods, crossheads, pistons with rods, stuffing boxes, cylinder frame, tie rods, liners with ports, covers, exhaust valves and their housings, camshaft, hydraulic valve drive, fuel pumps, fuel valves, starting air, scavenge air receiver and cooler, exhaust receiver, turbocharger and its rotor, chain drive, turning gear, galleries.
 - **Submarine diesel parts:** frame, lower and upper crankshaft, lower and upper rods, lower and upper pistons, liners, vertical drive, coupling and turning gear, generator armature, generator housing, blower casing, blower rotors, air receivers, injectors, injection pumps, camshafts, exhaust manifolds, starting air, crankcase doors, top cover, oil pan, gear case with governor and gauges, water pumps, oil pump.
 - Pistons and rods follow exact slider-crank motion. Cams turn at half speed, or at full speed in the two-strokes, and the lobe shapes match the valve lift. V-twin pushrods and rockers move with the lobes, and the tank's gears mesh tooth by tooth. Every link of the ship's camshaft chain moves.
 - The jet's core turns 2.8 times as fast as its fan, and the gears of its accessory drive mesh at their true ratios.
-- The electric drive's gears have involute teeth and turn at their true ratio. Its rotor turns in step with the field of the three currents in the read-out, which runs a quarter of a cycle ahead of it.
-- Left out for clarity: front timing cover and intercooler (diesel), oil lines and the full wiring loom (V-twin), the separate oil tank, radiators and fans (tank V12), the nacelle and most small pipes and wiring (jet), the oil channels inside the housing (electric drive), most of the piping and the galleries on the exhaust side (ship), and coolers, connecting pipes and the hull (submarine).
+- The gears of both electric drives have involute teeth and turn at their true ratio. The rotor turns in step with the field of the three currents in the read-out, which runs a quarter of a cycle ahead of it.
+- Left out for clarity: front timing cover and intercooler (diesel), oil lines and the full wiring loom (V-twin), the separate oil tank, radiators and fans (tank V12), the nacelle and most small pipes and wiring (jet), the oil channels inside the housing (electric drives), most of the piping and the galleries on the exhaust side (ship), and coolers, connecting pipes and the hull (submarine).
 - The ship engine is drawn at a smaller scale than the others. Distances in the inspector are real.
 - Pressures, temperatures and wear signs are typical values for learning. Use the manufacturer's data for repairs.
 
@@ -153,14 +156,14 @@ Measured with `npm run bench` at 1440 × 860:
 
 **About 60 FPS:** these figures come from a machine with no GPU, where drawing in software ran at only 1–3 FPS. Median script time leaves most of the 16.7 ms frame budget free, but the frame rate on a real GPU has not been measured. To measure yours, open the page with `?bench=1`. It measures the open engine, takes about 25 seconds and shows the results on screen.
 
-| URL option                                                               | Effect                                                     |
-| ------------------------------------------------------------------------ | ---------------------------------------------------------- |
-| `?bench=1`                                                               | Run the benchmark on this device                           |
-| `?stats=1`                                                               | Show live frame rate and draw calls                        |
-| `?dpr=1`                                                                 | Fix the pixel ratio                                        |
-| `?ao=0`                                                                  | Turn contact shading off                                   |
-| `?lang=bg`                                                               | Open in one language: `en`, `bg`, `ja`, `zh`, `ar` or `de` |
-| `#diesel`, `#vtwin`, `#tank`, `#jet`, `#electric`, `#ship`, `#submarine` | Open an engine directly                                    |
+| URL option                                                                             | Effect                                                     |
+| -------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `?bench=1`                                                                             | Run the benchmark on this device                           |
+| `?stats=1`                                                                             | Show live frame rate and draw calls                        |
+| `?dpr=1`                                                                               | Fix the pixel ratio                                        |
+| `?ao=0`                                                                                | Turn contact shading off                                   |
+| `?lang=bg`                                                                             | Open in one language: `en`, `bg`, `ja`, `zh`, `ar` or `de` |
+| `#diesel`, `#vtwin`, `#tank`, `#jet`, `#electric`, `#reardrive`, `#ship`, `#submarine` | Open an engine directly                                    |
 
 ## Tests
 

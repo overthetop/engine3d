@@ -3,9 +3,10 @@ import { electric } from './electric/entry';
 import { ship } from './ship/entry';
 import { tank } from './tank/entry';
 import { jet } from './jet/entry';
+import { reardrive } from './reardrive/entry';
 import { submarine } from './submarine/entry';
 import type { EngineEntry } from './types';
 import { vtwin } from './vtwin/entry';
 
 /** Every engine on the page, in the order of the menu. The first one opens by default. */
-export const ENGINES: readonly EngineEntry[] = [diesel, vtwin, tank, jet, electric, ship, submarine];
+export const ENGINES: readonly EngineEntry[] = [diesel, vtwin, tank, jet, electric, reardrive, ship, submarine];

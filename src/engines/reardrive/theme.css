@@ -1,0 +1,17 @@
+body[data-engine='reardrive'] {
+  --bg-1: #1a1518;
+  --bg-0: #0b080a;
+  --panel: #151013;
+  --panel-2: #221a1e;
+  --line: #382a30;
+  --line-2: #5b444c;
+  --ink: #f8f2f3;
+  --ink-2: #cfbec3;
+  --ink-3: #ab959c;
+  --accent: #ff5a6e;
+  --accent-ink: #2a0208;
+  --rotating: #ff8a98;
+  --topend: #f0a469;
+  --fuel: #ffcf5c;
+  --block: #b3bccb;
+}
