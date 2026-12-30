@@ -54,7 +54,7 @@ export const bg: UiText = {
   compression: 'Сгъстяване',
   fourStrokes: 'Четири такта, два оборота на вала',
   fan: 'Вент.',
-  bypassAir: 'Външен поток',
+  bypassAir: 'Байпас',
   compressor: 'Компресор',
   combustor: 'Горене',
   exhaustGas: 'Изходящ газ',
