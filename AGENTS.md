@@ -31,6 +31,7 @@ If Chromium is missing, run `npx playwright install chromium`. A failed browser 
 - **Zero console errors or warnings** from the app.
 - **Coverage of at least 90%** in lines, statements, functions and branches, unit and browser tests together. CI fails below that. Raise the limit, never lower it.
 - **Works with fingers.** On a touch screen every control takes taps on at least 44 × 44 pixels, nothing depends on hovering, and no text is smaller than 11 pixels. The check `Mobile friendly` tests this on nine screens in all languages.
+- **The published code is obfuscated,** without source maps. `vite.config.ts` does it, for `npm run build` only. Three.js and the translations are left out, and names in `HOT` stay readable because loops use them millions of times. If a new loop slows the start, add its names there.
 - **Honest claims.** Only quote performance numbers you measured, and say on what hardware. The test browser has no GPU, so its FPS says nothing about real devices.
 - **Six languages, always complete.** Every text a person can see or hear from a screen reader exists in `en`, `bg`, `ja`, `zh`, `ar` and `de`. See [Text and languages](#text-and-languages).
 - **No real brands,** logos or product names. Engines are representative designs.

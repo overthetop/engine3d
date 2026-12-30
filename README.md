@@ -38,6 +38,8 @@ Then open <http://localhost:8080>. The page updates while you edit.
 
 To host it yourself, run `npm run build` and upload the folder `dist` to any static host. It works in any subfolder. It needs a web server: opening `dist/index.html` by double-click does not work, because browsers do not load modules from files.
 
+The build minifies all code and obfuscates the project's own: most names and texts are hidden behind a lookup, and no source maps are published. Three.js and the translations are only minified. To read the code in the browser's developer tools, use `npm start`.
+
 ## Controls
 
 | Input                      | Action                                                                                                     |
@@ -141,13 +143,13 @@ Measured with `npm run bench` at 1440 × 860:
 
 | Engine         | First download, compressed | Switching to it later | Parts at rest                 | Peak while moving, with shadows | Script time per frame, median | Hover detection, 95th percentile |
 | -------------- | -------------------------- | --------------------- | ----------------------------- | ------------------------------- | ----------------------------- | -------------------------------- |
-| Diesel         | 205 KB                     | 21 KB                 | 83 draw calls, 343k triangles | 163 draw calls                  | 1.2–2.0 ms                    | 3.5 ms                           |
-| V-twin         | 201 KB                     | 17 KB                 | 71 draw calls, 362k triangles | 162 draw calls                  | 1.1–2.2 ms                    | 4.4 ms                           |
-| Tank V12       | 204 KB                     | 21 KB                 | 95 draw calls, 431k triangles | 229 draw calls                  | 1.3–2.6 ms                    | 3.7 ms                           |
-| Jet turbofan   | 205 KB                     | 24 KB                 | 67 draw calls, 437k triangles | 167 draw calls                  | 1.2–2.4 ms                    | 4.3 ms                           |
-| Electric drive | 202 KB                     | 22 KB                 | 43 draw calls, 235k triangles | 114 draw calls                  | 1.2–1.7 ms                    | 2.5 ms                           |
-| Ship           | 206 KB                     | 23 KB                 | 68 draw calls, 447k triangles | 134 draw calls                  | 1.4–2.1 ms                    | 4.5 ms                           |
-| Submarine      | 206 KB                     | 23 KB                 | 79 draw calls, 426k triangles | 171 draw calls                  | 1.2–2.2 ms                    | 3.7 ms                           |
+| Diesel         | 224 KB                     | 23 KB                 | 83 draw calls, 343k triangles | 163 draw calls                  | 1.3–1.9 ms                    | 3.4 ms                           |
+| V-twin         | 220 KB                     | 19 KB                 | 71 draw calls, 362k triangles | 162 draw calls                  | 1.2–2.3 ms                    | 4.4 ms                           |
+| Tank V12       | 224 KB                     | 22 KB                 | 95 draw calls, 431k triangles | 229 draw calls                  | 1.3–2.4 ms                    | 3.8 ms                           |
+| Jet turbofan   | 223 KB                     | 25 KB                 | 67 draw calls, 437k triangles | 167 draw calls                  | 1.2–3.4 ms                    | 4.3 ms                           |
+| Electric drive | 220 KB                     | 22 KB                 | 43 draw calls, 235k triangles | 114 draw calls                  | 1.2–2.0 ms                    | 2.7 ms                           |
+| Ship           | 225 KB                     | 24 KB                 | 68 draw calls, 447k triangles | 134 draw calls                  | 1.5–2.1 ms                    | 4.5 ms                           |
+| Submarine      | 225 KB                     | 24 KB                 | 79 draw calls, 426k triangles | 171 draw calls                  | 1.5–2.5 ms                    | 3.8 ms                           |
 
 **About 60 FPS:** these figures come from a machine with no GPU, where drawing in software ran at only 1–3 FPS. Median script time leaves most of the 16.7 ms frame budget free, but the frame rate on a real GPU has not been measured. To measure yours, open the page with `?bench=1`. It measures the open engine, takes about 25 seconds and shows the results on screen.
 
