@@ -41,8 +41,8 @@ test('switching engines starts clean and builds each one once', async ({ open })
     await expectFresh(view, to);
   }
   expect(await view.run((app) => app.library.built)).toBe(3);
-  await page.keyboard.press('e');
-  await expectFresh(view, 'vtwin');
+  await page.keyboard.press('e'); // the next one in the menu
+  await expectFresh(view, 'bmw');
 });
 
 test('the last of several quick choices wins, and links work', async ({ open }) => {
@@ -68,7 +68,7 @@ test('an unknown link opens the first engine', async ({ open }) => {
 });
 
 test('a running engine goes on running after the switch', async ({ open }) => {
-  const view = await open({});
+  const view = await open({ engine: 'bmw' });
   await view.page.locator('#btnCycle').click();
   await view.page.keyboard.press('e');
   await view.page.waitForFunction(() => window.__engine?.assembly.engine.id === 'vtwin' && !window.__engine.swapping);
