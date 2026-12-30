@@ -184,10 +184,11 @@ Run one file with `npm run test:e2e -- drift`. A failed browser test saves a scr
 
 ## Publishing
 
-| Workflow                             | When                    | What it does                                                                                                                 |
-| ------------------------------------ | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| [CI](.github/workflows/ci.yml)       | Every pull request      | Runs all of the above. The check named `CI` passes only if every job passes. Screenshots of failed tests are kept for 7 days |
-| [Pages](.github/workflows/pages.yml) | Every merge into `main` | Builds the site, publishes it to GitHub Pages, then opens every engine at the live address                                   |
+| Workflow                                 | When                            | What it does                                                                                                                                           |
+| ---------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [CI](.github/workflows/ci.yml)           | Every pull request              | Runs all of the above. The check named `CI` passes only if every job passes. Screenshots of failed tests are kept for 7 days                           |
+| [Approve](.github/workflows/approve.yml) | Every pull request of the owner | Approves it, unless it is a draft. All others wait for the owner's approval                                                                            |
+| [Pages](.github/workflows/pages.yml)     | Every merge into `main`         | Builds the site, publishes it to GitHub Pages, then opens every engine at the live address. If that fails twice, publishes the last good version again |
 
 In a copy of this repository, set **Settings > Pages > Source** to **GitHub Actions** once. To publish again without a change, start the Pages workflow by hand.
 
@@ -199,7 +200,7 @@ Contributions are welcome through pull requests:
 2. Make your change and run `npm run check` and `npm test`.
 3. Open a pull request into `main`. CI runs the tests again.
 
-The repository owner reviews, approves and merges every pull request. Merging into `main` updates the live site.
+The repository owner reviews and approves every contribution. The owner's own pull requests are approved by a workflow and merge when CI passes. Merging into `main` updates the live site.
 
 ## Troubleshooting
 

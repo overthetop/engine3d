@@ -1,0 +1,35 @@
+# Approves the owner's own pull requests, because GitHub lets nobody approve their own.
+# Everybody else's need the owner's approval. A draft waits until it is marked as ready.
+# Needs Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests".
+name: Approve
+
+# Runs the version of this file on main, so a pull request cannot change it for itself.
+# Never check out or run code of the pull request here.
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions: {}
+
+jobs:
+  approve:
+    name: Approve the owner's pull request
+    # The author, and whoever pushed last
+    if: >-
+      !github.event.pull_request.draft &&
+      github.event.pull_request.user.login == github.repository_owner &&
+      github.event.sender.login == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Approve exactly this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVIEWS: repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/reviews
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+        run: >-
+          gh api "$REVIEWS" --silent -f event=APPROVE -f commit_id="$COMMIT"
+          -f body="Approved automatically: a pull request of the repository owner. It still needs the CI check to pass."
