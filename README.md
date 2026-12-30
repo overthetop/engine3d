@@ -1,18 +1,18 @@
 # Engine Inspector: 3D Exploded Engines
 
-Two engines, modelled in 3D, that you can take apart in the browser: a common-rail **diesel inline-4** and an air-cooled **gasoline motorcycle V-twin**. Pull them apart with a slider, see through the castings, run the engine cycle, and click any part to learn what it does and how it fails.
+Three engines, modelled in 3D, that you can take apart in the browser: a common-rail **diesel inline-4**, an air-cooled **gasoline motorcycle V-twin** and a ten-metre **two-stroke ship diesel**. Pull them apart with a slider, see through the castings, run the engine cycle, and click any part to learn what it does and how it fails.
 
-**Open the live version: [diesel](https://overthetop.github.io/engine3d/) · [V-twin](https://overthetop.github.io/engine3d/#vtwin)**
+**Open the live version: [diesel](https://overthetop.github.io/engine3d/) · [V-twin](https://overthetop.github.io/engine3d/#vtwin) · [ship engine](https://overthetop.github.io/engine3d/#ship)**
 
 The whole site is available in **English, Bulgarian, Japanese, Chinese (Simplified), Arabic and German**.
 
 It is written in TypeScript with [Three.js](https://threejs.org). All geometry is generated in code, so there are no model or texture files.
 
-| Diesel inline-4                                               | Motorcycle V-twin                                            |
-| ------------------------------------------------------------- | ------------------------------------------------------------ |
-| ![Diesel, assembled](docs/diesel-assembled.jpg)               | ![V-twin, assembled](docs/vtwin-assembled.jpg)               |
-| ![Diesel, exploded](docs/diesel-exploded.jpg)                 | ![V-twin, exploded](docs/vtwin-exploded.jpg)                 |
-| ![Diesel, X-ray with the cycle running](docs/diesel-xray.jpg) | ![V-twin, X-ray with the cycle running](docs/vtwin-xray.jpg) |
+| Diesel inline-4                                               | Motorcycle V-twin                                            | Ship two-stroke                                                  |
+| ------------------------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------- |
+| ![Diesel, assembled](docs/diesel-assembled.jpg)               | ![V-twin, assembled](docs/vtwin-assembled.jpg)               | ![Ship engine, assembled](docs/ship-assembled.jpg)               |
+| ![Diesel, exploded](docs/diesel-exploded.jpg)                 | ![V-twin, exploded](docs/vtwin-exploded.jpg)                 | ![Ship engine, exploded](docs/ship-exploded.jpg)                 |
+| ![Diesel, X-ray with the cycle running](docs/diesel-xray.jpg) | ![V-twin, X-ray with the cycle running](docs/vtwin-xray.jpg) | ![Ship engine, X-ray with the cycle running](docs/ship-xray.jpg) |
 
 ![Part inspector](docs/inspector.jpg)
 
@@ -36,41 +36,43 @@ To host it yourself, run `npm run build` and upload the folder `dist` to any sta
 
 ## Controls
 
-| Input                      | Action                                                                                                     |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Engine menu, `E`           | Switch engine                                                                                              |
-| Globe menu                 | Change language                                                                                            |
-| Drag / scroll / right-drag | Orbit / zoom / pan                                                                                         |
-| Click a part               | Select it, frame it and open the inspector                                                                 |
-| Parts list                 | Hover a name to mark the part in 3D, click to select it                                                    |
-| Click empty space, `Esc`   | Clear the selection                                                                                        |
-| `Space`                    | Play or pause auto explode                                                                                 |
-| `X`                        | X-ray cutaway                                                                                              |
-| `C`                        | Run the 4-stroke cycle                                                                                     |
-| `G`                        | Dashed explode guides                                                                                      |
-| `R`                        | Reset the camera                                                                                           |
-| `1`–`5`                    | All, rotating, top end, fuel (and air or spark), block (or cases and drive)                                |
-| `6` `7` `8` `9`            | Diesel: pistons, crankshaft, injectors, intake and turbo. V-twin: cylinders, crankshaft, ignition, gearbox |
-| `←` `→`                    | Previous / next part (reversed in Arabic)                                                                  |
-| `?`                        | Show all shortcuts                                                                                         |
+| Input                      | Action                                                                                                                                                              |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Engine menu, `E`           | Switch engine                                                                                                                                                       |
+| Globe menu                 | Change language                                                                                                                                                     |
+| Drag / scroll / right-drag | Orbit / zoom / pan                                                                                                                                                  |
+| Click a part               | Select it, frame it and open the inspector                                                                                                                          |
+| Parts list                 | Hover a name to mark the part in 3D, click to select it                                                                                                             |
+| Click empty space, `Esc`   | Clear the selection                                                                                                                                                 |
+| `Space`                    | Play or pause auto explode                                                                                                                                          |
+| `X`                        | X-ray cutaway                                                                                                                                                       |
+| `C`                        | Run the engine cycle                                                                                                                                                |
+| `G`                        | Dashed explode guides                                                                                                                                               |
+| `R`                        | Reset the camera                                                                                                                                                    |
+| `1`–`5`                    | All, rotating, top end, fuel (and air or spark), block (or cases and drive)                                                                                         |
+| `6` `7` `8` `9`            | Diesel: pistons, crankshaft, injectors, intake and turbo. V-twin: cylinders, crankshaft, ignition, gearbox. Ship: pistons, crossheads, exhaust valves, turbocharger |
+| `←` `→`                    | Previous / next part (reversed in Arabic)                                                                                                                           |
+| `?`                        | Show all shortcuts                                                                                                                                                  |
 
 To see the strokes inside the bores, keep the engine assembled and turn on **X-ray** and **Run**.
 
 ## What is modelled
 
-Both are representative designs, not copies of production engines.
+All are representative designs, not copies of production engines.
 
-|                  | Diesel inline-4                                       | Motorcycle V-twin                                |
-| ---------------- | ----------------------------------------------------- | ------------------------------------------------ |
-| Displacement     | 1,968 cc (81 × 95.5 mm)                               | 1,274 cc (96 × 88 mm)                            |
-| Layout           | 16 valves, twin belt-driven cams, turbo, water-cooled | 52° V, 2 pushrod valves per cylinder, air-cooled |
-| Firing           | 1-3-4-2, every 180°                                   | Uneven, 308° then 412°                           |
-| Selectable parts | 23                                                    | 19                                               |
+|                  | Diesel inline-4                                       | Motorcycle V-twin                                | Ship two-stroke                                                                      |
+| ---------------- | ----------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| Displacement     | 1,968 cc (81 × 95.5 mm)                               | 1,274 cc (96 × 88 mm)                            | 2,356 L (500 × 2,000 mm)                                                             |
+| Layout           | 16 valves, twin belt-driven cams, turbo, water-cooled | 52° V, 2 pushrod valves per cylinder, air-cooled | 6 in line, crossheads, scavenge ports, 1 hydraulic exhaust valve per cylinder, turbo |
+| Firing           | 1-3-4-2, every 180°                                   | Uneven, 308° then 412°                           | 1-5-3-4-2-6, every 60°                                                               |
+| Selectable parts | 23                                                    | 19                                               | 26                                                                                   |
 
 - **Diesel parts:** block, crankshaft, bearing caps, pistons, rings, rods, head, valves, camshafts, injectors and rail, glow plugs, intake and turbo, exhaust manifold, timing drive and water pump, flywheel, oil pan, valve cover, head gasket, accessory drive, high-pressure pump, EGR, oil pump, starter.
 - **V-twin parts:** cases, crankshaft and flywheels, fork-and-blade rods, pistons, rings, finned cylinders, heads, valves and rockers, rocker covers, camshaft and pushrods, cam cover, oil pump and filter, throttle body and air cleaner, spark plugs and coil, exhaust, primary drive with clutch and alternator, primary cover, gearbox, starter.
-- Pistons and rods follow exact slider-crank motion. Cams turn at half speed, and the lobe shapes match the valve lift. V-twin pushrods and rockers move with the lobes.
-- Left out for clarity: front timing cover and intercooler (diesel), and oil lines to the tank and the full wiring loom (V-twin).
+- **Ship engine parts:** frame box with crosshead guides, bedplate, crankshaft, main and thrust bearings, connecting rods, crossheads, pistons with rods, stuffing boxes, cylinder frame, tie rods, liners with ports, covers, exhaust valves and their housings, camshaft, hydraulic valve drive, fuel pumps, fuel valves, starting air, scavenge air receiver and cooler, exhaust receiver, turbocharger and its rotor, chain drive, turning gear, galleries.
+- Pistons and rods follow exact slider-crank motion. Cams turn at half speed, or at full speed in the two-stroke, and the lobe shapes match the valve lift. Every link of the ship engine's camshaft chain moves. V-twin pushrods and rockers move with the lobes.
+- Left out for clarity: front timing cover and intercooler (diesel), oil lines to the tank and the full wiring loom (V-twin), and most of the piping and the galleries on the exhaust side (ship).
+- The ship engine is drawn at 1:12.5 of the scale of the others. Distances in the inspector are real.
 - Pressures, temperatures and wear signs are typical values for learning. Use the manufacturer's data for repairs.
 
 ## Languages
@@ -85,16 +87,16 @@ The page starts in your browser's language if it is one of the six, and in Engli
 
 ## How the code is organised
 
-| Folder          | Role                                                                               |
-| --------------- | ---------------------------------------------------------------------------------- |
-| `src/app/`      | The app: state, commands and the render loop                                       |
-| `src/ui/`       | One class per panel, and the style sheets                                          |
-| `src/scene/`    | Camera, explosion, X-ray, outline and shading                                      |
-| `src/engines/`  | One folder per engine: dimensions, parts, motion, colors and text in six languages |
-| `src/motion/`   | How engines run. The four-stroke cycle is one way; an engine can bring its own     |
-| `src/modeling/` | Geometry helpers, finishes and the shared shader                                   |
-| `src/i18n/`     | Language choice and the interface text                                             |
-| `tests/`        | Unit, engine and browser tests, and the benchmark                                  |
+| Folder          | Role                                                                                         |
+| --------------- | -------------------------------------------------------------------------------------------- |
+| `src/app/`      | The app: state, commands and the render loop                                                 |
+| `src/ui/`       | One class per panel, and the style sheets                                                    |
+| `src/scene/`    | Camera, explosion, X-ray, outline and shading                                                |
+| `src/engines/`  | One folder per engine: dimensions, parts, motion, colors and text in six languages           |
+| `src/motion/`   | How engines run. Four-stroke and two-stroke cycles are included; an engine can bring its own |
+| `src/modeling/` | Geometry helpers, finishes and the shared shader                                             |
+| `src/i18n/`     | Language choice and the interface text                                                       |
+| `tests/`        | Unit, engine and browser tests, and the benchmark                                            |
 
 To change a part's text, edit `text/en.ts` in the engine's folder and the five translations beside it. Its travel is in `catalog.ts`, its shape in `parts/`.
 
@@ -129,14 +131,14 @@ Measured with `npm run bench` at 1440 × 860:
 
 **About 60 FPS:** these figures come from a machine with no GPU, where drawing in software ran at only 1–2 FPS. Median script time leaves most of the 16.7 ms frame budget free, but the frame rate on a real GPU has not been measured. To measure yours, open the page with `?bench=1`. It measures the open engine, takes about 25 seconds and shows the results on screen.
 
-| URL option          | Effect                                                     |
-| ------------------- | ---------------------------------------------------------- |
-| `?bench=1`          | Run the benchmark on this device                           |
-| `?stats=1`          | Show live frame rate and draw calls                        |
-| `?dpr=1`            | Fix the pixel ratio                                        |
-| `?ao=0`             | Turn contact shading off                                   |
-| `?lang=bg`          | Open in one language: `en`, `bg`, `ja`, `zh`, `ar` or `de` |
-| `#diesel`, `#vtwin` | Open an engine directly                                    |
+| URL option                   | Effect                                                     |
+| ---------------------------- | ---------------------------------------------------------- |
+| `?bench=1`                   | Run the benchmark on this device                           |
+| `?stats=1`                   | Show live frame rate and draw calls                        |
+| `?dpr=1`                     | Fix the pixel ratio                                        |
+| `?ao=0`                      | Turn contact shading off                                   |
+| `?lang=bg`                   | Open in one language: `en`, `bg`, `ja`, `zh`, `ar` or `de` |
+| `#diesel`, `#vtwin`, `#ship` | Open an engine directly                                    |
 
 ## Tests
 
