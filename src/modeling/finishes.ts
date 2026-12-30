@@ -43,6 +43,9 @@ export const FINISHES = {
   ringB: { color: 0xd8b062, metalness: 1.0, roughness: 0.24 },
   filter: { color: 0xe3e4e4, metalness: 0.1, roughness: 0.32, wear: 0.4 },
   yellow: { color: 0xe9b31f, metalness: 0.0, roughness: 0.42, wear: 0.4 },
+  // Electric drive: solder mask of a circuit board, and the color of high-voltage cables
+  pcb: { color: 0x14532f, metalness: 0.15, roughness: 0.38, wear: 0.3 },
+  orange: { color: 0xe4560a, metalness: 0.0, roughness: 0.5, wear: 0.4 },
   // Motorcycle finishes
   chrome: { color: 0xe9ecef, metalness: 1.0, roughness: 0.055, wear: 0.12 },
   polish: { color: 0xd3d6da, metalness: 1.0, roughness: 0.13, brush: 0.14, wear: 0.35 },

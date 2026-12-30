@@ -12,13 +12,14 @@ interface State {
   xray?: boolean;
   /** Angle of the motion. */
   phase?: number;
-  select?: string;
+  /** Select one of the engine's key parts, counted from 0. */
+  hero?: number;
 }
 const STATES: Record<string, State> = {
   assembled: {},
   exploded: { explode: 1 },
   xray: { xray: true, phase: 100 },
-  crank: { explode: 0.5, select: 'crank' },
+  crank: { explode: 0.5, hero: 1 },
 };
 /** Another browser version smooths edges differently. */
 const TOLERANCE = { threshold: 0.2, maxDiffPixelRatio: 0.01 };
@@ -31,11 +32,11 @@ async function drawStill(view: EnginePage, state: State): Promise<void> {
   await view.run((app, inset) => {
     app.ui.measure = () => inset;
   }, INSET);
-  await view.run((app, { explode = 0, xray = false, select = null }) => {
+  await view.run((app, { explode = 0, xray = false, hero }) => {
     app.layout();
     app.setExplode(explode);
     app.setXray(xray);
-    if (select) app.select(select);
+    if (hero !== undefined) app.select(app.assembly.engine.heroes[hero]);
   }, state);
   await view.idle();
   await view.page.addStyleTag({ content: 'body > :not(#stage) { visibility: hidden !important; }' });

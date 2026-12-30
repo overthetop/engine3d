@@ -1,19 +1,20 @@
 # Engine Inspector: 3D Exploded Engines
 
-Engines, modelled in 3D, that you can take apart in the browser: a common-rail **diesel inline-4**, an air-cooled **gasoline motorcycle V-twin**, a twin-turbo **V12 tank diesel** and a ten-metre-tall **two-stroke ship diesel**. Pull them apart with a slider, see through the castings, run the engine cycle, and click any part to learn what it does and how it fails.
+Engines, modelled in 3D, that you can take apart in the browser: a common-rail **diesel inline-4**, an air-cooled **gasoline motorcycle V-twin**, a twin-turbo **V12 tank diesel**, the **electric drive unit** of a car and a ten-metre-tall **two-stroke ship diesel**. Pull them apart with a slider, see through the castings, run them, and click any part to learn what it does and how it fails.
 
-**Open the live version: [diesel](https://overthetop.github.io/engine3d/) · [V-twin](https://overthetop.github.io/engine3d/#vtwin) · [tank V12](https://overthetop.github.io/engine3d/#tank) · [ship engine](https://overthetop.github.io/engine3d/#ship)**
+**Open the live version: [diesel](https://overthetop.github.io/engine3d/) · [V-twin](https://overthetop.github.io/engine3d/#vtwin) · [tank V12](https://overthetop.github.io/engine3d/#tank) · [electric drive](https://overthetop.github.io/engine3d/#electric) · [ship engine](https://overthetop.github.io/engine3d/#ship)**
 
 The whole site is available in **English, Bulgarian, Japanese, Chinese (Simplified), Arabic and German**.
 
 It is written in TypeScript with [Three.js](https://threejs.org). All geometry is generated in code, so there are no model or texture files.
 
-|                   | Assembled                                          | Exploded                                         | X-ray, with the cycle running             |
-| ----------------- | -------------------------------------------------- | ------------------------------------------------ | ----------------------------------------- |
-| Diesel inline-4   | ![Diesel, assembled](docs/diesel-assembled.jpg)    | ![Diesel, exploded](docs/diesel-exploded.jpg)    | ![Diesel, X-ray](docs/diesel-xray.jpg)    |
-| Motorcycle V-twin | ![V-twin, assembled](docs/vtwin-assembled.jpg)     | ![V-twin, exploded](docs/vtwin-exploded.jpg)     | ![V-twin, X-ray](docs/vtwin-xray.jpg)     |
-| Tank V12          | ![Tank V12, assembled](docs/tank-assembled.jpg)    | ![Tank V12, exploded](docs/tank-exploded.jpg)    | ![Tank V12, X-ray](docs/tank-xray.jpg)    |
-| Ship two-stroke   | ![Ship engine, assembled](docs/ship-assembled.jpg) | ![Ship engine, exploded](docs/ship-exploded.jpg) | ![Ship engine, X-ray](docs/ship-xray.jpg) |
+|                   | Assembled                                                 | Exploded                                                | X-ray, running                                   |
+| ----------------- | --------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------ |
+| Diesel inline-4   | ![Diesel, assembled](docs/diesel-assembled.jpg)           | ![Diesel, exploded](docs/diesel-exploded.jpg)           | ![Diesel, X-ray](docs/diesel-xray.jpg)           |
+| Motorcycle V-twin | ![V-twin, assembled](docs/vtwin-assembled.jpg)            | ![V-twin, exploded](docs/vtwin-exploded.jpg)            | ![V-twin, X-ray](docs/vtwin-xray.jpg)            |
+| Tank V12          | ![Tank V12, assembled](docs/tank-assembled.jpg)           | ![Tank V12, exploded](docs/tank-exploded.jpg)           | ![Tank V12, X-ray](docs/tank-xray.jpg)           |
+| Electric drive    | ![Electric drive, assembled](docs/electric-assembled.jpg) | ![Electric drive, exploded](docs/electric-exploded.jpg) | ![Electric drive, X-ray](docs/electric-xray.jpg) |
+| Ship two-stroke   | ![Ship engine, assembled](docs/ship-assembled.jpg)        | ![Ship engine, exploded](docs/ship-exploded.jpg)        | ![Ship engine, X-ray](docs/ship-xray.jpg)        |
 
 ![Part inspector](docs/inspector.jpg)
 
@@ -47,7 +48,7 @@ To host it yourself, run `npm run build` and upload the folder `dist` to any sta
 | Click empty space, `Esc`   | Clear the selection                                                                                        |
 | `Space`                    | Play or pause auto explode                                                                                 |
 | `X`                        | X-ray cutaway                                                                                              |
-| `C`                        | Run the engine cycle                                                                                       |
+| `C`                        | Run the engine                                                                                             |
 | `G`                        | Dashed explode guides                                                                                      |
 | `R`                        | Reset the camera                                                                                           |
 | `1`–`5`                    | All, rotating, top end, fuel (and air or spark), block (or cases and drive)                                |
@@ -55,7 +56,7 @@ To host it yourself, run `npm run build` and upload the folder `dist` to any sta
 | `←` `→`                    | Previous / next part (reversed in Arabic)                                                                  |
 | `?`                        | Show all shortcuts                                                                                         |
 
-To see the strokes inside the bores, keep the engine assembled and turn on **X-ray** and **Run**.
+To see the strokes inside the bores, keep the engine assembled and turn on **X-ray** and **Run**. In the electric drive the same two buttons show the magnetic field: red teeth of the stator are north poles, blue ones south poles, and the rotor follows them.
 
 ## What is modelled
 
@@ -68,12 +69,18 @@ All are representative designs, not copies of production engines.
 | Tank V12          | 44.9 L (165 × 175 mm)    | 90° V, 48 valves, four gear-driven cams, twin turbo, dry sump, water-cooled          | Uneven, 30° and 90° in turn | 27               |
 | Ship two-stroke   | 2,356 L (500 × 2,000 mm) | 6 in line, crossheads, scavenge ports, 1 hydraulic exhaust valve per cylinder, turbo | 1-5-3-4-2-6, every 60°      | 26               |
 
+| Engine         | Output                           | Motor                                                                            | Gears                                                          | Selectable parts |
+| -------------- | -------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------- | ---------------- |
+| Electric drive | 150 kW, 310 Nm, up to 16,000 rpm | 8 magnet poles, 48 slots, hairpin windings, 0.8 mm air gap, stator 220 mm across | 23 / 67 and 21 / 73 teeth, 10.13 : 1 in all, with differential | 24               |
+
 - **Diesel parts:** block, crankshaft, bearing caps, pistons, rings, rods, head, valves, camshafts, injectors and rail, glow plugs, intake and turbo, exhaust manifold, timing drive and water pump, flywheel, oil pan, valve cover, head gasket, accessory drive, high-pressure pump, EGR, oil pump, starter.
 - **V-twin parts:** cases, crankshaft and flywheels, fork-and-blade rods, pistons, rings, finned cylinders, heads, valves and rockers, rocker covers, camshaft and pushrods, cam cover, oil pump and filter, throttle body and air cleaner, spark plugs and coil, exhaust, primary drive with clutch and alternator, primary cover, gearbox, starter.
 - **Tank V12 parts:** crankcase and cylinder banks, crankshaft, bearing caps, rods, pistons, rings, wet liners, twelve separate heads, valves and buckets, camshafts, camshaft covers, timing gears and case, vibration damper, coolant pumps, intake manifolds and air horn, charge-air cooler, in-line injection pump, injectors and fuel lines, turbochargers, exhaust manifolds, flywheel and its housing, oil pan, oil pumps, oil filters, starter.
+- **Electric drive parts:** motor housing, cooling jacket, stator core, hairpin windings, rotor core, magnets, rotor shaft, bearings, position sensor, end cover, gear housing cover, counter shaft, final gear and differential, parking lock, wheel shafts, oil pump with filter and cooler, phase bars, inverter housing, power modules, capacitor, control board, inverter lid, high-voltage cables, coolant hoses.
 - **Ship engine parts:** frame box with crosshead guides, bedplate, crankshaft, main and thrust bearings, connecting rods, crossheads, pistons with rods, stuffing boxes, cylinder frame, tie rods, liners with ports, covers, exhaust valves and their housings, camshaft, hydraulic valve drive, fuel pumps, fuel valves, starting air, scavenge air receiver and cooler, exhaust receiver, turbocharger and its rotor, chain drive, turning gear, galleries.
 - Pistons and rods follow exact slider-crank motion. Cams turn at half speed, or at full speed in the two-stroke, and the lobe shapes match the valve lift. V-twin pushrods and rockers move with the lobes, and the tank's gears mesh tooth by tooth. Every link of the ship's camshaft chain moves.
-- Left out for clarity: front timing cover and intercooler (diesel), oil lines and the full wiring loom (V-twin), the separate oil tank, radiators and fans (tank V12), and most of the piping and the galleries on the exhaust side (ship).
+- The electric drive's gears have involute teeth and turn at their true ratio. Its rotor turns in step with the field of the three currents in the read-out, which runs a quarter of a cycle ahead of it.
+- Left out for clarity: front timing cover and intercooler (diesel), oil lines and the full wiring loom (V-twin), the separate oil tank, radiators and fans (tank V12), the oil channels inside the housing (electric drive), and most of the piping and the galleries on the exhaust side (ship).
 - The ship engine is drawn at a smaller scale than the others. Distances in the inspector are real.
 - Pressures, temperatures and wear signs are typical values for learning. Use the manufacturer's data for repairs.
 
@@ -122,23 +129,24 @@ To change a part's text, edit `text/en.ts` in the engine's folder and the five t
 
 Measured with `npm run bench` at 1440 × 860:
 
-| Engine   | First download, compressed | Switching to it later | Parts at rest                 | Peak while moving, with shadows | Script time per frame, median | Hover detection, 95th percentile |
-| -------- | -------------------------- | --------------------- | ----------------------------- | ------------------------------- | ----------------------------- | -------------------------------- |
-| Diesel   | 200 KB                     | 21 KB                 | 83 draw calls, 343k triangles | 163 draw calls                  | 0.6–1.3 ms                    | 3.1 ms                           |
-| V-twin   | 196 KB                     | 17 KB                 | 71 draw calls, 362k triangles | 162 draw calls                  | 0.7–1.4 ms                    | 3.8 ms                           |
-| Tank V12 | 200 KB                     | 21 KB                 | 95 draw calls, 431k triangles | 229 draw calls                  | 0.9–1.4 ms                    | 3.4 ms                           |
-| Ship     | 202 KB                     | 23 KB                 | 68 draw calls, 447k triangles | 134 draw calls                  | 1.6–2.0 ms                    | 4.3 ms                           |
+| Engine         | First download, compressed | Switching to it later | Parts at rest                 | Peak while moving, with shadows | Script time per frame, median | Hover detection, 95th percentile |
+| -------------- | -------------------------- | --------------------- | ----------------------------- | ------------------------------- | ----------------------------- | -------------------------------- |
+| Diesel         | 200 KB                     | 21 KB                 | 83 draw calls, 343k triangles | 163 draw calls                  | 0.6–1.3 ms                    | 3.1 ms                           |
+| V-twin         | 196 KB                     | 17 KB                 | 71 draw calls, 362k triangles | 162 draw calls                  | 0.7–1.4 ms                    | 3.8 ms                           |
+| Tank V12       | 200 KB                     | 21 KB                 | 95 draw calls, 431k triangles | 229 draw calls                  | 0.9–1.4 ms                    | 3.4 ms                           |
+| Electric drive | 200 KB                     | 22 KB                 | 43 draw calls, 235k triangles | 114 draw calls                  | 1.0–1.6 ms                    | 2.3 ms                           |
+| Ship           | 202 KB                     | 23 KB                 | 68 draw calls, 447k triangles | 134 draw calls                  | 1.6–2.0 ms                    | 4.3 ms                           |
 
 **About 60 FPS:** these figures come from a machine with no GPU, where drawing in software ran at only 1–3 FPS. Median script time leaves most of the 16.7 ms frame budget free, but the frame rate on a real GPU has not been measured. To measure yours, open the page with `?bench=1`. It measures the open engine, takes about 25 seconds and shows the results on screen.
 
-| URL option                            | Effect                                                     |
-| ------------------------------------- | ---------------------------------------------------------- |
-| `?bench=1`                            | Run the benchmark on this device                           |
-| `?stats=1`                            | Show live frame rate and draw calls                        |
-| `?dpr=1`                              | Fix the pixel ratio                                        |
-| `?ao=0`                               | Turn contact shading off                                   |
-| `?lang=bg`                            | Open in one language: `en`, `bg`, `ja`, `zh`, `ar` or `de` |
-| `#diesel`, `#vtwin`, `#tank`, `#ship` | Open an engine directly                                    |
+| URL option                                         | Effect                                                     |
+| -------------------------------------------------- | ---------------------------------------------------------- |
+| `?bench=1`                                         | Run the benchmark on this device                           |
+| `?stats=1`                                         | Show live frame rate and draw calls                        |
+| `?dpr=1`                                           | Fix the pixel ratio                                        |
+| `?ao=0`                                            | Turn contact shading off                                   |
+| `?lang=bg`                                         | Open in one language: `en`, `bg`, `ja`, `zh`, `ar` or `de` |
+| `#diesel`, `#vtwin`, `#tank`, `#electric`, `#ship` | Open an engine directly                                    |
 
 ## Tests
 
