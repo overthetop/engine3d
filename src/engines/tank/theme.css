@@ -1,0 +1,17 @@
+body[data-engine='tank'] {
+  --bg-1: #1a1c16;
+  --bg-0: #0c0d0a;
+  --panel: #141610;
+  --panel-2: #22251b;
+  --line: #31352a;
+  --line-2: #4c5141;
+  --ink: #f1f2ea;
+  --ink-2: #b9bcab;
+  --ink-3: #929684;
+  --accent: #c3cf6a;
+  --accent-ink: #15180a;
+  --rotating: #dcb35c;
+  --topend: #8fbad4;
+  --fuel: #e2906a;
+  --block: #a9bd84;
+}
