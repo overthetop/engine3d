@@ -1,5 +1,5 @@
 /* Explosion, cutaway, guides and camera framing, on the small engine of the tests. */
-import { PerspectiveCamera, Vector3 } from 'three';
+import { Group, PerspectiveCamera, Vector3 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { Assembly } from '../../src/modeling/assembly';
@@ -144,6 +144,21 @@ describe('Cutaway', () => {
     expect(visible(0)).toBe(true);
     cutaway.use(assembly);
     expect(visible(0)).toBe(false);
+  });
+
+  it('skips the hidden pieces of a part in the same way', () => {
+    const cutaway = new Cutaway(assembly);
+    const piece = new Group();
+    part('cap').hidden.push(piece);
+    assembly.warm = true;
+    show(cutaway);
+    expect(piece.visible).toBe(false);
+    expect(part('cap').group.visible).toBe(true);
+    show(cutaway, 0.5);
+    expect(piece.visible).toBe(true);
+    cutaway.selected = part('cap');
+    show(cutaway);
+    expect(piece.visible).toBe(true);
   });
 });
 

@@ -1,8 +1,8 @@
 # Engine Inspector: 3D Exploded Engines
 
-Engines, modelled in 3D, that you can take apart in the browser: a common-rail **diesel inline-4**, an air-cooled **gasoline motorcycle V-twin**, a twin-turbo **V12 tank diesel** and the **electric drive unit** of a car. Pull them apart with a slider, see through the castings, run them, and click any part to learn what it does and how it fails.
+Engines, modelled in 3D, that you can take apart in the browser: a common-rail **diesel inline-4**, an air-cooled **gasoline motorcycle V-twin**, a twin-turbo **V12 tank diesel**, an airliner's **jet turbofan** and the **electric drive unit** of a car. Pull them apart with a slider, see through the castings, run them, and click any part to learn what it does and how it fails.
 
-**Open the live version: [diesel](https://overthetop.github.io/engine3d/) · [V-twin](https://overthetop.github.io/engine3d/#vtwin) · [tank V12](https://overthetop.github.io/engine3d/#tank) · [electric drive](https://overthetop.github.io/engine3d/#electric)**
+**Open the live version: [diesel](https://overthetop.github.io/engine3d/) · [V-twin](https://overthetop.github.io/engine3d/#vtwin) · [tank V12](https://overthetop.github.io/engine3d/#tank) · [jet turbofan](https://overthetop.github.io/engine3d/#jet) · [electric drive](https://overthetop.github.io/engine3d/#electric)**
 
 The whole site is available in **English, Bulgarian, Japanese, Chinese (Simplified), Arabic and German**.
 
@@ -13,6 +13,7 @@ It is written in TypeScript with [Three.js](https://threejs.org). All geometry i
 | Diesel inline-4   | ![Diesel, assembled](docs/diesel-assembled.jpg)           | ![Diesel, exploded](docs/diesel-exploded.jpg)           | ![Diesel, X-ray](docs/diesel-xray.jpg)           |
 | Motorcycle V-twin | ![V-twin, assembled](docs/vtwin-assembled.jpg)            | ![V-twin, exploded](docs/vtwin-exploded.jpg)            | ![V-twin, X-ray](docs/vtwin-xray.jpg)            |
 | Tank V12          | ![Tank V12, assembled](docs/tank-assembled.jpg)           | ![Tank V12, exploded](docs/tank-exploded.jpg)           | ![Tank V12, X-ray](docs/tank-xray.jpg)           |
+| Jet turbofan      | ![Jet, assembled](docs/jet-assembled.jpg)                 | ![Jet, exploded](docs/jet-exploded.jpg)                 | ![Jet, X-ray](docs/jet-xray.jpg)                 |
 | Electric drive    | ![Electric drive, assembled](docs/electric-assembled.jpg) | ![Electric drive, exploded](docs/electric-exploded.jpg) | ![Electric drive, X-ray](docs/electric-xray.jpg) |
 
 ![Part inspector](docs/inspector.jpg)
@@ -55,7 +56,7 @@ To host it yourself, run `npm run build` and upload the folder `dist` to any sta
 | `←` `→`                    | Previous / next part (reversed in Arabic)                                                                  |
 | `?`                        | Show all shortcuts                                                                                         |
 
-To see the strokes inside the bores, keep the engine assembled and turn on **X-ray** and **Run**. In the electric drive the same two buttons show the magnetic field: red teeth of the stator are north poles, blue ones south poles, and the rotor follows them.
+To see the strokes inside the bores, keep the engine assembled and turn on **X-ray** and **Run**. In the jet they show the air on its way around and through the core, and the flame. In the electric drive the same two buttons show the magnetic field: red teeth of the stator are north poles, blue ones south poles, and the rotor follows them.
 
 ## What is modelled
 
@@ -67,6 +68,10 @@ All are representative designs, not copies of production engines.
 | Motorcycle V-twin | 1,274 cc (96 × 88 mm)   | 52° V, 2 pushrod valves per cylinder, air-cooled                            | Uneven, 308° then 412°      | 19               |
 | Tank V12          | 44.9 L (165 × 175 mm)   | 90° V, 48 valves, four gear-driven cams, twin turbo, dry sump, water-cooled | Uneven, 30° and 90° in turn | 27               |
 
+| Engine       | Thrust             | Air                                                       | Shafts                               | Selectable parts |
+| ------------ | ------------------ | --------------------------------------------------------- | ------------------------------------ | ---------------- |
+| Jet turbofan | 120 kN at take-off | 1,550 mm fan, bypass ratio 5.3 : 1, pressure ratio 32 : 1 | Fan at 5,000 rpm, core at 14,000 rpm | 25               |
+
 | Engine         | Output                           | Motor                                                                            | Gears                                                          | Selectable parts |
 | -------------- | -------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------- | ---------------- |
 | Electric drive | 150 kW, 310 Nm, up to 16,000 rpm | 8 magnet poles, 48 slots, hairpin windings, 0.8 mm air gap, stator 220 mm across | 23 / 67 and 21 / 73 teeth, 10.13 : 1 in all, with differential | 24               |
@@ -74,10 +79,12 @@ All are representative designs, not copies of production engines.
 - **Diesel parts:** block, crankshaft, bearing caps, pistons, rings, rods, head, valves, camshafts, injectors and rail, glow plugs, intake and turbo, exhaust manifold, timing drive and water pump, flywheel, oil pan, valve cover, head gasket, accessory drive, high-pressure pump, EGR, oil pump, starter.
 - **V-twin parts:** cases, crankshaft and flywheels, fork-and-blade rods, pistons, rings, finned cylinders, heads, valves and rockers, rocker covers, camshaft and pushrods, cam cover, oil pump and filter, throttle body and air cleaner, spark plugs and coil, exhaust, primary drive with clutch and alternator, primary cover, gearbox, starter.
 - **Tank V12 parts:** crankcase and cylinder banks, crankshaft, bearing caps, rods, pistons, rings, wet liners, twelve separate heads, valves and buckets, camshafts, camshaft covers, timing gears and case, vibration damper, coolant pumps, intake manifolds and air horn, charge-air cooler, in-line injection pump, injectors and fuel lines, turbochargers, exhaust manifolds, flywheel and its housing, oil pan, oil pumps, oil filters, starter.
+- **Jet parts:** fan case, nose cone, fan, booster, its vanes and splitter, fan frame, low-pressure shaft, high-pressure compressor, its case with variable vanes, bleed air pipes, combustion case, fuel nozzles and igniters, combustor, turbine inlet vanes, high-pressure turbine, turbine case, low-pressure turbine, turbine rear frame, exhaust nozzle, radial shaft and gears, accessory gearbox, starter, fuel pump, oil tank, engine computer.
 - **Electric drive parts:** motor housing, cooling jacket, stator core, hairpin windings, rotor core, magnets, rotor shaft, bearings, position sensor, end cover, gear housing cover, counter shaft, final gear and differential, parking lock, wheel shafts, oil pump with filter and cooler, phase bars, inverter housing, power modules, capacitor, control board, inverter lid, high-voltage cables, coolant hoses.
 - Pistons and rods follow exact slider-crank motion. Cams turn at half speed, and the lobe shapes match the valve lift. V-twin pushrods and rockers move with the lobes, and the tank's gears mesh tooth by tooth.
+- The jet's core turns 2.8 times as fast as its fan, and the gears of its accessory drive mesh at their true ratios.
 - The electric drive's gears have involute teeth and turn at their true ratio. Its rotor turns in step with the field of the three currents in the read-out, which runs a quarter of a cycle ahead of it.
-- Left out for clarity: front timing cover and intercooler (diesel), oil lines and the full wiring loom (V-twin), the separate oil tank, radiators and fans (tank V12), and the oil channels inside the housing (electric drive).
+- Left out for clarity: front timing cover and intercooler (diesel), oil lines and the full wiring loom (V-twin), the separate oil tank, radiators and fans (tank V12), the nacelle and most small pipes and wiring (jet), and the oil channels inside the housing (electric drive).
 - Pressures, temperatures and wear signs are typical values for learning. Use the manufacturer's data for repairs.
 
 ## Languages
@@ -119,7 +126,7 @@ To change a part's text, edit `text/en.ts` in the engine's folder and the five t
 - Frames are drawn only when something changes. An idle page draws nothing.
 - Each engine and language is downloaded when first opened. An engine is built once, then kept, so switching back is immediate.
 - Repeated parts are instanced, and all static finishes of a part share one mesh. Shadows update only when parts move.
-- Internal parts are not drawn while the engine is closed.
+- Internal parts, and hidden pieces inside visible parts, are not drawn while the engine is closed.
 - Highlights and X-ray use one shared shader. Contact shading is computed at half resolution.
 - If frames run slow, contact shading turns off first, then the resolution drops. Pixel ratio is capped at 2.
 
@@ -130,18 +137,19 @@ Measured with `npm run bench` at 1440 × 860:
 | Diesel         | 200 KB                     | 21 KB                 | 83 draw calls, 343k triangles | 163 draw calls                  | 0.6–1.3 ms                    | 3.1 ms                           |
 | V-twin         | 196 KB                     | 17 KB                 | 71 draw calls, 362k triangles | 162 draw calls                  | 0.7–1.4 ms                    | 3.8 ms                           |
 | Tank V12       | 200 KB                     | 21 KB                 | 95 draw calls, 431k triangles | 229 draw calls                  | 0.9–1.4 ms                    | 3.4 ms                           |
+| Jet turbofan   | 202 KB                     | 24 KB                 | 67 draw calls, 437k triangles | 167 draw calls                  | 1.2–2.6 ms                    | 3.3 ms                           |
 | Electric drive | 200 KB                     | 22 KB                 | 43 draw calls, 235k triangles | 114 draw calls                  | 1.0–1.6 ms                    | 2.3 ms                           |
 
 **About 60 FPS:** these figures come from a machine with no GPU, where drawing in software ran at only 1–3 FPS. Median script time leaves most of the 16.7 ms frame budget free, but the frame rate on a real GPU has not been measured. To measure yours, open the page with `?bench=1`. It measures the open engine, takes about 25 seconds and shows the results on screen.
 
-| URL option                                | Effect                                                     |
-| ----------------------------------------- | ---------------------------------------------------------- |
-| `?bench=1`                                | Run the benchmark on this device                           |
-| `?stats=1`                                | Show live frame rate and draw calls                        |
-| `?dpr=1`                                  | Fix the pixel ratio                                        |
-| `?ao=0`                                   | Turn contact shading off                                   |
-| `?lang=bg`                                | Open in one language: `en`, `bg`, `ja`, `zh`, `ar` or `de` |
-| `#diesel`, `#vtwin`, `#tank`, `#electric` | Open an engine directly                                    |
+| URL option                                        | Effect                                                     |
+| ------------------------------------------------- | ---------------------------------------------------------- |
+| `?bench=1`                                        | Run the benchmark on this device                           |
+| `?stats=1`                                        | Show live frame rate and draw calls                        |
+| `?dpr=1`                                          | Fix the pixel ratio                                        |
+| `?ao=0`                                           | Turn contact shading off                                   |
+| `?lang=bg`                                        | Open in one language: `en`, `bg`, `ja`, `zh`, `ar` or `de` |
+| `#diesel`, `#vtwin`, `#tank`, `#jet`, `#electric` | Open an engine directly                                    |
 
 ## Tests
 
