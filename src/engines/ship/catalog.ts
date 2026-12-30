@@ -254,14 +254,6 @@ export const catalog = [
     view: [-20, 16],
     hiddenBy: [],
   },
-  {
-    id: 'harness',
-    subsystem: 'fuel',
-    explode: { direction: [0, 1, 0], distance: 3, stage: 0.05 },
-    pivot: [0, 1, 0],
-    view: [40, 20],
-    hiddenBy: [],
-  },
 ] as const satisfies readonly PartDefinition[];
 
 export type ShipPart = (typeof catalog)[number]['id'];

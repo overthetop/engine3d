@@ -56,19 +56,51 @@ function addFittings(p: Part): void {
     p.add('forged', outward(Kit.at(Kit.box(mm(44), mm(30), mm(60), 0.008), 0, mm(14), 0), [330, angle, OUTER]));
     p.add('steel', outward(Kit.at(Kit.ring(mm(11), mm(20), mm(14), 'z', 24), 0, mm(40), 0), [330, angle, OUTER]));
   }
-  // Drain line
+  // Wiring and a drain line around the case, with their clamps
+  const loom = OUTER + 26;
+  p.add(
+    'rubber',
+    pipe(
+      [
+        [330, 15.5, loom],
+        [330, 78, loom],
+        [335, 160, loom],
+        [420, 172, loom],
+      ],
+      8,
+    ),
+  );
+  p.add(
+    'plastic',
+    pipe(
+      [
+        [345, 22, loom - 4],
+        [345, 156, loom - 4],
+        [440, 166, loom - 4],
+      ],
+      5,
+    ),
+  );
   p.add(
     'steel',
     pipe(
       [
-        [455, 196, OUTER + 20],
-        [455, 235, OUTER + 20],
-        [500, 246, OUTER + 20],
+        [455, 196, loom - 6],
+        [455, 235, loom - 6],
+        [500, 246, loom - 6],
       ],
       5.5,
     ),
   );
+  for (const angle of [32, 48, 64, 90, 110, 126, 142, 156]) {
+    p.add('zinc', outward(Kit.at(Kit.box(mm(12), mm(38), mm(34), 0.004), 0, mm(18), 0), [337, angle, OUTER]));
+  }
+  // Plugs at their ends
+  p.add('plastic', boss([420, 172, OUTER], 15, 38), boss([440, 166, OUTER], 11, 32));
   p.add('zinc', boss([455, 196, OUTER], 10, 30, 6), boss([500, 246, OUTER], 10, 30, 6));
+  // Fan speed sensor and its connector
+  p.add('steel', boss([228, 142, OUTER + 8], 12, 34, 16));
+  p.add('plastic', boss([228, 142, OUTER + 40], 15, 18, 16));
   const plate = outward(Kit.at(block(78, 4, 136), 0, mm(2), 0), [430, 45, OUTER + 2]);
   p.add('steel', plate);
   p.label(['TF-120', 'TURBOFAN 120 kN', 'S/N 0024'], mm(124), mm(66), labelOn([430, 45, OUTER + 8]), {

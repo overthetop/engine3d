@@ -4,6 +4,8 @@
  */
 export interface Expected {
   parts: number;
+  /** Entries in the wiring, if the engine has a harness. */
+  devices?: number;
   title: string;
   heroes: readonly [string, string, string, string];
   running: readonly string[];
@@ -11,7 +13,8 @@ export interface Expected {
 
 export const EXPECTED: Readonly<Record<string, Expected>> = {
   diesel: {
-    parts: 23,
+    parts: 24,
+    devices: 17,
     title: 'Inline-4 Turbo Diesel',
     heroes: ['pistons', 'crank', 'injectors', 'intake'],
     running: ['Cylinder 1Power', 'Cylinder 2Exhaust', 'Cylinder 3Compression', 'Cylinder 4Intake'],

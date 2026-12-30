@@ -1,4 +1,3 @@
-import { buildHarness } from '../../modeling/harness/build';
 import { fourStroke } from '../../motion/four-stroke-motion';
 import { defineEngine } from '../define';
 import { catalog } from './catalog';
@@ -24,7 +23,6 @@ import { starter } from './parts/starter';
 import { valves } from './parts/valves';
 import { createPose } from './pose';
 import { bore } from './shapes';
-import { wiring } from './wiring';
 
 export default defineEngine({
   id: 'vtwin',
@@ -55,8 +53,6 @@ export default defineEngine({
     primarycover,
     gearbox,
     starter,
-    harness: (p) => buildHarness(p, wiring),
   },
-  wiring,
   createPose,
 });

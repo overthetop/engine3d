@@ -14,6 +14,8 @@ import { Shortcuts } from './shortcuts';
 import { fillStaticText } from './static-text';
 import { Tooltip } from './tooltip';
 import type { UiContext } from './types';
+import { deviceText } from './wiring/device-panel';
+import { WiringSheet } from './wiring/wiring-sheet';
 
 /** All panels together. The app tells it what changed; each panel reads the rest from the state. */
 export class Ui {
@@ -24,6 +26,7 @@ export class Ui {
   private readonly index: IndexPanel;
   private readonly languages: LanguageMenu;
   private readonly shortcuts: Shortcuts;
+  private readonly wiring: WiringSheet;
   private readonly tooltip = new Tooltip();
   private readonly leader = new Leader();
   private readonly bar = byId('bar');
@@ -36,12 +39,14 @@ export class Ui {
     this.index = new IndexPanel(context);
     this.dock = new Dock(context);
     this.readout = new Readout(context);
-    this.inspector = new Inspector(context);
+    this.wiring = new WiringSheet(context);
+    this.inspector = new Inspector(context, () => this.wiring.open());
     this.languages = new LanguageMenu(context.commands);
     this.shortcuts = new Shortcuts(
       context,
       () => this.menu.open,
       () => this.inspector.setOpen(false),
+      () => this.wiring.open(),
     );
     new ResizeObserver(() => {
       this.syncDock();
@@ -54,7 +59,6 @@ export class Ui {
     const { i18n } = this.context;
     fillStaticText(i18n);
     this.languages.setLanguage(i18n.language);
-    this.shortcuts.setLanguage(i18n);
     this.updateEngine(true);
     this.syncDock();
   }
@@ -65,7 +69,9 @@ export class Ui {
     this.menu.update(id);
     this.index.setEngine();
     this.readout.setEngine();
+    this.shortcuts.render();
     this.inspector.render(keepScroll);
+    this.wiring.setEngine();
   }
 
   updateFilter(): void {
@@ -76,6 +82,7 @@ export class Ui {
   updateSelection(): void {
     this.index.updateSelection();
     this.inspector.render();
+    this.wiring.updateDevice();
   }
 
   setExplode(value: number, target: number): void {
@@ -96,8 +103,11 @@ export class Ui {
   /** The line from the selected part to its name. */
   setLeader(part: Part | null, point: { x: number; y: number } | null, inset: Inset): void {
     if (!part || !point) return this.leader.hide();
-    const name = this.nameOf(part);
-    this.leader.show(this.context.i18n.rtl ? `\u2067${name}\u2069` : name, point, inset);
+    const { i18n, state } = this.context;
+    const name = state.device
+      ? deviceText(i18n.engine(state.assembly.engine.id), state.device).name
+      : this.nameOf(part);
+    this.leader.show(i18n.rtl ? `\u2067${name}\u2069` : name, point, inset);
   }
 
   measure(): Inset {

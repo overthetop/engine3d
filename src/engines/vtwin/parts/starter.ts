@@ -59,6 +59,21 @@ export function starter(p: Part, moving: VTwinMoving): void {
     Kit.at(Kit.cyl(0.025, 0.09, 'z', 6), x - 0.1, y + 0.32, 0.12),
     Kit.at(Kit.cyl(0.025, 0.09, 'z', 6), x - 0.02, y + 0.26, 0.12),
   );
+  p.add('red', Kit.at(Kit.ring(0.024, 0.045, 0.05, 'z', 16), x - 0.1, y + 0.32, 0.16));
+  p.add(
+    'rubber',
+    Kit.tube(
+      [
+        [x - 0.1, y + 0.32, 0.18],
+        [x - 0.12, y + 0.34, 0.32],
+        [x - 0.26, y + 0.24, 0.42],
+        [x - 0.42, y + 0.02, 0.42],
+      ],
+      0.034,
+      26,
+      12,
+    ),
+  );
   for (const a of [0.5, 2.6])
     p.add('bolt', Kit.at(Kit.cyl(0.018, 1.06, 'z', 8), x + Math.cos(a) * 0.205, y + Math.sin(a) * 0.205, 0.0));
   const spin = (moving.pinion = p.addGroup(x, y));

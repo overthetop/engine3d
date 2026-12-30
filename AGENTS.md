@@ -46,7 +46,7 @@ If Chromium is missing, run `npx playwright install chromium`. A failed browser 
 | `src/scene/`             | Camera, explosion, X-ray, outline, shading. `Viewer` ties them together                                       | `modeling`, `motion` types            |
 | `src/engines/`           | `registry.ts` lists the engines. **One folder per engine**                                                    | `modeling`, `motion`                  |
 | `src/motion/`            | `Motion`, the interface for how an engine runs. Four-stroke, two-stroke, piston and synchronous motor helpers | `modeling`                            |
-| `src/modeling/`          | `Kit` (geometry helpers), finishes and shader, `Part`, `Assembly`                                             | `math.ts`                             |
+| `src/modeling/`          | `Kit` (geometry helpers), finishes and shader, `Part`, `Assembly`, and `wiring.ts` with `harness/`            | `math.ts`                             |
 | `src/i18n/`              | Languages, text lookup, and the interface text in `ui/`                                                       | nothing, types only                   |
 | `tests/unit/`            | Shared code, module by module                                                                                 |                                       |
 | `tests/engines/`         | What every engine must fulfill, and the mechanics of each                                                     |                                       |
@@ -68,6 +68,7 @@ An engine folder:
 | `moving.ts`, `pose.ts` | The pieces that move, and where they are at any phase                                            |
 | `text/<language>.ts`   | All text of the engine in one language                                                           |
 | `theme.css`            | Colors of the page                                                                               |
+| `wiring.ts`            | Sensors, actuators, their wires and the way of the cables. Optional, see below                   |
 
 **Conventions**
 
@@ -191,9 +192,19 @@ Look for a helper before you write a shape. `src/modeling/kit/` has rounded boxe
 - **`motion`:** use `fourStroke(dims, bore)` for a four-stroke engine, `twoStroke(cycle, chamber)` for a two-stroke one with ports, and `synchronousMotor(dims, axleRatio, period)` for an electric one. For anything else, implement `Motion` from `src/motion/types.ts`: speed, period, and what the read-out shows. `createEffect` draws what only shows while it runs, such as gas or a flame; `shinesThrough` in `src/motion/xray.ts` says when to show it. New read-out words and tones go in all six files of `src/i18n/ui/` and in `readout.css`.
 - **`createPose(moving, parts)`** returns `(phase, explode) => void`, which places every moving piece. Allocate nothing in it per frame: reuse matrices and vectors, and set `instanceMatrix.needsUpdate`. Pass `lateral(explode, 1)` for instanced parts marked `bank`, as the V-twin does, or they will not follow their cylinder.
 
-### 6. Level of detail
+### 6. Wire it up
 
-Match the existing engines. They have 19 to 27 parts, at 350k to 450k triangles. All parts count, hidden ones too, so an engine with many cylinders needs few segments on each repeated piece. Large pieces count twice on the page, because contact shading draws them again: check `npm run bench`.
+An engine with a wiring harness has the part `harness` and a `wiring.ts`; closest example: `src/engines/diesel`. The 3D harness, the harness layout, the wiring diagram, the pin tables and the `W` key all come from this one file, and an engine without it shows none of them. An older or mechanical engine gets only the few senders and gauges it would really have.
+
+- **`devices`** starts with the `unit` that all wires lead to. A device has a kind, a body from `modeling/harness/shapes.ts`, a circuit symbol, a `spot` for every copy, and its wires in the order of its pins, as color and role. `B+` runs to the battery and `E` into the metal of the engine; everything else ends at the unit, sensors on plug X1 and the rest on X2.
+- **`runs`** are the thick arms of the loom. The `lead` of each spot ends on one of them.
+- In `index.ts`, build the part with `harness: (p) => buildHarness(p, wiring)` and pass on `wiring`. Remove wires and plugs that other parts already show, or name them with the shape `none`.
+- **Text:** `text/wiring/<language>.ts` has a name, `what`, `signal` with typical figures, and `fault` for every device, up to 45 words each. Use `WiredText` for the type, so that a missing one does not compile. Keep names under 42 letters.
+- **Test:** put the number of `devices` in `expected.ts`. `harness.test.ts` then finds cables that pass through a part, sensors that float, and cables that miss the loom.
+
+### 7. Level of detail
+
+Match the existing engines. They have 19 to 27 parts, without the harness, at 350k to 450k triangles. All parts count, hidden ones too, so an engine with many cylinders needs few segments on each repeated piece. Large pieces count twice on the page, because contact shading draws them again: check `npm run bench`.
 
 - **All main systems:** housings, rotating parts, top end, valve drive, fuel or ignition, intake, exhaust, lubrication, starting and drive.
 - **Real shapes:** pistons with ring grooves and pin bosses, rods with split caps and bolts, crank webs with counterweights, coils on springs, teeth on gears. Never a bare box or cylinder.
@@ -213,7 +224,7 @@ Match the existing engines. They have 19 to 27 parts, at 350k to 450k triangles.
 
 If you exceed it, merge more and cut hidden detail. Do not raise the limit.
 
-### 7. Test it
+### 8. Test it
 
 - **`tests/engines/expected.ts`:** part count, title, heroes and read-out. Every shared test then runs on the engine.
 - **`tests/engines/boxer.test.ts`:** its mechanics. Test the built geometry with `measure.ts`, not the formulas that made it. For a piston engine, over the full 720°, at least:
@@ -225,7 +236,7 @@ If you exceed it, merge more and cut hidden detail. Do not raise the limit.
 - For other engines, test what must hold there: rotors clear their housings, gears turn at the right ratio, blades do not touch the vanes.
 - **Screenshots:** make the pictures for the new engine and look at them.
 
-### 8. Update the shared pieces
+### 9. Update the shared pieces
 
 - **Description:** `description` in every file of `src/i18n/ui/` names the engines.
 - **`README.md`:** the comparison table, parts list, figures from `npm run bench`, and three screenshots in `docs/`.

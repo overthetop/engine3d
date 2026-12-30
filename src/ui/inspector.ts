@@ -2,8 +2,10 @@ import { Vector3 } from 'three';
 import type { EngineText, PartText } from '../engines/types';
 import type { TextKey } from '../i18n/types';
 import type { Part } from '../modeling/part';
+import { HARNESS } from '../modeling/wiring';
 import { byId, make } from './dom';
 import type { UiContext } from './types';
+import { DevicePanel } from './wiring/device-panel';
 
 /** The panel that explains the selected part, or how the engine works while none is selected. */
 export class Inspector {
@@ -19,7 +21,13 @@ export class Inspector {
   private readonly offsetValue = make('dd');
   private readonly offset = new Vector3();
 
-  constructor(private readonly context: UiContext) {
+  private readonly devices: DevicePanel;
+
+  constructor(
+    private readonly context: UiContext,
+    private readonly openWiring: () => void,
+  ) {
+    this.devices = new DevicePanel(context);
     const { commands } = context;
     this.opener.onclick = () => {
       this.setOpen(true);
@@ -52,7 +60,9 @@ export class Inspector {
     this.count.textContent = part
       ? `${listed.indexOf(part) + 1} / ${listed.length}`
       : i18n.t('count', { n: listed.length });
-    this.body.scrollTop = scroll;
+    // Details of a sensor come before the text about the whole harness
+    if (state.device && !keepScroll) this.devices.root.scrollIntoView();
+    else this.body.scrollTop = scroll;
   }
 
   /** How far the selected part is from its seat. */
@@ -82,6 +92,7 @@ export class Inspector {
         facts.map(([label, value]) => make('div', [make('dt', t(label)), value])),
         'readout',
       ),
+      ...(part.id === HARNESS ? this.harness() : []),
       make('h3', t('whatItIs')),
       make('p', text.what),
       make('h3', t('purpose')),
@@ -94,6 +105,15 @@ export class Inspector {
       ),
     );
     this.updateOffset();
+  }
+
+  /** The sensors and plugs, and the way to the drawings. */
+  private harness(): HTMLElement[] {
+    const { t } = this.context.i18n;
+    const open = make('button', t('wiringFull'), 'tool openWiring');
+    open.onclick = this.openWiring;
+    this.devices.render();
+    return [open, make('h3', t('devices')), this.devices.root];
   }
 
   private renderPrimer({ primer }: EngineText): void {

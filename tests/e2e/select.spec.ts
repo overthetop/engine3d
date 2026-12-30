@@ -77,7 +77,8 @@ for (const engine of Object.keys(EXPECTED)) {
         expect(await view.glowing()).toEqual([id]);
         await expect(page.locator('#partName')).toHaveText(name);
         await expect(page.locator('#drawer')).not.toHaveClass(/closed/);
-        await expect(page.locator('#body h3')).toHaveCount(4);
+        // The harness also lists its sensors
+        await expect(page.locator('#body h3')).toHaveCount(id === 'harness' ? 5 : 4);
       }
     }
     expect([...left], 'parts without a spot to click').toEqual([]);

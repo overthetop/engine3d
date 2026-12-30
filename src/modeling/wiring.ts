@@ -128,6 +128,12 @@ export interface WiringDefinition {
   devices: readonly Device[];
 }
 
+/** The middle of a device, a little above its foot. */
+export const middleOf = ({ at, out }: Spot, scale: number): Vec3 => {
+  const lift = (0.12 * scale) / Math.hypot(...out);
+  return [at[0] + out[0] * lift, at[1] + out[1] * lift, at[2] + out[2] * lift];
+};
+
 export interface Pin {
   wire: Wire;
   /** Number on the plug of the device. */

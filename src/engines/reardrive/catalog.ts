@@ -303,14 +303,6 @@ export const catalog = [
     view: [-62, 14],
     hiddenBy: [],
   },
-  {
-    id: 'harness',
-    subsystem: 'fuel',
-    explode: { direction: [-0.77, 0.85, 0.64], distance: 5, stage: 0.05 },
-    pivot: [0, 1, 0],
-    view: [-40, 25],
-    hiddenBy: [],
-  },
 ] as const satisfies readonly PartDefinition[];
 
 export type RearDrivePart = (typeof catalog)[number]['id'];

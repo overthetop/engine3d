@@ -28,7 +28,7 @@ export interface DeviceText {
   fault: string;
 }
 
-export interface EngineText<PartId extends string = string, DeviceId extends string = string> {
+export interface EngineText<PartId extends string = string> {
   name: string;
   tagline: string;
   specs: readonly (readonly [label: string, value: string])[];
@@ -46,6 +46,12 @@ export interface EngineText<PartId extends string = string, DeviceId extends str
     hint: string;
   };
   parts: Readonly<Record<PartId, PartText>>;
+  /** Only for an engine with a harness. */
+  wiring?: Readonly<Record<string, DeviceText>>;
+}
+
+/** Text of an engine with a harness, so that a missing device does not compile. */
+export interface WiredText<PartId extends string, DeviceId extends string> extends EngineText<PartId> {
   wiring: Readonly<Record<DeviceId, DeviceText>>;
 }
 
@@ -90,7 +96,7 @@ export interface EngineDefinition {
   bankDeg?: number;
   catalog: readonly PartDefinition[];
   motion: Motion;
-  /** Sensors, actuators and cables. The part "harness" shows them in 3D. */
-  wiring: WiringDefinition;
+  /** Sensors, actuators and cables, if the engine has the part "harness" that shows them in 3D. */
+  wiring?: WiringDefinition;
   createModel: () => EngineModel;
 }

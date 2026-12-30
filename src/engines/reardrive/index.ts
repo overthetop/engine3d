@@ -1,4 +1,3 @@
-import { buildHarness } from '../../modeling/harness/build';
 import { defineEngine } from '../define';
 import { catalog } from './catalog';
 import { motion } from './motion';
@@ -30,7 +29,6 @@ import { sicmodules } from './parts/sicmodules';
 import { stator } from './parts/stator';
 import { windings } from './parts/windings';
 import { createPose } from './pose';
-import { wiring } from './wiring';
 
 export default defineEngine({
   id: 'reardrive',
@@ -68,8 +66,6 @@ export default defineEngine({
     invertercover,
     connectors,
     coolant,
-    harness: (p) => buildHarness(p, wiring),
   },
-  wiring,
   createPose,
 });

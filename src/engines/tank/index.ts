@@ -1,4 +1,3 @@
-import { buildHarness } from '../../modeling/harness/build';
 import { fourStroke } from '../../motion/four-stroke-motion';
 import { defineEngine } from '../define';
 import { catalog } from './catalog';
@@ -32,7 +31,6 @@ import { valves } from './parts/valves';
 import { waterpumps } from './parts/waterpumps';
 import { createPose } from './pose';
 import { bore } from './shapes';
-import { wiring } from './wiring';
 
 export default defineEngine({
   id: 'tank',
@@ -72,8 +70,6 @@ export default defineEngine({
     oilpump,
     filters,
     starter,
-    harness: (p) => buildHarness(p, wiring),
   },
-  wiring,
   createPose,
 });

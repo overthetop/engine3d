@@ -43,6 +43,21 @@ test('the window with the shortcuts: axe finds nothing', async ({ open }) => {
   expect(await violations(view)).toEqual([]);
 });
 
+for (const [name, width, height] of [
+  ['desktop', 1500, 900],
+  ['phone', 390, 844],
+] as const) {
+  test(`the wiring window on a ${name}: axe finds nothing`, async ({ open }) => {
+    const view = await open({ width, height });
+    await view.page.locator('#btnWiring').click();
+    await expect(view.page.locator('.layout button')).toHaveCount(EXPECTED.diesel.devices ?? 0);
+    expect(await violations(view), 'layout and list').toEqual([]);
+    await view.page.locator('#tabDiagram').click();
+    await view.page.locator('.diagram [data-device=rail] >> visible=true').last().click();
+    expect(await violations(view), 'diagram and details').toEqual([]);
+  });
+}
+
 test('everything can be reached with the Tab key', async ({ open }) => {
   const { page } = await open({ width: 1500, height: 900 });
   const reached = new Set<string>();

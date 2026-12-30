@@ -1,4 +1,5 @@
-import type { EngineText, PartDefinition } from '../types';
+import type { PartDefinition, WiredText } from '../types';
+import type { DieselDevice } from './wiring';
 
 /** Every part of the diesel, in the order of the parts list. PartDefinition explains the fields. */
 export const catalog = [
@@ -215,4 +216,4 @@ export const catalog = [
 ] as const satisfies readonly PartDefinition[];
 
 export type DieselPart = (typeof catalog)[number]['id'];
-export type DieselText = EngineText<DieselPart>;
+export type DieselText = WiredText<DieselPart, DieselDevice>;

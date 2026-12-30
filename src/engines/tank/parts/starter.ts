@@ -27,6 +27,7 @@ export function starter(p: Part): void {
     p.add('zinc', at(Kit.hex(0.034, 0.03, 'z'), [solenoid[0] + x, solenoid[1]], -2.32));
   }
   // Battery cable up to a terminal on the side of the crankcase
+  p.add('red', Kit.tube([[1.875, -0.52, -2.29], [1.89, -0.48, -2.05], [1.82, -0.28, -1.84], [1.58, -0.05, -1.73], [1.36, 0.02, -1.7]], 0.036, 24, 10)); // prettier-ignore
   p.add('plastic', Kit.at(Kit.box(0.12, 0.2, 0.26, 0.015), 1.3, 0.02, -1.7));
   p.add('copper', Kit.at(Kit.hex(0.04, 0.05, 'x'), 1.375, 0.02, -1.7));
   p.label('24 V', 0.32, 0.12, [MOTOR[0], MOTOR[1] - 0.2365, -2.55, Math.PI / 2, 0, -Math.PI / 2], { color: '#d8dce0' });

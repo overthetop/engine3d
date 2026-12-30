@@ -1,4 +1,3 @@
-import type { I18n } from '../i18n/i18n';
 import type { TextKey } from '../i18n/types';
 import { FILTERS } from '../modeling/definition';
 import { byId, make } from './dom';
@@ -15,6 +14,7 @@ export class Shortcuts {
     private readonly context: UiContext,
     private readonly isMenuOpen: () => boolean,
     private readonly closeInspector: () => void,
+    private readonly openWiring: () => void,
   ) {
     byId('help').onclick = () => this.dialog.showModal();
     byId('closeHelp').onclick = () => this.dialog.close();
@@ -28,12 +28,16 @@ export class Shortcuts {
     addEventListener('keydown', (event) => this.onKey(event));
   }
 
-  setLanguage({ t, rtl }: I18n): void {
+  /** Fill the window with the keys that work for the engine on show. */
+  render(): void {
+    const { i18n, state } = this.context;
+    const { t, rtl } = i18n;
     const rows: [string, TextKey][] = [
       [t('keySpace'), 'kPlay'],
       ['X', 'xrayFull'],
       ['C', 'runFull'],
       ['G', 'guidesFull'],
+      ...(state.assembly.engine.wiring ? [['W', 'wiringFull'] as [string, TextKey]] : []),
       ['R', 'reset'],
       ['E', 'kEngine'],
       ['1 – 5', 'kFilter'],
@@ -47,7 +51,7 @@ export class Shortcuts {
   private onKey(event: KeyboardEvent): void {
     const { target, repeat } = event;
     if (event.ctrlKey || event.metaKey || event.altKey) return;
-    if (this.dialog.open || target === this.language) return;
+    if (document.querySelector('dialog[open]') || target === this.language) return;
     const key = event.key.toLowerCase();
     if (key === ' ') {
       if (target instanceof Element && target.closest('button')) return; // presses the button
@@ -67,6 +71,7 @@ export class Shortcuts {
       x: () => commands.setXray(!state.xray),
       c: () => commands.setRunning(!state.running),
       g: () => commands.setGuides(!state.guides),
+      w: this.openWiring,
       r: () => commands.resetView(),
       e: () => void commands.nextEngine(),
       '?': () => this.dialog.showModal(),
