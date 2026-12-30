@@ -1,0 +1,17 @@
+body[data-engine='submarine'] {
+  --bg-1: #0f1f21;
+  --bg-0: #070f11;
+  --panel: #0d181a;
+  --panel-2: #17282b;
+  --line: #21383c;
+  --line-2: #37565b;
+  --ink: #eef5f4;
+  --ink-2: #adc2c2;
+  --ink-3: #829b9c;
+  --accent: #55cbe0;
+  --accent-ink: #04191e;
+  --rotating: #f0b065;
+  --topend: #8fc4f2;
+  --fuel: #ef947c;
+  --block: #86cfae;
+}

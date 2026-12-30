@@ -31,4 +31,6 @@ export interface PartDefinition {
   internal?: boolean;
   /** Travel follows each cylinder bank's own axis. */
   bank?: boolean;
+  /** Two halves that leave to either side, +X and -X. Their pieces go in with addBank(0 or 1). */
+  sides?: boolean;
 }

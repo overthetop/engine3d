@@ -61,7 +61,7 @@ export class Inspector {
     const { selected: part, assembly } = state;
     if (!part) return;
     const { mmPerUnit = 100 } = assembly.engine;
-    const distance = part.offset(state.explode, this.offset, part.definition.bank ? 1 : 0).length();
+    const distance = part.offset(state.explode, this.offset, part.splits ? 1 : 0).length();
     this.offsetValue.textContent = i18n.t('mm', { n: Math.round(distance * mmPerUnit) });
   }
 
@@ -119,6 +119,7 @@ export class Inspector {
   private direction({ definition, explodeDistance, explodeVector: v }: Part): string {
     const { t } = this.context.i18n;
     if (definition.bank) return t('alongBores');
+    if (definition.sides) return '\u2066±X\u2069';
     if (!explodeDistance) return t('fixedBase');
     const axes = Object.entries({ X: v.x, Y: v.y, Z: v.z })
       .filter(([, amount]) => Math.abs(amount) > 0.05)

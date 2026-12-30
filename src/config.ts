@@ -1,6 +1,6 @@
 /** Settings shared by the camera, the animations and the renderer. */
 export const CONFIG = {
-  camera: { fov: 30, near: 0.2, far: 110, minDist: 2.2, maxDist: 64 },
+  camera: { fov: 30, near: 0.2, far: 120, minDist: 2.2, maxDist: 75 },
   damping: { explode: 5, camera: 4.2, ghost: 9, highlight: 14 },
   quality: {
     maxDpr: 2,

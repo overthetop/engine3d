@@ -46,6 +46,12 @@ export const EXPECTED: Readonly<Record<string, Expected>> = {
     heroes: ['pistons', 'crossheads', 'valves', 'turbo'],
     running: ['Power1 · 5', 'Exhaust6', 'Scavenging2 · 4', 'Compression3'],
   },
+  submarine: {
+    parts: 26,
+    title: 'Submarine Opposed-Piston Diesel',
+    heroes: ['pistons', 'crank', 'verticaldrive', 'blower'],
+    running: ['Power1 · 6 · 8', 'Exhaust10', 'Scavenging2 · 4', 'Compression3 · 5 · 7 · 9'],
+  },
 };
 
 /** The most an engine may cost to draw. Do not raise it: merge more, or cut hidden detail. */

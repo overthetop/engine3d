@@ -109,7 +109,7 @@ export class CameraRig {
     const { target } = this.controls;
     const { position } = this.camera;
     const { follow, goal } = this;
-    if (follow && !follow.definition.bank) {
+    if (follow && !follow.splits) {
       const step = follow.offset(to, new Vector3()).sub(follow.offset(from, new Vector3()));
       target.add(step);
       position.add(step);
