@@ -23,6 +23,8 @@ export interface OpenOptions {
   width?: number;
   height?: number;
   locale?: string;
+  /** A phone or tablet: fingers instead of a mouse. */
+  touch?: boolean;
   /** Before the page loads. */
   prepare?: (page: Page) => Promise<unknown>;
   /** The test expects the page to fail, so errors in the console are fine. */
@@ -56,8 +58,15 @@ export const test = base.extend<{ open: Open }>({
   },
 });
 
-async function newPage(browser: Browser, { width = 1280, height = 760, locale = 'en-US' }: OpenOptions): Promise<Page> {
-  const context = await browser.newContext({ viewport: { width, height }, locale, baseURL: 'http://localhost:4173/' });
+async function newPage(browser: Browser, options: OpenOptions): Promise<Page> {
+  const { width = 1280, height = 760, locale = 'en-US', touch = false } = options;
+  const context = await browser.newContext({
+    viewport: { width, height },
+    locale,
+    hasTouch: touch,
+    isMobile: touch,
+    baseURL: 'http://localhost:4173/',
+  });
   const page = await context.newPage();
   await page.coverage.startJSCoverage({ resetOnNavigation: false });
   return page;

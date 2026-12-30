@@ -5,11 +5,11 @@
   left: var(--mid, 50%);
   bottom: calc(var(--gap) + var(--dock-h) + 12px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
-  width: min(calc(var(--n, 4) * 106px + 70px), calc(var(--free, 100vw) - 2 * var(--gap)));
+  width: min(calc(var(--n, 4) * 106px + 70px), calc(var(--free, 100vw) - 2 * var(--edge)));
   container-type: inline-size;
   display: flex;
   gap: 14px;
-  font-size: 12px;
+  font-size: var(--text-s);
   /* Readable in front of bright metal too */
   text-shadow:
     0 0 2px var(--bg-0),
@@ -35,7 +35,7 @@
 }
 #strokes span {
   font-weight: 600;
-  font-size: 13px;
+  font-size: var(--text-m);
   font-variant-numeric: tabular-nums;
 }
 @container (max-width:470px) {
@@ -44,14 +44,19 @@
   }
   #strokes b,
   #strokes span {
-    font-size: 11.5px;
+    font-size: var(--text-xs);
   }
 }
+/* A wide font breaks a long word rather than running into the next one */
 @container (max-width:350px) {
+  #strokes div {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
   #strokes b,
   #strokes span {
-    font-size: 10.5px;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
   }
 }
 [data-tone='power'] {

@@ -1,17 +1,30 @@
-/* Smaller screens. Must stay last */
+/* Smaller screens. Must stay last. measure.ts knows the same sizes */
+
+/* The inspector leaves no room for the parts list */
 @media (max-width: 1439px) {
   body.drawer #title::before {
     display: none;
   }
-  body.drawer #parts,
-  body.drawer #specs,
-  body.drawer #tagline {
+  body.drawer :is(#parts, #specs, #tagline) {
     display: none;
   }
   body.drawer #title {
     bottom: auto;
   }
+  body.drawer .lang {
+    width: 40px;
+  }
+  body.drawer .lang svg {
+    inset-inline-start: 11px;
+  }
+  body.drawer .lang select {
+    width: 100%;
+    padding: 0;
+    color: transparent;
+  }
 }
+
+/* Tablets: the name stands above the engine */
 @media (max-width: 1099px) {
   #parts,
   #specs,
@@ -21,7 +34,7 @@
   #title {
     bottom: auto;
     width: auto;
-    inset-inline-end: var(--gap);
+    inset-inline-end: var(--edge);
   }
   body.drawer #title {
     inset-inline-end: calc(var(--drawer-w) + var(--gap));
@@ -31,7 +44,10 @@
   }
   #title h1 {
     flex: 0 1 auto;
-    font-size: 27px;
+  }
+  #title h1,
+  html:not(:lang(en)) #title h1 {
+    font-size: var(--text-h3);
   }
   #pills {
     margin-top: 10px;
@@ -48,13 +64,8 @@
   #engines,
   body.drawer #engines {
     inset-inline: 0;
-    margin-inline: var(--gap) auto;
+    margin-inline: var(--edge) auto;
   }
-  html:not(:lang(en)) #title h1 {
-    font-size: 25px;
-  }
-}
-@media (max-width: 1099px) {
   .lang {
     width: 40px;
   }
@@ -65,22 +76,11 @@
     width: 100%;
     padding: 0;
     color: transparent;
-    font-size: 16px;
+    font-size: var(--text-xl); /* iOS zooms in on anything smaller */
   }
 }
-@media (max-width: 1439px) {
-  body.drawer .lang {
-    width: 40px;
-  }
-  body.drawer .lang svg {
-    inset-inline-start: 11px;
-  }
-  body.drawer .lang select {
-    width: 100%;
-    padding: 0;
-    color: transparent;
-  }
-}
+
+/* Phones */
 @media (max-width: 760px) {
   :root {
     --gap: 12px;
@@ -92,13 +92,6 @@
   #help {
     display: none;
   }
-  body.drawer #bar,
-  body.drawer #title {
-    inset-inline-end: var(--gap);
-  }
-  body.drawer #bar {
-    inset-inline-end: 0;
-  }
   #openDrawer {
     width: 40px;
     height: 40px;
@@ -108,20 +101,12 @@
   #openDrawer span {
     display: none;
   }
-  .lang {
-    position: fixed;
-    top: calc(var(--bar-h) - 2px + env(safe-area-inset-top));
-    inset-inline-end: var(--gap);
-  }
   #title {
     top: calc(var(--bar-h) + 2px + env(safe-area-inset-top));
   }
   #title h1,
   html:not(:lang(en)) #title h1 {
-    font-size: 22px;
-  }
-  #title header {
-    padding-inline-end: 46px;
+    font-size: var(--text-h4);
   }
   #pills {
     flex-wrap: nowrap;
@@ -134,29 +119,17 @@
     flex: none;
   }
   #strokes {
-    gap: 10px;
+    gap: 6px;
   }
   body.drawer #strokes {
     display: none;
-  }
-  #drawer {
-    top: auto;
-    inset-inline: 0;
-    width: auto;
-    height: 46dvh;
-    bottom: calc(var(--gap) * 2 + var(--dock-h) + env(safe-area-inset-bottom));
-    border: 1px solid var(--line);
-    border-width: 1px 0;
-  }
-  #drawer.closed {
-    transform: translateY(calc(100% + var(--dock-h) + 60px));
   }
   #drawer .top {
     padding-block: 14px 10px;
     padding-inline: 18px 10px;
   }
   #drawer h2 {
-    font-size: 21px;
+    font-size: var(--text-h4);
   }
   #body {
     padding: 0 18px 16px;
@@ -168,21 +141,142 @@
     display: none;
   }
 }
+
+/* The smallest phones */
+@media (max-width: 340px) {
+  #engine {
+    gap: 8px;
+    padding-inline: 10px;
+  }
+  #engine svg {
+    display: none;
+  }
+  #engine b {
+    font-size: var(--text-m);
+  }
+}
+
+/* Phones held upright: the inspector is a sheet over the lower half */
+@media (max-width: 760px) and (min-height: 501px) {
+  .lang {
+    position: fixed;
+    top: calc(var(--bar-h) - 2px + env(safe-area-inset-top));
+    inset-inline-end: var(--gap);
+  }
+  #title header {
+    padding-inline-end: 50px;
+  }
+  body.drawer #bar {
+    inset-inline-end: 0;
+  }
+  body.drawer #title {
+    inset-inline-end: var(--gap);
+  }
+  #drawer {
+    top: auto;
+    inset-inline: 0;
+    width: auto;
+    height: 46dvh;
+    bottom: calc(var(--gap) * 2 + var(--dock-h) + env(safe-area-inset-bottom));
+    padding-top: 0;
+    border: 1px solid var(--line);
+    border-width: 1px 0;
+  }
+  #drawer.closed {
+    transform: translateY(calc(100% + var(--dock-h) + 60px));
+  }
+}
+
+/* Little height: the engine menu already names the engine, so the inspector gets the room */
+@media (max-width: 1099px) and (max-height: 640px) {
+  body.drawer #title {
+    display: none;
+  }
+  body.drawer .lang {
+    position: relative;
+    inset: auto;
+  }
+  #drawer .top {
+    padding-block: 10px 8px;
+  }
+  #drawer h2 {
+    font-size: var(--text-xl);
+  }
+  .tags {
+    margin-top: 6px;
+  }
+}
+@media (max-width: 760px) and (min-height: 501px) and (max-height: 640px) {
+  #drawer {
+    height: 50dvh;
+  }
+}
+
+/* Phones on their side */
 @media (max-height: 500px) {
-  #engine small {
-    display: none;
-  }
-  #title header .iconbtn {
-    display: none;
-  }
+  #engine small,
+  #title header .iconbtn,
   #pills {
     display: none;
   }
-  #title h1 {
-    font-size: 20px;
+  #title h1,
+  html:not(:lang(en)) #title h1 {
+    font-size: var(--text-h4);
   }
   :root {
     --bar-h: 56px;
+  }
+}
+@media (max-width: 760px) and (max-height: 500px) {
+  :root {
+    --drawer-w: calc(46vw + var(--notch));
+  }
+  body.drawer #engine svg {
+    display: none;
+  }
+}
+
+/* Fingers need 44 pixels, whatever the size of the screen */
+@media (pointer: coarse) {
+  .iconbtn,
+  .lang,
+  body.drawer .lang,
+  #engine,
+  #openDrawer,
+  #btnPlay,
+  .tool,
+  .group.tools .tool,
+  .presets button,
+  #parts button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .lang svg,
+  body.drawer .lang svg {
+    inset-inline-start: 13px;
+  }
+  #explode {
+    height: 44px;
+  }
+  #dock .in {
+    padding-block: 9px;
+  }
+  /* A pill looks smaller than the area that takes the tap */
+  #pills {
+    gap: 10px 6px;
+    margin-block: 5px -5px;
+    padding-block: 5px;
+  }
+  .pill {
+    position: relative;
+    height: 34px;
+    min-width: 44px;
+    justify-content: center;
+  }
+  .pill::after {
+    content: '';
+    position: absolute;
+    inset: -6px -1px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

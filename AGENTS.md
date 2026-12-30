@@ -13,6 +13,7 @@ npm run check                           # types, lint and format
 npm run test:unit                       # unit and engine tests, seconds
 npm run test:e2e                        # browser tests, several minutes
 npm run test:e2e -- select -g vtwin     # one file, one engine
+npm run test:mobile                     # phones and tablets, a minute or two
 npm test                                # all tests, then the coverage of both together
 npm run bench -- vtwin                  # sizes, draw calls, script time
 npm run format:fix
@@ -29,6 +30,7 @@ If Chromium is missing, run `npx playwright install chromium`. A failed browser 
 - **Every part must be clickable,** and the 3D highlight, parts list and inspector must agree.
 - **Zero console errors or warnings** from the app.
 - **Coverage of at least 90%** in lines, statements, functions and branches, unit and browser tests together. CI fails below that. Raise the limit, never lower it.
+- **Works with fingers.** On a touch screen every control takes taps on at least 44 × 44 pixels, nothing depends on hovering, and no text is smaller than 11 pixels. The check `Mobile friendly` tests this on nine screens in all languages.
 - **Honest claims.** Only quote performance numbers you measured, and say on what hardware. The test browser has no GPU, so its FPS says nothing about real devices.
 - **Six languages, always complete.** Every text a person can see or hear from a screen reader exists in `en`, `bg`, `ja`, `zh`, `ar` and `de`. See [Text and languages](#text-and-languages).
 - **No real brands,** logos or product names. Engines are representative designs.
@@ -99,6 +101,7 @@ An engine folder:
 - Test at the lowest level that can show the fault: math and state in `tests/unit`, geometry in `tests/engines`, and only what needs a page in `tests/e2e`.
 - Test behavior, not private details. In the browser, act as a person does, with mouse and keys, and wait for a state, never for a time.
 - Never skip, loosen or delete a check to make it pass. Find the cause.
+- Tests of phones and tablets go in `tests/e2e/mobile.spec.ts` with the tag `@mobile`. They have their own check in CI, and the other browser tests leave them out.
 - `npm run coverage` lists the lines that no test runs.
 - After a change that is meant to look different, run `npm run test:e2e -- screenshots --update-snapshots` and look at the new pictures before you commit them.
 
@@ -111,6 +114,8 @@ Interface text is in `src/i18n/ui/`, engine text in `src/engines/<id>/text/`. En
 - **Translate the meaning, not the words.** Use the terms a mechanic in that language uses. Keep every figure, and use that language's decimal mark, units and quotation marks. Text that names a control must match its label.
 - **Keep names short.** The engine menu, filters, stroke names and dock buttons have little room.
 - **Layout goes both ways.** Use logical CSS (`margin-inline`, `inset-inline-start`, `text-align: start`), `var(--flip)` for transforms and gradients, and the class `flip` for icons that point sideways.
+- **Font sizes come from the list in `base.css`,** `--text-xs` to `--text-h1`. A test refuses any other.
+- **Hover styles go inside `@media (hover: hover)`,** or a button stays lit after a tap.
 - **System fonts only.** Each script has its own `html:lang()` font stack.
 - A language change must not rebuild geometry or lose the selection, filter or explode position.
 - Marks printed on the model with `p.label` are not translated.
