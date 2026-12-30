@@ -25,6 +25,9 @@ export function capacitor(p: Part): void {
     p.add('dark', Kit.at(Kit.ring(0.07, 0.125, 0.12, 'x', 32), 0.78, 1.75, z));
     p.add(i ? 'red' : 'plastic', Kit.at(Kit.box(0.05, 0.08, 0.15, 0.008), 0.66, 1.75, z));
   }
+  // Chain of resistors across both terminals, which measures the voltage
+  p.add('pcb', Kit.at(Kit.box(0.09, 0.014, 0.44, 0.002), 0.66, 1.797, -0.75));
+  for (let i = 0; i < 6; i++) p.add('dark', Kit.at(Kit.box(0.034, 0.016, 0.044, 0.002), 0.66, 1.811, -0.9 + i * 0.06));
   for (const x of [-0.72, 0.48]) {
     p.add('black', Kit.at(Kit.cyl(0.06, 0.06, 'y', 24), x, 1.58, Z - 0.31));
     p.add('zinc', Kit.boltsUp([[x, Z - 0.31]], 1.61, 0.024));

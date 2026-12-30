@@ -41,6 +41,11 @@ export type WireRole =
   | 'L1'
   | 'L2'
   | 'L3'
+  | 'U'
+  | 'V'
+  | 'W'
+  | 'DC+'
+  | 'DC−'
   | 'B+'
   | 'E'
   | '+'
@@ -60,6 +65,7 @@ export type CircuitSymbol =
   | 'piezo'
   | 'pressure'
   | 'slider'
+  | 'divider'
   | 'switch'
   | 'lambda'
   | 'flow'
@@ -109,8 +115,12 @@ export interface Device {
   wires: readonly Wire[];
   /** Cross-section of the wires in mm², 0.5 if left out. Beside a battery cable, the others stay at 0.5. */
   gauge?: number;
+  /** Parts that turn to glass to show it, for a device inside a closed housing. */
+  hiddenBy?: readonly string[];
   /** Fuse in the first wire, such as "30 A". */
   fuse?: string;
+  /** On the screw terminals X3 of an inverter, apart from the plugs with low voltage. */
+  highVoltage?: boolean;
   /** Twisted together inside a screen, because the signal is weak. */
   screened?: boolean;
 }
@@ -149,8 +159,11 @@ export interface Pin {
   gauge: number;
 }
 
-/** On which plug of the unit a device ends: sensors on X1, everything else on X2. */
-const plugOf = ({ kind }: Device) => (kind === 'sensor' ? 'X1' : 'X2');
+/** On which plug of the unit a device ends: high voltage on X3, sensors on X1, everything else on X2. */
+function plugOf({ kind, highVoltage }: Device) {
+  if (highVoltage) return 'X3';
+  return kind === 'sensor' ? 'X1' : 'X2';
+}
 
 const DIRECT = new Set<WireRole>(['B+', 'E']);
 

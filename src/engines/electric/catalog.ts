@@ -1,4 +1,5 @@
-import type { EngineText, PartDefinition } from '../types';
+import type { PartDefinition, WiredText } from '../types';
+import type { ElectricDevice } from './wiring';
 
 /** Every part of the drive unit, in the order of the parts list. PartDefinition explains the fields. */
 export const catalog = [
@@ -242,7 +243,15 @@ export const catalog = [
     view: [-40, 16],
     hiddenBy: [],
   },
+  {
+    id: 'harness',
+    subsystem: 'fuel',
+    explode: { direction: [-0.55, 0.68, 0.48], distance: 7.25, stage: 0.05 },
+    pivot: [0, 1, 0],
+    view: [40, 20],
+    hiddenBy: [],
+  },
 ] as const satisfies readonly PartDefinition[];
 
 export type ElectricPart = (typeof catalog)[number]['id'];
-export type ElectricText = EngineText<ElectricPart>;
+export type ElectricText = WiredText<ElectricPart, ElectricDevice>;

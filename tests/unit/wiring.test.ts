@@ -40,6 +40,7 @@ const devices: readonly Device[] = [
   },
   { id: 'feed', kind: 'supply', shape: 'plug', symbol: 'plug', spots: [at(5)], wires: [['RD', '12 V']], fuse: '30 A' },
 ];
+const cables: Device = { ...devices[3], id: 'cables', wires: [['OG', 'DC+'], ['OG', 'DC−']], gauge: 50, highVoltage: true }; // prettier-ignore
 
 describe('pinsOf', () => {
   const pins = pinsOf(devices);
@@ -47,6 +48,12 @@ describe('pinsOf', () => {
   it('puts sensors on the first plug of the unit, and the rest on the second', () => {
     expect(pins.get('speed')?.map(({ unitPin }) => unitPin)).toEqual(['X1.1', 'X1.2']);
     expect(pins.get('feed')?.map(({ unitPin }) => unitPin)).toEqual(['X2.2']);
+  });
+
+  it('ends high voltage on screws of its own, apart from the plugs', () => {
+    const both = pinsOf([...devices, cables]);
+    expect(both.get('cables')?.map(({ unitPin }) => unitPin)).toEqual(['X3.1', 'X3.2']);
+    expect(both.get('feed')?.map(({ unitPin }) => unitPin)).toEqual(['X2.2']);
   });
 
   it('leads battery cables and engine metal past the unit, and keeps the wires beside a cable thin', () => {
@@ -91,6 +98,16 @@ describe('the wiring diagram', () => {
     expect(main).not.toBe(stripe);
   });
 
+  it('marks the screws for high voltage above their first cable', () => {
+    const high = layoutDiagram([...devices, cables], 900);
+    const mark = [...drawDiagram(high).querySelectorAll('.plug')].find(({ textContent }) => textContent === 'X3');
+    const above = Number(mark?.getAttribute('y'));
+    const heights = high.lines.filter(({ device }) => device.kind !== 'sensor').map(({ y }) => y);
+    expect(above).toBeGreaterThan(heights[heights.length - 3]);
+    expect(above).toBeLessThan(heights[heights.length - 2]);
+    expect(drawDiagram(layout).textContent).not.toContain('X3');
+  });
+
   it('shows no battery if nothing is joined to it', () => {
     const sensors = layoutDiagram(devices.slice(0, 2), 900);
     expect(sensors.battery).toBeNull();
@@ -125,7 +142,7 @@ describe('devices in 3D', () => {
   });
 
   it('knows where each one is, a little above its foot', () => {
-    expect(spotOf(assembly, 'feed')).toEqual({ middle: [5, 0.12, 0], out: [0, 2, 0] });
+    expect(spotOf(assembly, 'feed')).toEqual({ middle: [5, 0.12, 0], out: [0, 2, 0], hiddenBy: [] });
     expect(spotOf(assembly, 'nothing')).toBeNull();
   });
 

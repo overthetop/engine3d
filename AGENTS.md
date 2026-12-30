@@ -196,7 +196,7 @@ Look for a helper before you write a shape. `src/modeling/kit/` has rounded boxe
 
 An engine with a wiring harness has the part `harness` and a `wiring.ts`; closest example: `src/engines/diesel`. The 3D harness, the harness layout, the wiring diagram, the pin tables and the `W` key all come from this one file, and an engine without it shows none of them. An older or mechanical engine gets only the few senders and gauges it would really have.
 
-- **`devices`** starts with the `unit` that all wires lead to. A device has a kind, a body from `modeling/harness/shapes.ts`, a circuit symbol, a `spot` for every copy, and its wires in the order of its pins, as color and role. `B+` runs to the battery and `E` into the metal of the engine; everything else ends at the unit, sensors on plug X1 and the rest on X2.
+- **`devices`** starts with the `unit` that all wires lead to. A device has a kind, a body from `modeling/harness/shapes.ts`, a circuit symbol, a `spot` for every copy, and its wires in the order of its pins, as color and role. `B+` runs to the battery and `E` into the metal of the engine; everything else ends at the unit, sensors on plug X1, high voltage (`highVoltage`) on the screws X3, and the rest on X2. `hiddenBy` names the parts that turn to glass to show a device inside a housing.
 - **`runs`** are the thick arms of the loom. The `lead` of each spot ends on one of them.
 - In `index.ts`, build the part with `harness: (p) => buildHarness(p, wiring)` and pass on `wiring`. Remove wires and plugs that other parts already show, or name them with the shape `none`.
 - **Text:** `text/wiring/<language>.ts` has a name, `what`, `signal` with typical figures, and `fault` for every device, up to 45 words each. Use `WiredText` for the type, so that a missing one does not compile. Keep names under 42 letters.
@@ -220,7 +220,7 @@ Match the existing engines. They have 19 to 27 parts, without the harness, at 35
 | State                | Draw calls            | Triangles |
 | -------------------- | --------------------- | --------- |
 | At rest              | ≤ 160 (today 42–98)   | ≤ 450k    |
-| Moving, with shadows | ≤ 260 (today 114–233) | –         |
+| Moving, with shadows | ≤ 260 (today 118–233) | –         |
 
 If you exceed it, merge more and cut hidden detail. Do not raise the limit.
 

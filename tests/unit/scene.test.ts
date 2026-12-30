@@ -118,6 +118,16 @@ describe('Cutaway', () => {
     expect(cutaway.matches(part('cap'))).toBe(false);
   });
 
+  it('opens what covers the chosen device, as long as the engine is together', () => {
+    const cutaway = new Cutaway(assembly);
+    cutaway.selected = part('plug');
+    cutaway.hidingDevice = ['stator'];
+    show(cutaway);
+    expect(part('stator').ghost).toBe(1);
+    show(cutaway, 1);
+    expect(part('stator').ghost).toBe(0);
+  });
+
   it('opens what covers the selected part', () => {
     const cutaway = new Cutaway(assembly);
     cutaway.selected = part('rotor');
