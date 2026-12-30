@@ -6,7 +6,7 @@ export const catalog = [
     id: 'fancase',
     subsystem: 'block',
     shell: true,
-    explode: { direction: [0, 0, 1], distance: 3.2, stage: 0 },
+    explode: { direction: [0, 0, 1], distance: 3.75, stage: 0 },
     pivot: [0, 0, 2],
     view: [48, 14],
     hiddenBy: [],
@@ -14,10 +14,11 @@ export const catalog = [
   {
     id: 'spinner',
     subsystem: 'rotating',
-    explode: { direction: [0, 0, 1], distance: 1.6, stage: 0 },
+    explode: { direction: [0, 0, 1], distance: 1.75, stage: 0 },
     pivot: [0, 0, 2.6],
     view: [40, 14],
     hiddenBy: ['fancase'],
+    clear: ['fancase'],
   },
   {
     id: 'fan',
@@ -26,6 +27,7 @@ export const catalog = [
     pivot: [0, 0, 2.2],
     view: [36, 12],
     hiddenBy: ['fancase'],
+    clear: ['fancase'],
   },
   {
     id: 'booster',
@@ -74,7 +76,7 @@ export const catalog = [
     pivot: [0, 0, 0.3],
     view: [62, 14],
     hiddenBy: ['hpccase', 'bleed', 'frame', 'fancase', 'combcase', 'fuel', 'oil', 'ecu'],
-    clear: ['hpccase', 'frame'],
+    clear: ['hpccase', 'frame', 'shaft'],
   },
   {
     id: 'hpccase',
@@ -195,6 +197,7 @@ export const catalog = [
     pivot: [0, -1.65, 0.9],
     view: [38, -4],
     hiddenBy: [],
+    clear: ['oil', 'starter'],
   },
   {
     id: 'starter',
@@ -203,11 +206,12 @@ export const catalog = [
     pivot: [0.42, -1.6, 1.1],
     view: [52, 4],
     hiddenBy: [],
+    clear: ['oil'],
   },
   {
     id: 'fuelpump',
     subsystem: 'fuel',
-    explode: { direction: [-0.1, -0.62, -0.78], distance: 1.5, stage: 0 },
+    explode: { direction: [-0.35, -0.9, -0.55], distance: 1.9, stage: 0 },
     pivot: [-0.42, -1.6, 0.6],
     view: [-50, 6],
     hiddenBy: [],

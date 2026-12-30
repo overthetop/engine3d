@@ -1,18 +1,18 @@
 # Engine Inspector: 3D Exploded Engines
 
-Two engines, modelled in 3D, that you can take apart in the browser: a common-rail **diesel inline-4** and an air-cooled **gasoline motorcycle V-twin**. Pull them apart with a slider, see through the castings, run the engine cycle, and click any part to learn what it does and how it fails.
+Three engines, modelled in 3D, that you can take apart in the browser: a common-rail **diesel inline-4**, an air-cooled **gasoline motorcycle V-twin** and a **jet turbofan** from an airliner. Pull them apart with a slider, see through the castings, run the engine, and click any part to learn what it does and how it fails.
 
-**Open the live version: [diesel](https://overthetop.github.io/engine3d/) · [V-twin](https://overthetop.github.io/engine3d/#vtwin)**
+**Open the live version: [diesel](https://overthetop.github.io/engine3d/) · [V-twin](https://overthetop.github.io/engine3d/#vtwin) · [jet turbofan](https://overthetop.github.io/engine3d/#jet)**
 
 The whole site is available in **English, Bulgarian, Japanese, Chinese (Simplified), Arabic and German**.
 
 It is written in TypeScript with [Three.js](https://threejs.org). All geometry is generated in code, so there are no model or texture files.
 
-| Diesel inline-4                                               | Motorcycle V-twin                                            |
-| ------------------------------------------------------------- | ------------------------------------------------------------ |
-| ![Diesel, assembled](docs/diesel-assembled.jpg)               | ![V-twin, assembled](docs/vtwin-assembled.jpg)               |
-| ![Diesel, exploded](docs/diesel-exploded.jpg)                 | ![V-twin, exploded](docs/vtwin-exploded.jpg)                 |
-| ![Diesel, X-ray with the cycle running](docs/diesel-xray.jpg) | ![V-twin, X-ray with the cycle running](docs/vtwin-xray.jpg) |
+| Diesel inline-4                                               | Motorcycle V-twin                                            | Jet turbofan                                        |
+| ------------------------------------------------------------- | ------------------------------------------------------------ | --------------------------------------------------- |
+| ![Diesel, assembled](docs/diesel-assembled.jpg)               | ![V-twin, assembled](docs/vtwin-assembled.jpg)               | ![Jet, assembled](docs/jet-assembled.jpg)           |
+| ![Diesel, exploded](docs/diesel-exploded.jpg)                 | ![V-twin, exploded](docs/vtwin-exploded.jpg)                 | ![Jet, exploded](docs/jet-exploded.jpg)             |
+| ![Diesel, X-ray with the cycle running](docs/diesel-xray.jpg) | ![V-twin, X-ray with the cycle running](docs/vtwin-xray.jpg) | ![Jet, X-ray with air and flame](docs/jet-xray.jpg) |
 
 ![Part inspector](docs/inspector.jpg)
 
@@ -36,41 +36,43 @@ To host it yourself, run `npm run build` and upload the folder `dist` to any sta
 
 ## Controls
 
-| Input                      | Action                                                                                                     |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Engine menu, `E`           | Switch engine                                                                                              |
-| Globe menu                 | Change language                                                                                            |
-| Drag / scroll / right-drag | Orbit / zoom / pan                                                                                         |
-| Click a part               | Select it, frame it and open the inspector                                                                 |
-| Parts list                 | Hover a name to mark the part in 3D, click to select it                                                    |
-| Click empty space, `Esc`   | Clear the selection                                                                                        |
-| `Space`                    | Play or pause auto explode                                                                                 |
-| `X`                        | X-ray cutaway                                                                                              |
-| `C`                        | Run the 4-stroke cycle                                                                                     |
-| `G`                        | Dashed explode guides                                                                                      |
-| `R`                        | Reset the camera                                                                                           |
-| `1`–`5`                    | All, rotating, top end, fuel (and air or spark), block (or cases and drive)                                |
-| `6` `7` `8` `9`            | Diesel: pistons, crankshaft, injectors, intake and turbo. V-twin: cylinders, crankshaft, ignition, gearbox |
-| `←` `→`                    | Previous / next part (reversed in Arabic)                                                                  |
-| `?`                        | Show all shortcuts                                                                                         |
+| Input                      | Action                                                                                                                                                    |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Engine menu, `E`           | Switch engine                                                                                                                                             |
+| Globe menu                 | Change language                                                                                                                                           |
+| Drag / scroll / right-drag | Orbit / zoom / pan                                                                                                                                        |
+| Click a part               | Select it, frame it and open the inspector                                                                                                                |
+| Parts list                 | Hover a name to mark the part in 3D, click to select it                                                                                                   |
+| Click empty space, `Esc`   | Clear the selection                                                                                                                                       |
+| `Space`                    | Play or pause auto explode                                                                                                                                |
+| `X`                        | X-ray cutaway                                                                                                                                             |
+| `C`                        | Run the engine                                                                                                                                            |
+| `G`                        | Dashed explode guides                                                                                                                                     |
+| `R`                        | Reset the camera                                                                                                                                          |
+| `1`–`5`                    | The five filters above the parts list, such as all, rotating, top end, fuel, block                                                                        |
+| `6` `7` `8` `9`            | Diesel: pistons, crankshaft, injectors, intake and turbo. V-twin: cylinders, crankshaft, ignition, gearbox. Jet: fan, compressor, combustor, rear turbine |
+| `←` `→`                    | Previous / next part (reversed in Arabic)                                                                                                                 |
+| `?`                        | Show all shortcuts                                                                                                                                        |
 
-To see the strokes inside the bores, keep the engine assembled and turn on **X-ray** and **Run**.
+To see the strokes inside the bores, or the air and flame inside the jet, keep the engine assembled and turn on **X-ray** and **Run**.
 
 ## What is modelled
 
-Both are representative designs, not copies of production engines.
+All are representative designs, not copies of production engines.
 
-|                  | Diesel inline-4                                       | Motorcycle V-twin                                |
-| ---------------- | ----------------------------------------------------- | ------------------------------------------------ |
-| Displacement     | 1,968 cc (81 × 95.5 mm)                               | 1,274 cc (96 × 88 mm)                            |
-| Layout           | 16 valves, twin belt-driven cams, turbo, water-cooled | 52° V, 2 pushrod valves per cylinder, air-cooled |
-| Firing           | 1-3-4-2, every 180°                                   | Uneven, 308° then 412°                           |
-| Selectable parts | 23                                                    | 19                                               |
+|                  | Diesel inline-4                                       | Motorcycle V-twin                                | Jet turbofan                                            |
+| ---------------- | ----------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------- |
+| Size             | 1,968 cc (81 × 95.5 mm)                               | 1,274 cc (96 × 88 mm)                            | 1,550 mm fan, 120 kN take-off thrust                    |
+| Layout           | 16 valves, twin belt-driven cams, turbo, water-cooled | 52° V, 2 pushrod valves per cylinder, air-cooled | Two shafts, bypass ratio 5.3 : 1, pressure ratio 32 : 1 |
+| Cycle            | Fires 1-3-4-2, every 180°                             | Fires unevenly, 308° then 412°                   | Burns all the time. Shafts at 5,000 and 14,000 rpm      |
+| Selectable parts | 23                                                    | 19                                               | 25                                                      |
 
 - **Diesel parts:** block, crankshaft, bearing caps, pistons, rings, rods, head, valves, camshafts, injectors and rail, glow plugs, intake and turbo, exhaust manifold, timing drive and water pump, flywheel, oil pan, valve cover, head gasket, accessory drive, high-pressure pump, EGR, oil pump, starter.
 - **V-twin parts:** cases, crankshaft and flywheels, fork-and-blade rods, pistons, rings, finned cylinders, heads, valves and rockers, rocker covers, camshaft and pushrods, cam cover, oil pump and filter, throttle body and air cleaner, spark plugs and coil, exhaust, primary drive with clutch and alternator, primary cover, gearbox, starter.
+- **Jet parts:** fan case, nose cone, fan, low-pressure compressor (booster), its vanes and splitter, fan frame, low-pressure shaft, high-pressure compressor, its case with variable vanes, bleed air, combustion case, fuel nozzles and igniters, combustor, turbine inlet vanes, high-pressure turbine, turbine case, low-pressure turbine, turbine rear frame, exhaust nozzle, radial shaft and gears, accessory gearbox, starter, fuel pump, oil tank, engine computer.
 - Pistons and rods follow exact slider-crank motion. Cams turn at half speed, and the lobe shapes match the valve lift. V-twin pushrods and rockers move with the lobes.
-- Left out for clarity: front timing cover and intercooler (diesel), and oil lines to the tank and the full wiring loom (V-twin).
+- The jet's core turns 2.8 times as fast as its fan, and the gears to its accessories mesh at their true ratios. It is modelled at 1 : 5.5 of the scale of the other two, and the inspector shows its real distances.
+- Left out for clarity: front timing cover and intercooler (diesel), and oil lines to the tank and the full wiring loom (V-twin), and the nacelle and most pipes and wiring (jet).
 - Pressures, temperatures and wear signs are typical values for learning. Use the manufacturer's data for repairs.
 
 ## Languages
@@ -129,14 +131,14 @@ Measured with `npm run bench` at 1440 × 860:
 
 **About 60 FPS:** these figures come from a machine with no GPU, where drawing in software ran at only 1–2 FPS. Median script time leaves most of the 16.7 ms frame budget free, but the frame rate on a real GPU has not been measured. To measure yours, open the page with `?bench=1`. It measures the open engine, takes about 25 seconds and shows the results on screen.
 
-| URL option          | Effect                                                     |
-| ------------------- | ---------------------------------------------------------- |
-| `?bench=1`          | Run the benchmark on this device                           |
-| `?stats=1`          | Show live frame rate and draw calls                        |
-| `?dpr=1`            | Fix the pixel ratio                                        |
-| `?ao=0`             | Turn contact shading off                                   |
-| `?lang=bg`          | Open in one language: `en`, `bg`, `ja`, `zh`, `ar` or `de` |
-| `#diesel`, `#vtwin` | Open an engine directly                                    |
+| URL option                  | Effect                                                     |
+| --------------------------- | ---------------------------------------------------------- |
+| `?bench=1`                  | Run the benchmark on this device                           |
+| `?stats=1`                  | Show live frame rate and draw calls                        |
+| `?dpr=1`                    | Fix the pixel ratio                                        |
+| `?ao=0`                     | Turn contact shading off                                   |
+| `?lang=bg`                  | Open in one language: `en`, `bg`, `ja`, `zh`, `ar` or `de` |
+| `#diesel`, `#vtwin`, `#jet` | Open an engine directly                                    |
 
 ## Tests
 

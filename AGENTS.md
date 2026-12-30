@@ -118,7 +118,7 @@ Interface text is in `src/i18n/ui/`, engine text in `src/engines/<id>/text/`. En
 
 ## Adding an engine
 
-Use one lowercase id everywhere, such as `boxer`. Closest example for a piston engine: `src/engines/vtwin`. Smallest complete example, without cylinders: `tests/fixtures/motor`.
+Use one lowercase id everywhere, such as `boxer`. Closest example for a piston engine: `src/engines/vtwin`; for one with blades and shafts: `src/engines/jet`. Smallest complete example, without cylinders: `tests/fixtures/motor`.
 
 ### 1. Research and fix the numbers
 
@@ -182,7 +182,7 @@ Each file in `parts/` exports a function `(p, moving)`:
 
 ### 6. Level of detail
 
-Match the existing engines. They have 19 and 23 parts, at about 350k triangles.
+Match the existing engines. They have 19 to 25 parts, at about 350k to 445k triangles.
 
 - **All main systems:** housings, rotating parts, top end, valve drive, fuel or ignition, intake, exhaust, lubrication, starting and drive.
 - **Real shapes:** pistons with ring grooves and pin bosses, rods with split caps and bolts, crank webs with counterweights, coils on springs, teeth on gears. Never a bare box or cylinder.
