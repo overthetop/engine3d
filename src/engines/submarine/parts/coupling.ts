@@ -1,4 +1,3 @@
-import { Group } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import type { SubmarineMoving } from '../moving';
@@ -8,8 +7,7 @@ const Z = -3.1;
 
 /** Flexible coupling between crankshaft and generator, with the teeth for turning the engine by hand. */
 export function coupling(p: Part, moving: SubmarineMoving): void {
-  const spin = (moving.coupling = new Group());
-  p.content.add(spin);
+  const spin = (moving.coupling = p.addGroup());
   p.mesh(
     'forged',
     [

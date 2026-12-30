@@ -1,10 +1,13 @@
 import { Matrix4 } from 'three';
 import { RAD } from '../../math';
 import type { PartInstances } from '../../modeling/part';
-import { crankAt, valveLift } from '../../motion/four-stroke';
+import { crankAt } from '../../motion/crank';
+import { valveLift } from '../../motion/four-stroke';
+import { poseRings } from '../../motion/piston';
 import type { Pose } from '../types';
 import { dims } from './dims';
 import type { DieselMoving } from './moving';
+import { bore } from './shapes';
 
 /** Underside of the open valves' heads, when closed. */
 export const VALVE_SEAT_Y = dims.headY + 0.004;
@@ -18,6 +21,7 @@ const PIVOT_Y = 3.309;
 export function createPose(moving: DieselMoving): Pose {
   const m = new Matrix4();
   const mirror = new Matrix4().makeRotationY(Math.PI);
+  const frames = dims.bores.map((_, i) => bore(i));
   const { piston, rods, rings, valves } = moving;
   const instances: PartInstances[] = [piston, rods, rings.compression, rings.oil, ...Object.values(valves)];
 
@@ -45,12 +49,7 @@ export function createPose(moving: DieselMoving): Pose {
     const { x, y, pin, tilt } = crankAt(dims, phase, cylinder);
     piston.setMatrixAt(cylinder, m.makeTranslation(0, pin, z));
     rods.setMatrixAt(cylinder, m.makeRotationZ(tilt).setPosition(x, y, z));
-    const spread = 1 + 0.3 * explode;
-    for (let i = 0; i < 3; i++) {
-      m.makeScale(spread, 1, spread).setPosition(0, pin + RING_HEIGHTS[i] + (1 - i) * 0.05 * explode, z);
-      if (i < 2) rings.compression.setMatrixAt(cylinder * 2 + i, m);
-      else rings.oil.setMatrixAt(cylinder, m);
-    }
+    poseRings(rings, cylinder, frames[cylinder], pin, RING_HEIGHTS, explode);
     poseValves(phase, cylinder, z, 1);
     poseValves(phase, cylinder, z, -1);
   };

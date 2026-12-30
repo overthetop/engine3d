@@ -1,12 +1,10 @@
-import { Group } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import type { TankMoving } from '../moving';
 
 /** Torsional vibration damper: a heavy ring in silicone fluid, inside a finned steel case. */
 export function damper(p: Part, moving: TankMoving): void {
-  const spin = (moving.damper = new Group());
-  p.content.add(spin);
+  const spin = (moving.damper = p.addGroup());
   p.mesh(
     'olive',
     [

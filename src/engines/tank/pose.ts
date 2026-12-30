@@ -1,7 +1,9 @@
 import { Matrix4 } from 'three';
 import { RAD } from '../../math';
 import type { Part, PartInstances } from '../../modeling/part';
-import { crankAt, valveLift } from '../../motion/four-stroke';
+import { crankAt } from '../../motion/crank';
+import { valveLift } from '../../motion/four-stroke';
+import { poseRings } from '../../motion/piston';
 import type { Pose } from '../types';
 import type { TankPart } from './catalog';
 import { dims } from './dims';
@@ -34,13 +36,7 @@ export function createPose(moving: TankMoving, parts: ReadonlyMap<string, Part>)
     frameFor('pistons', cylinder, explode);
     piston.setMatrixAt(cylinder, m.makeTranslation(0, pin, 0).premultiply(frame));
     frameFor('rings', cylinder, explode);
-    const spread = 1 + 0.3 * explode;
-    for (let i = 0; i < 3; i++) {
-      const height = pin + RING_HEIGHTS[i] + (1 - i) * 0.05 * explode;
-      m.makeScale(spread, 1, spread).setPosition(0, height, 0).premultiply(frame);
-      if (i < 2) rings.compression.setMatrixAt(cylinder * 2 + i, m);
-      else rings.oil.setMatrixAt(cylinder, m);
-    }
+    poseRings(rings, cylinder, frame, pin, RING_HEIGHTS, explode);
   };
 
   const poseValves = (phase: number, explode: number, cylinder: number) => {

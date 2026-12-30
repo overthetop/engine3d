@@ -9,7 +9,7 @@ import {
   ShaderMaterial,
   Vector2,
 } from 'three';
-import { pointKey } from '../modeling/kit/buffer';
+import { weld } from '../modeling/kit/buffer';
 import type { Part } from '../modeling/part';
 
 const WHITE = new Color(0xffffff);
@@ -83,15 +83,11 @@ export class Outline {
 function addSmoothNormals(geometry: BufferGeometry): void {
   const position = geometry.getAttribute('position').array;
   const normal = geometry.getAttribute('normal').array;
-  const smooth = new Float32Array(position.length);
-  const sums = new Map<number, [number, number, number]>();
-  const sumAt = Array.from({ length: position.length / 3 }, (_, i) => {
-    const key = pointKey(position, i * 3);
-    let sum = sums.get(key);
-    if (!sum) sums.set(key, (sum = [0, 0, 0]));
-    for (const axis of [0, 1, 2]) sum[axis] += normal[i * 3 + axis];
-    return sum;
+  const { ids, count } = weld(position);
+  const sums = new Float64Array(count * 3);
+  normal.forEach((value, i) => {
+    sums[ids[Math.floor(i / 3)] * 3 + (i % 3)] += value;
   });
-  sumAt.forEach((sum, i) => smooth.set(sum, i * 3));
+  const smooth = position.map((_, i) => sums[ids[Math.floor(i / 3)] * 3 + (i % 3)]);
   geometry.setAttribute('aSmooth', new BufferAttribute(smooth, 3));
 }

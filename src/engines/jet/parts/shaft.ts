@@ -1,11 +1,11 @@
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
-import { type JetMoving, movingGroup } from '../moving';
+import type { JetMoving } from '../moving';
 import { bolts, mm, point, ring, turned, zAt } from '../shapes';
 
 /** The long inner shaft, with the cone that carries the fan. */
 export function shaft(p: Part, moving: JetMoving): void {
-  const group = (moving.shaft = movingGroup(p));
+  const group = (moving.shaft = p.addGroup());
   p.mesh(
     'steel',
     [

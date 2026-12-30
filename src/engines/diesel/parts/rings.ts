@@ -1,18 +1,12 @@
-import { Shape } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { DieselMoving } from '../moving';
 import { dims } from '../dims';
 import type { Part } from '../../../modeling/part';
+import { splitRing } from '../../../motion/piston';
 
 /** Rings: three per piston, split with a visible gap. */
 export function rings(p: Part, moving: DieselMoving): void {
-  const ring = (h: number, ri: number) => {
-    const s = new Shape();
-    const a = 0.05;
-    s.absarc(0, 0, 0.4035, a, Math.PI * 2 - a, false);
-    s.absarc(0, 0, ri, Math.PI * 2 - a, a, true);
-    return Kit.plan(s, -h / 2, h / 2, { bevel: 0, curve: 30, crease: 0.5 });
-  };
+  const ring = (height: number, inner: number) => splitRing(0.4035, inner, 0.05, height, 30);
   moving.rings = {
     compression: p.instanced('ringA', [ring(0.024, 0.368)], 8),
     oil: p.instanced(

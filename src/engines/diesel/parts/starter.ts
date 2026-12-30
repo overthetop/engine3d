@@ -1,4 +1,3 @@
-import { Group } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { DieselMoving } from '../moving';
 import type { Part } from '../../../modeling/part';
@@ -8,9 +7,7 @@ export function starter(p: Part, moving: DieselMoving): void {
   const x = -1.18;
   const y = 0.55;
   const z = -2.41;
-  const spin = (moving.starter = new Group());
-  spin.position.set(x, y, 0);
-  p.content.add(spin);
+  const spin = (moving.starter = p.addGroup(x, y));
   p.mesh(
     'steel',
     [
@@ -40,11 +37,7 @@ export function starter(p: Part, moving: DieselMoving): void {
     ),
     Kit.at(Kit.ext(Kit.rect(0.6, 0.24, 0.11), 0.06), x, y + 0.12, -2.2),
   );
-  for (const s of [-0.24, 0.24])
-    p.add(
-      'zinc',
-      Kit.bolt(0.034, 0.05).map((g) => Kit.at(g, x + s, y + 0.12, -2.17, Math.PI / 2)),
-    );
+  for (const s of [-0.24, 0.24]) p.add('zinc', Kit.boltAt(0.034, 0.05, x + s, y + 0.12, -2.17, Math.PI / 2));
   p.add('gloss', Kit.at(Kit.cyl(0.19, 0.62, 'z', 40), x, y, -1.56));
   p.add(
     'zinc',

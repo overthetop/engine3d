@@ -138,6 +138,21 @@ export class Part {
     (bin[finish] ??= []).push(...geometry);
   }
 
+  /** A group at a place, for pieces that turn or shift together. Hand it to mesh() as the parent. */
+  addGroup(x = 0, y = 0, z = 0, parent: Object3D = this.content): Group {
+    const group = new Group();
+    group.position.set(x, y, z);
+    parent.add(group);
+    return group;
+  }
+
+  /** A group for pieces that nobody can see while the engine is closed. */
+  addHidden(parent?: Object3D): Group {
+    const group = this.addGroup(0, 0, 0, parent);
+    this.hidden.push(group);
+    return group;
+  }
+
   /** Repeated pieces that move, such as pistons, valves and springs. */
   instanced(finish: Finish, geometry: readonly BufferGeometry[], count: number): PartInstances;
   instanced(finishes: Geometries, count: number): PartInstances;
@@ -240,9 +255,8 @@ export class Part {
   }
 
   private createBank(tilt: number): Group {
-    const bank = new Group();
+    const bank = this.addGroup();
     bank.rotation.z = tilt;
-    this.content.add(bank);
     return bank;
   }
 

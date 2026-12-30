@@ -1,5 +1,4 @@
 import type { Vec2 } from '../../../types';
-import { Group } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { DieselMoving } from '../moving';
 import type { Part } from '../../../modeling/part';
@@ -20,9 +19,7 @@ export function accessory(p: Part, moving: DieselMoving): void {
   p.add('rubber', belt(wheels, z, 0.2).geometry);
   const wheel = (i: number, key: Finish, ...g: BufferGeometry[]) => {
     const w = wheels[i];
-    const spin = new Group();
-    spin.position.set(w.x, w.y, 0);
-    p.content.add(spin);
+    const spin = p.addGroup(w.x, w.y);
     p.mesh(key, g, spin);
     moving.accessory.push({ spin, ratio: -0.432 / w.r });
     return spin;
@@ -94,9 +91,7 @@ export function accessory(p: Part, moving: DieselMoving): void {
     );
     p.add(
       'zinc',
-      Kit.bolt(0.022, 0.03).map((g) =>
-        Kit.at(g, 1.4 + Math.cos(a + 0.39) * 0.225, 0.16 + Math.sin(a + 0.39) * 0.225, 1.655, -Math.PI / 2),
-      ),
+      Kit.boltAt(0.022, 0.03, 1.4 + Math.cos(a + 0.39) * 0.225, 0.16 + Math.sin(a + 0.39) * 0.225, 1.655, -Math.PI / 2),
     );
   }
   for (const s of [-1, 1]) {

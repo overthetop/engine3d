@@ -4,14 +4,14 @@ import type { Part } from '../../../modeling/part';
 import type { Vec2 } from '../../../types';
 import { dims } from '../dims';
 import type { ElectricMoving } from '../moving';
-import { boltsOn, spinner } from '../shapes';
+import { boltsOn } from '../shapes';
 
 const Z = 1.4;
 const TEETH = 12;
 
 /** Position sensor: a wavy iron disc on the shaft, inside a ring of small coils. */
 export function resolver(p: Part, moving: ElectricMoving): void {
-  moving.sensor = spinner(p);
+  moving.sensor = p.addGroup();
   // One wave for each pair of poles, so that the signal repeats together with the current
   const wave = Kit.poly(
     Array.from({ length: 96 }, (_, i): Vec2 => {

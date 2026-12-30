@@ -3,7 +3,6 @@ import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import type { Vec2 } from '../../../types';
 import { dims } from '../dims';
-import { holeOf } from '../shapes';
 
 const { slots, statorR, boreR, slotR, stackZ } = dims;
 /** Half the width of a slot, and of its narrow mouth at the bore. */
@@ -15,7 +14,7 @@ const SHEETS = 36;
 export function stator(p: Part): void {
   const sheet = new Shape();
   sheet.absarc(0, 0, statorR - 0.012, 0, Math.PI * 2, false);
-  sheet.holes.push(holeOf(bore()));
+  sheet.holes.push(Kit.holeOf(bore()));
   p.add('satin', Kit.ext(sheet, stackZ * 2, { bevel: 0, curve: 48 }));
   // The edges of the sheets, seen from outside. Each groove stands for about ten real ones
   const pitch = (stackZ * 2) / SHEETS;

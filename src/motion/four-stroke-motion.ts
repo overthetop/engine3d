@@ -1,5 +1,6 @@
+import { crankAt } from './crank';
 import { cylinderReadout } from './cylinder-readout';
-import { crankAt, CYCLE_DEG, type FourStrokeDims, sinceFiring, type Stroke, strokeOf, STROKES } from './four-stroke';
+import { CYCLE_DEG, type FourStrokeDims, sinceFiring, type Stroke, strokeOf, STROKES } from './four-stroke';
 import { type BoreFrame, createGas } from './gas';
 import type { Motion } from './types';
 

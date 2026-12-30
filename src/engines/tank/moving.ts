@@ -1,5 +1,6 @@
 import type { Group } from 'three';
 import type { PartInstances } from '../../modeling/part';
+import type { PistonRings } from '../../motion/piston';
 
 /** Something that turns about its z axis, and how fast compared with the crankshaft. */
 export interface Wheel {
@@ -20,6 +21,6 @@ export interface TankMoving {
   turbos: Group[];
   piston: PartInstances;
   rods: PartInstances;
-  rings: { compression: PartInstances; oil: PartInstances };
+  rings: PistonRings;
   valves: Record<'intake' | 'exhaust' | 'spring' | 'bucket', PartInstances>;
 }

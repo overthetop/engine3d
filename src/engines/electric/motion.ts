@@ -12,6 +12,7 @@ import { RAD } from '../../math';
 import type { Assembly } from '../../modeling/assembly';
 import * as Kit from '../../modeling/kit';
 import type { Motion, MotionEffect } from '../../motion/types';
+import { shinesThrough } from '../../motion/xray';
 import { axleRatio, dims } from './dims';
 
 const { slots, polePairs, gears, stackZ, boreR, slotR, rotorR } = dims;
@@ -74,9 +75,10 @@ function createField(assembly: Assembly): MotionEffect {
   }
   return {
     object,
-    update: ({ phase, explode, running }) => {
-      object.visible = running && explode < 0.02 && stator !== undefined && stator.ghost > 0.4;
+    update: (state) => {
+      object.visible = shinesThrough(stator, state);
       if (!object.visible) return;
+      const { phase } = state;
       poles.rotation.z = phase * RAD;
       for (let i = 0; i < slots; i++) {
         const strength = field(phase, (i / slots) * 360);

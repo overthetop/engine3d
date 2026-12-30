@@ -1,5 +1,5 @@
 import type { Vec2 } from '../../../types';
-import { Group, Shape, type BufferGeometry } from 'three';
+import { Shape, type BufferGeometry } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { DieselMoving } from '../moving';
 import { dims } from '../dims';
@@ -10,9 +10,7 @@ export function cams(p: Part, moving: DieselMoving): void {
   moving.cams = [];
   for (const side of [1, -1]) {
     const intake = side > 0;
-    const spin = new Group();
-    spin.position.set(side * dims.camX, dims.camY, 0);
-    p.content.add(spin);
+    const spin = p.addGroup(side * dims.camX, dims.camY);
     const [open, close] = intake ? [dims.ivoDeg, dims.ivcDeg] : [dims.evoDeg, dims.evcDeg];
     const half = (close - open) / 4;
     const lobes: BufferGeometry[] = [];
@@ -64,10 +62,7 @@ export function cams(p: Part, moving: DieselMoving): void {
       q.absarc(0, 0, 0.092, 0, Math.PI, false);
       p.add('alu', Kit.at(Kit.ext(q, 0.135, { bevel: 0.007 }), side * dims.camX, dims.camY + 0.003, z * 0.99));
       for (const s of [-1, 1])
-        p.add(
-          'bolt',
-          Kit.bolt(0.027, 0.045).map((g) => Kit.at(g, side * dims.camX + s * 0.124, dims.camY + 0.053, z * 0.99)),
-        );
+        p.add('bolt', Kit.boltAt(0.027, 0.045, side * dims.camX + s * 0.124, dims.camY + 0.053, z * 0.99));
     }
     p.anchors.push([side * dims.camX, dims.camY, 1.5], [side * dims.camX, dims.camY, -1.5]);
   }

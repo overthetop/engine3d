@@ -1,10 +1,10 @@
-import { type BufferGeometry, Group } from 'three';
+import type { BufferGeometry } from 'three';
 import { RAD } from '../../../math';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import { dims } from '../dims';
 import type { SubmarineMoving } from '../moving';
-import { bevel, bolts, mesh } from '../shapes';
+import { bevel, bolts } from '../shapes';
 
 const Z = dims.driveZ;
 const SPRINGS = 6;
@@ -36,13 +36,7 @@ function springs(): BufferGeometry[] {
 
 /** Vertical shaft that joins the two crankshafts through bevel gears and a spring coupling. */
 export function verticaldrive(p: Part, moving: SubmarineMoving): void {
-  const group = () => {
-    const g = new Group();
-    g.position.z = Z;
-    p.content.add(g);
-    return g;
-  };
-  const [below, above] = [group(), group()];
+  const [below, above] = [p.addGroup(0, 0, Z), p.addGroup(0, 0, Z)];
   moving.shafts = [below, above];
   // Each bevel gear is turned from the z axis to face its crankshaft
   const gear = (facing: 1 | -1, y: number, turn: number) =>
@@ -50,8 +44,12 @@ export function verticaldrive(p: Part, moving: SubmarineMoving): void {
   const [lowerHalf, upperHalf] = [half(1.47, 1), half(1.72, -1)];
   // The upper shaft turns behind the lower one; its half of the coupling is set forward to stay between the springs
   for (const g of [...upperHalf.satin, ...upperHalf.bolt]) g.rotateY(dims.lead * RAD);
-  p.mesh('satin', [...gear(1, 0, mesh(TEETH, 90, TEETH, -90)), ...lowerHalf.satin], below);
-  p.mesh('satin', [...gear(-1, top, mesh(TEETH, -90, TEETH, 90)), ...upperHalf.satin], above);
+  p.mesh(
+    'satin',
+    [...gear(1, 0, Kit.meshed({ teeth: TEETH }, TEETH, Math.PI / 2, -Math.PI / 2)), ...lowerHalf.satin],
+    below,
+  );
+  p.mesh('satin', [...gear(-1, top, Kit.meshed({ teeth: TEETH }, TEETH, -Math.PI / 2)), ...upperHalf.satin], above);
   p.mesh('steel', [Kit.at(Kit.cyl(0.072, 1.15, 'y', 28), 0, 0.92, 0)], below);
   p.mesh('steel', [Kit.at(Kit.cyl(0.072, 1.15, 'y', 28), 0, 2.27, 0)], above);
   p.mesh('zinc', springs(), below);

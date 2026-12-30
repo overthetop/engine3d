@@ -3,7 +3,7 @@ import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import type { Vec2, Vec3 } from '../../../types';
 import { radiusAlong } from '../dims';
-import { type JetMoving, movingGroup } from '../moving';
+import type { JetMoving } from '../moving';
 import { point, ring, turned } from '../shapes';
 
 const NOSE: readonly Vec2[] = [
@@ -40,7 +40,7 @@ function spiral(): BufferGeometry {
 
 /** Nose cone. */
 export function spinner(p: Part, moving: JetMoving): void {
-  const group = (moving.spinner = movingGroup(p));
+  const group = (moving.spinner = p.addGroup());
   p.mesh(
     'gloss',
     [turned([...NOSE, [-26, 165], [-70, 156], [-130, 140], [-240, 94], [-306, 44], [-320, 0]], 96)],

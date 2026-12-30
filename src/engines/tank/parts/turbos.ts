@@ -1,4 +1,4 @@
-import { type BufferGeometry, Group } from 'three';
+import { type BufferGeometry, type Group } from 'three';
 import { RAD } from '../../../math';
 import type { Finish } from '../../../modeling/finishes';
 import * as Kit from '../../../modeling/kit';
@@ -65,9 +65,8 @@ export function turbos(p: Part, moving: TankMoving): void {
     // Bracket down to the flywheel housing
     volute('forged', 1.27, Kit.at(Kit.box(0.24, 0.62, 0.05, 0.012), 0, -0.5, 0.12));
 
-    const holder = new Group();
+    const holder = p.addGroup(0, 0, 0, p.banks[bank]);
     holder.rotation.z = side * dims.bankDeg * RAD;
-    p.banks[bank].add(holder);
     moving.turbos.push(
       wheel(p, holder, 'steel', side * (AT.compressor - 0.06), 0.18, -side),
       wheel(p, holder, 'bronze', side * (AT.turbine + 0.03), 0.17, side),
@@ -118,9 +117,7 @@ const TURBINE: Vec2[] = [
 
 /** A wheel with curved blades that turns about the shaft. dir points out of the housing. */
 function wheel(p: Part, holder: Group, finish: Finish, x: number, r: number, dir: number): Group {
-  const spin = new Group();
-  spin.position.set(x, AT.y, AT.z);
-  holder.add(spin);
+  const spin = p.addGroup(x, AT.y, AT.z, holder);
   const hub = Kit.lathe([[0, -0.08], [r * 0.95, -0.08], [r * 0.4, -0.02], [r * 0.24, 0.08], [0, 0.11]], 24); // prettier-ignore
   const blades = Array.from({ length: 12 }, (_, i) =>
     Kit.ext(

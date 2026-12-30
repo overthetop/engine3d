@@ -1,5 +1,5 @@
 import type { Vec2 } from '../../../types';
-import { CanvasTexture, Group, Mesh, RepeatWrapping, SRGBColorSpace } from 'three';
+import { CanvasTexture, Mesh, RepeatWrapping, SRGBColorSpace } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { DieselMoving } from '../moving';
 import { dims } from '../dims';
@@ -19,9 +19,7 @@ export function timing(p: Part, moving: DieselMoving): void {
   ];
   moving.timing = [];
   wheels.forEach((w, i) => {
-    const spin = new Group();
-    spin.position.set(w.x, w.y, 0);
-    p.content.add(spin);
+    const spin = p.addGroup(w.x, w.y);
     const rim = [
       Kit.at(Kit.ring(w.r - 0.05, w.r + 0.035, 0.014, 'z', 40, 0.003), 0, 0, z - W / 2 - 0.012),
       Kit.at(Kit.ring(w.r - 0.05, w.r + 0.035, 0.014, 'z', 40, 0.003), 0, 0, z + W / 2 + 0.012),
@@ -112,12 +110,7 @@ export function timing(p: Part, moving: DieselMoving): void {
   p.add('black', Kit.at(Kit.ring(0.085, 0.112, 0.12), 1.2, 1.0, 2.34, 0, 0, 0.35));
   for (let i = 0; i < 6; i++) {
     const a = (i * Math.PI) / 3;
-    p.add(
-      'bolt',
-      Kit.bolt(0.025, 0.035).map((g) =>
-        Kit.at(g, 0.62 + Math.cos(a) * 0.255, 1.35 + Math.sin(a) * 0.255, 2.31, Math.PI / 2),
-      ),
-    );
+    p.add('bolt', Kit.boltAt(0.025, 0.035, 0.62 + Math.cos(a) * 0.255, 1.35 + Math.sin(a) * 0.255, 2.31, Math.PI / 2));
   }
   p.add(
     'forged',

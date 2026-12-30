@@ -43,11 +43,7 @@ export function pan(p: Part): void {
   for (let i = 0; i < 4; i++) p.add('pan', Kit.at(Kit.box(1.2, 0.03, 0.09), 0, -0.935, 0.45 + i * 0.36));
   for (let i = 0; i < 3; i++) p.add('pan', Kit.at(Kit.box(0.09, 0.03, 1.3), -0.3 + i * 0.3, -1.455, -0.98));
   for (const x of [-0.965, 0.965])
-    for (let i = 0; i < 8; i++)
-      p.add(
-        'steel',
-        Kit.bolt(0.036, 0.045).map((g) => Kit.at(g, x, -0.545, -2.0 + i * 0.5714, Math.PI)),
-      );
+    for (let i = 0; i < 8; i++) p.add('steel', Kit.boltAt(0.036, 0.045, x, -0.545, -2.0 + i * 0.5714, Math.PI));
   p.add('brass', Kit.at(Kit.cyl(0.075, 0.07, 'x', 6), 0.665, -1.27, -0.98));
   p.add('copper', Kit.at(Kit.ring(0.05, 0.088, 0.02, 'x', 24), 0.655, -1.27, -0.98));
   p.anchors.push([-0.96, -0.5, 1.9], [0.96, -0.5, 1.9], [-0.96, -0.5, -1.9], [0.96, -0.5, -1.9]);

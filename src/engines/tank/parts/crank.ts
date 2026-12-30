@@ -1,4 +1,4 @@
-import { type BufferGeometry, Group } from 'three';
+import type { BufferGeometry } from 'three';
 import { RAD } from '../../../math';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
@@ -12,8 +12,7 @@ const throwAngle = (i: number) => (90 - dims.bankDeg + dims.tdcOffset[i]) * RAD;
 
 /** Crankshaft: six throws 120° apart, seven main journals, and the gear that drives the camshafts. */
 export function crank(p: Part, moving: TankMoving): void {
-  const spin = (moving.crank = new Group());
-  p.content.add(spin);
+  const spin = (moving.crank = p.addGroup());
   const webs: BufferGeometry[] = [];
   const steel: BufferGeometry[] = [];
   const dark: BufferGeometry[] = [];

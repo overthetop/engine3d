@@ -42,12 +42,13 @@ If Chromium is missing, run `npx playwright install chromium`. A failed browser 
 | `src/ui/`                | One class per panel, and the style sheets. Reads `AppState`, calls `Commands`                      | `i18n`, types of the rest             |
 | `src/scene/`             | Camera, explosion, X-ray, outline, shading. `Viewer` ties them together                            | `modeling`, `motion` types            |
 | `src/engines/`           | `registry.ts` lists the engines. **One folder per engine**                                         | `modeling`, `motion`                  |
-| `src/motion/`            | `Motion`, the interface for how an engine runs, and its four-stroke and two-stroke versions        | `modeling`                            |
+| `src/motion/`            | `Motion`, the interface for how an engine runs. Four-stroke, two-stroke and piston helpers         | `modeling`                            |
 | `src/modeling/`          | `Kit` (geometry helpers), finishes and shader, `Part`, `Assembly`                                  | `math.ts`                             |
 | `src/i18n/`              | Languages, text lookup, and the interface text in `ui/`                                            | nothing, types only                   |
 | `tests/unit/`            | Shared code, module by module                                                                      |                                       |
 | `tests/engines/`         | What every engine must fulfill, and the mechanics of each                                          |                                       |
 | `tests/e2e/`             | The page in a real browser. `screenshots/` holds the expected pictures                             |                                       |
+| `tests/browser.ts`       | How the browser tests, the benchmark and the check of the live site start Chromium                 |                                       |
 | `tests/fixtures/motor/`  | An engine without cylinders, never published. It proves that shared code needs none                |                                       |
 
 The linter enforces this order. Types may be imported from anywhere above, code may not.
@@ -86,7 +87,7 @@ An engine folder:
 
 - **One reason to change.** A file does one thing, and its name says what. A panel does not touch the scene, and an engine does not touch the page. The linter stops files over 450 lines and functions with more than 15 branches.
 - **Open to extension.** A new engine is a new folder and one line in `registry.ts`. Shared code never names an engine and never asks which one it is. If an engine needs something new, add an optional field to `PartDefinition`, `EngineDefinition` or `Motion`, and handle it for all of them.
-- **Substitutable.** Every engine passes the same tests in `tests/engines/contract.test.ts` and `tests/e2e/`. Nothing outside `four-stroke*.ts`, `two-stroke*.ts`, `gas.ts` and `cylinder-readout.ts` in `src/motion/` and the piston engines may assume cylinders, strokes or a crankshaft.
+- **Substitutable.** Every engine passes the same tests in `tests/engines/contract.test.ts` and `tests/e2e/`. Nothing outside `crank.ts`, `piston.ts`, `four-stroke*.ts`, `two-stroke*.ts`, `gas.ts` and `cylinder-readout.ts` in `src/motion/` and the piston engines may assume cylinders, strokes or a crankshaft.
 - **Small interfaces.** Panels receive `AppState` and `Commands`, not `App`. A function asks for the values it uses, not for the object that has them.
 - **Depend on types, not on parts of the page.** Pass collaborators to the constructor. Code that computes takes numbers and returns numbers, so that a test needs no browser.
 
@@ -170,16 +171,18 @@ Then translate it into the other five languages. The compiler finds missing part
 Each file in `parts/` exports a function `(p, moving)`:
 
 - `p.add(finish, ...geometry)` for static pieces. **Use this by default:** all finishes of a part merge into at most two meshes.
-- `p.mesh(finish, geometry, group)` for a piece that turns or shifts as a whole. Keep the group in `moving`.
+- `p.mesh(finish, geometry, p.addGroup(x, y, z))` for a piece that turns or shifts as a whole. Keep the group in `moving`.
 - `p.addBank(c, finish, ...)` for pieces that belong to one cylinder bank.
 - `p.instanced({ finish: [...] }, count)` for repeated pieces that move, such as pistons, valves and springs.
 - `p.label(text, w, h, place)` for casting marks and stickers. Each costs a draw call, so use a few.
-- `p.hidden.push(group)` for pieces deep inside a part that is itself visible, such as vanes inside a case. Like `internal` parts, they are not drawn while the engine is closed.
+- `p.addHidden()` instead of `p.addGroup()` for pieces deep inside a part that is itself visible, such as vanes inside a case. Like `internal` parts, they are not drawn while the engine is closed.
 - `p.anchors` for the points that name labels attach to. Every part needs at least one.
+
+Look for a helper before you write a shape. `src/modeling/kit/` has rounded boxes, tubes, bolts, springs, gears and more. `Kit.boltAt` puts a bolt in its place, `Kit.holeOf` cuts any outline out of a shape, and `Kit.meshed` turns a gear so that its teeth fall into the gaps of the one that drives it. `src/motion/piston.ts` shapes and moves piston rings and skirts, and `crank.ts` says where a piston is.
 
 ### 5. Make it move
 
-- **`motion`:** use `fourStroke(dims, bore)` for a four-stroke engine, and `twoStroke(cycle, chamber)` for a two-stroke one with ports. For anything else, implement `Motion` from `src/motion/types.ts`: speed, period, and what the read-out shows. `createEffect` draws what only shows while it runs, such as gas or a flame. New read-out words and tones go in all six files of `src/i18n/ui/` and in `readout.css`.
+- **`motion`:** use `fourStroke(dims, bore)` for a four-stroke engine, and `twoStroke(cycle, chamber)` for a two-stroke one with ports. For anything else, implement `Motion` from `src/motion/types.ts`: speed, period, and what the read-out shows. `createEffect` draws what only shows while it runs, such as gas or a flame; `shinesThrough` in `src/motion/xray.ts` says when to show it. New read-out words and tones go in all six files of `src/i18n/ui/` and in `readout.css`.
 - **`createPose(moving, parts)`** returns `(phase, explode) => void`, which places every moving piece. Allocate nothing in it per frame: reuse matrices and vectors, and set `instanceMatrix.needsUpdate`. Pass `lateral(explode, 1)` for instanced parts marked `bank`, as the V-twin does, or they will not follow their cylinder.
 
 ### 6. Level of detail

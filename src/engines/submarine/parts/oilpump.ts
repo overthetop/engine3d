@@ -1,10 +1,9 @@
-import { Group } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import type { Vec3 } from '../../../types';
 import { dims } from '../dims';
 import type { SubmarineMoving } from '../moving';
-import { boltRing, bolts, mesh } from '../shapes';
+import { boltRing, bolts } from '../shapes';
 
 const Y = -0.45;
 /** z of the strainer. */
@@ -79,11 +78,9 @@ export function oilpump(p: Part, moving: SubmarineMoving): void {
     background: '#d8c44a',
     metalness: 0,
   });
-  const spin = (moving.oilPump = new Group());
-  spin.position.y = Y;
-  p.content.add(spin);
+  const spin = (moving.oilPump = p.addGroup(0, Y));
   const { teeth, drivenR, drivenTeeth } = dims.pumpGear;
-  p.mesh('satin', [Kit.at(Kit.gear(drivenR, drivenTeeth, 0.08, { bore: 0.03, depth: 0.03 }), 0, 0, dims.frontZ, 0, 0, mesh(teeth, -90, drivenTeeth, 90))], spin); // prettier-ignore
+  p.mesh('satin', [Kit.at(Kit.gear(drivenR, drivenTeeth, 0.08, { bore: 0.03, depth: 0.03 }), 0, 0, dims.frontZ, 0, 0, Kit.meshed({ teeth }, drivenTeeth, -Math.PI / 2))], spin); // prettier-ignore
   p.mesh('steel', [Kit.at(Kit.cyl(0.03, 0.42, 'z', 20), 0, 0, 4.46)], spin);
   p.anchors.push([0, Y, 4.75], [-0.44, -0.5, SZ]);
 }

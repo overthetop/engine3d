@@ -1,7 +1,7 @@
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import { dims } from '../dims';
-import { type JetMoving, movingGroup } from '../moving';
+import type { JetMoving } from '../moving';
 import { around, blade, block, bolts, mm, point, ring, type Section, turned, zAt } from '../shapes';
 
 /** Radius, front, rear, front angle, rear angle, thickness: broad and curved at the root, thin and flat at the tip. */
@@ -34,7 +34,7 @@ const EDGE = SECTIONS.map((section): Section => {
 
 /** Fan blades and disk. */
 export function fan(p: Part, moving: JetMoving): void {
-  const group = (moving.fan = movingGroup(p));
+  const group = (moving.fan = p.addGroup());
   const { count } = dims.fan;
   p.mesh('titanium', around(blade(SECTIONS, 12), count), group);
   p.mesh('steel', around(blade(EDGE, 4), count), group);

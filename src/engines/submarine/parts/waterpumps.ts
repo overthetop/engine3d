@@ -1,11 +1,12 @@
-import { type BufferGeometry, Group, Matrix4, Vector3 } from 'three';
+import type { Group } from 'three';
+import { type BufferGeometry, Matrix4, Vector3 } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Finish } from '../../../modeling/finishes';
 import type { Part } from '../../../modeling/part';
 import type { Vec3 } from '../../../types';
 import { dims } from '../dims';
 import type { SubmarineMoving } from '../moving';
-import { boltRing, mesh } from '../shapes';
+import { boltRing } from '../shapes';
 
 const AT = [0.42, 0.16] as const;
 const BODY_Z = 4.74;
@@ -48,12 +49,9 @@ export function waterpumps(p: Part, moving: SubmarineMoving): void {
       at(Kit.cyl(0.016, 0.06, 'y', 10), BODY_Z, 0, -0.2),
       at(Kit.box(0.07, 0.014, 0.014, 0.002), BODY_Z, 0, -0.235),
     );
-    const spin = new Group();
-    spin.position.set(x, y, 0);
-    p.content.add(spin);
+    const spin = p.addGroup(x, y);
     const { teeth, drivenR, drivenTeeth } = dims.pumpGear;
-    const toward = (Math.atan2(AT[1], side * AT[0]) * 180) / Math.PI;
-    const turn = mesh(teeth, toward, drivenTeeth, toward + 180);
+    const turn = Kit.meshed({ teeth }, drivenTeeth, Math.atan2(AT[1], side * AT[0]));
     p.mesh('satin', [Kit.at(Kit.gear(drivenR, drivenTeeth, 0.08, { bore: 0.03, depth: 0.03 }), 0, 0, dims.frontZ, 0, 0, turn)], spin); // prettier-ignore
     p.mesh('steel', [Kit.at(Kit.cyl(0.035, 0.46, 'z', 20), 0, 0, 4.48)], spin);
     p.anchors.push([x, y, BODY_Z]);

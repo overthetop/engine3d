@@ -1,5 +1,5 @@
 /* Frames, outlines and hardware that several V-twin parts share. */
-import { type BufferGeometry, Matrix4, Path, type Shape, Vector2 } from 'three';
+import { type BufferGeometry, Matrix4, Path, type Shape } from 'three';
 import { RAD } from '../../math';
 import type { Finish } from '../../modeling/finishes';
 import * as Kit from '../../modeling/kit';
@@ -64,8 +64,7 @@ export function capsule(a: Circle, b: Circle, grow = 0, steps = 26): Vec2[] {
 export function dish(a: Circle, b: Circle, z0: number, z1: number, wall = 0.05, face = 0.07): BufferGeometry[] {
   const dir = Math.sign(z1 - z0);
   const ring = Kit.poly(capsule(a, b));
-  const inside = capsule(a, b, -wall).reverse();
-  ring.holes.push(new Path(inside.map(([x, y]) => new Vector2(x, y))));
+  ring.holes.push(Kit.holeOf(capsule(a, b, -wall)));
   const depth = Math.abs(z1 - z0) - face * 0.6;
   const cap = Kit.ext(Kit.poly(capsule(a, b)), face * 2, { bevel: face * 0.96, round: 5, crease: 0.9 });
   return [

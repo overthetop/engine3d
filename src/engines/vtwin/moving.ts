@@ -1,5 +1,6 @@
 import type { Group } from 'three';
 import type { PartInstances } from '../../modeling/part';
+import type { PistonRings } from '../../motion/piston';
 
 /** Path of the primary chain. */
 export interface Chain {
@@ -24,7 +25,7 @@ export interface VTwinMoving {
   /** Inner and outer links take turns. */
   links: readonly [PartInstances, PartInstances];
   piston: PartInstances;
-  rings: { compression: PartInstances; oil: PartInstances };
+  rings: PistonRings;
   valves: Record<'intake' | 'exhaust' | 'spring' | 'inner' | 'arm' | 'guide' | 'shaft', PartInstances>;
   push: Record<'lifter' | 'roller' | 'rod' | 'ends', PartInstances>;
 }

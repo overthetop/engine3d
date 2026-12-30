@@ -3,12 +3,12 @@ import type { Part } from '../../../modeling/part';
 import type { Vec2 } from '../../../types';
 import { dims, HPC_BLADES, HPC_HUB, HPC_VANES, radiusAlong } from '../dims';
 import { BEVEL, bevelGear } from '../gears';
-import { type JetMoving, movingGroup } from '../moving';
+import type { JetMoving } from '../moving';
 import { blades, bolts, point, ring, turned, zAt } from '../shapes';
 
 /** Compressor rotor: nine rings of blades on one drum. */
 export function hpc(p: Part, moving: JetMoving): void {
-  const group = (moving.hpc = movingGroup(p));
+  const group = (moving.hpc = p.addGroup());
   HPC_BLADES.forEach((row, i) => {
     const finish = i < 3 ? 'satin' : i < 6 ? 'titanium' : 'nickel';
     p.mesh(finish, blades(row, { root: [48, 18 - i], tip: [60, 47], thickness: 0.09 }, 2.5, i < 4 ? 4 : 3), group);

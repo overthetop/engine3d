@@ -4,7 +4,7 @@ import type { Part } from '../../../modeling/part';
 import type { Vec2, Vec3 } from '../../../types';
 import { dims } from '../dims';
 import { caseCircles, PUMP } from '../layout';
-import { boltsOn, holeOf, hull, wall } from '../shapes';
+import { boltsOn, hull, wall } from '../shapes';
 
 const { housingR, jacketR, wallZ, splitZ, idler, axle } = dims;
 const FRONT = 1.22;
@@ -101,7 +101,7 @@ function mounts(p: Part): void {
   for (const [x, y, z] of places) {
     const side = Math.sign(y);
     const arm = Kit.poly(hull([[x, y, 0.21], [x + 0.72, y - side * 0.35, 0.3]])); // prettier-ignore
-    arm.holes.push(ringPath(x, y, 0.15), holeOf(hull([[x + 0.34, y - side * 0.16, 0.05], [x + 0.46, y - side * 0.22, 0.07]]))); // prettier-ignore
+    arm.holes.push(ringPath(x, y, 0.15), Kit.holeOf(hull([[x + 0.34, y - side * 0.16, 0.05], [x + 0.46, y - side * 0.22, 0.07]]))); // prettier-ignore
     p.add('case', Kit.at(Kit.ext(arm, 0.2, { bevel: 0.014 }), 0, 0, z));
     p.add('rubber', Kit.at(Kit.ring(0.075, 0.15, 0.24, 'z', 32), x, y, z));
     p.add('zinc', Kit.at(Kit.ring(0.04, 0.076, 0.3, 'z', 24), x, y, z));

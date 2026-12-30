@@ -1,9 +1,9 @@
 /* Frames, gears and hardware that several parts of the submarine engine share. */
 import { type BufferGeometry, Matrix4 } from 'three';
-import { RAD, wrap } from '../../math';
+import { wrap } from '../../math';
 import * as Kit from '../../modeling/kit';
 import type { Part } from '../../modeling/part';
-import { crankAt } from '../../motion/four-stroke';
+import { crankAt } from '../../motion/crank';
 import type { Vec2, Vec3 } from '../../types';
 import { dims, lower, upper } from './dims';
 
@@ -46,18 +46,6 @@ export const boltRing = (n: number, r: number, [x, y, z]: Vec3, dir: 1 | -1, siz
     [0, 0, dir],
     size,
   );
-
-/** Middle of the first tooth of Kit.gear, as a share of the pitch. */
-const TOOTH = 0.36;
-
-/**
- * Turn of a gear so that its teeth fit between those of another one that has not been turned.
- * The gears touch in direction "from" as seen from the first gear, and "to" as seen from the second, in degrees.
- */
-export function mesh(teeth: number, from: number, other: number, to: number): number {
-  const place = (from / 360) * teeth - TOOTH;
-  return to * RAD - ((TOOTH - 0.5 - place) / other) * Math.PI * 2;
-}
 
 /** Straight bevel gear for two shafts at right angles that meet at the origin. It faces the origin from z = r. */
 export function bevel(r: number, teeth: number, boreR: number): BufferGeometry[] {

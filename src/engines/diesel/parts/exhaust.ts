@@ -23,11 +23,7 @@ export function exhaust(p: Part): void {
         20,
       ),
     );
-    for (const s of [-0.18, 0.18])
-      p.add(
-        'bolt',
-        Kit.bolt(0.03, 0.042).map((g) => Kit.at(g, -0.711, 2.97, z + s, 0, 0, Math.PI / 2)),
-      );
+    for (const s of [-0.18, 0.18]) p.add('bolt', Kit.boltAt(0.03, 0.042, -0.711, 2.97, z + s, 0, 0, Math.PI / 2));
   }
   p.add(
     'heat',

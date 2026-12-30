@@ -1,6 +1,6 @@
 import { Matrix4 } from 'three';
 import { RAD } from '../../math';
-import { crankAt } from '../../motion/four-stroke';
+import { crankAt } from '../../motion/crank';
 import type { Pose } from '../types';
 import { chainDims, dims } from './dims';
 import type { ShipMoving } from './moving';

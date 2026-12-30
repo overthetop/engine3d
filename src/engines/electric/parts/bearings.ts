@@ -1,7 +1,7 @@
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import type { ElectricMoving } from '../moving';
-import { ballBearing, spinner } from '../shapes';
+import { ballBearing } from '../shapes';
 
 /** Inner radius, outer radius, width and z of the rotor's three bearings. */
 const SEATS = [
@@ -12,8 +12,8 @@ const SEATS = [
 
 /** Rotor bearings, and the ring that leads stray current around them. */
 export function bearings(p: Part, moving: ElectricMoving): void {
-  moving.races = spinner(p);
-  moving.cages = spinner(p);
+  moving.races = p.addGroup();
+  moving.cages = p.addGroup();
   for (const [inner, outer, width, z] of SEATS) {
     const { innerRace, outerRace, balls, cage } = ballBearing(inner, outer, width, z);
     p.add('steel', outerRace);

@@ -1,7 +1,7 @@
 import type { BufferGeometry } from 'three';
 import type { Part } from '../../../modeling/part';
 import { BOOSTER_BLADES, BOOSTER_HUB, BOOSTER_TIP, BOOSTER_VANES } from '../dims';
-import { hiddenGroup, type JetMoving, movingGroup } from '../moving';
+import type { JetMoving } from '../moving';
 import { around, blades, bolts, boss, point, rib, ring, turned } from '../shapes';
 
 const HUB = BOOSTER_HUB[0][1];
@@ -9,8 +9,8 @@ const DRUM = HUB - 14;
 
 /** Three rings of blades on a drum behind the fan. */
 export function booster(p: Part, moving: JetMoving): void {
-  const group = (moving.booster = movingGroup(p));
-  const inside = hiddenGroup(p, group);
+  const group = (moving.booster = p.addGroup());
+  const inside = p.addHidden(group);
   for (const [i, row] of BOOSTER_BLADES.entries()) {
     p.mesh('satin', blades(row, { root: [44, 14], tip: [56, 44] }, 3.5), i ? inside : group);
     p.mesh('titanium', [rib(row.from - 3, row.to + 3, DRUM - 4, HUB, 88)], group);
@@ -77,7 +77,7 @@ export function boostercase(p: Part): void {
       112,
     ),
   );
-  const inside = hiddenGroup(p);
+  const inside = p.addHidden();
   for (const [i, row] of BOOSTER_VANES.entries()) {
     const parent = i ? inside : p.content;
     p.mesh('satin', blades(row, i ? { root: [-44, -4], tip: [-36, -4] } : { root: [2, 26], tip: [2, 30] }), parent);

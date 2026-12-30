@@ -1,4 +1,3 @@
-import { Group } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import type { TankMoving } from '../moving';
@@ -22,9 +21,7 @@ export function injectionpump(p: Part, moving: TankMoving): void {
   p.add('zinc', Kit.at(Kit.cyl(0.035, 0.12, 'x', 14), 0.28, 1.5, z0 - 1.88), Kit.at(Kit.box(0.025, 0.24, 0.05, 0.008), 0.33, 1.58, z0 - 1.86, -0.3)); // prettier-ignore
   p.label('12 PL', 0.4, 0.1, [0.232, 1.31, z0 + 0.3, 0, Math.PI / 2, 0], { color: '#c9cdd2' });
   // Drive shaft with its coupling to the timing gears
-  const spin = new Group();
-  spin.position.set(0, 1.3, 0);
-  p.content.add(spin);
+  const spin = p.addGroup(0, 1.3);
   p.mesh('steel', [Kit.at(Kit.cyl(0.05, 1.7, 'z', 20), 0, 0, 2.42)], spin);
   p.mesh('forged', [Kit.at(Kit.cyl(0.14, 0.06, 'z', 28), 0, 0, 1.92), Kit.at(Kit.cyl(0.14, 0.06, 'z', 28), 0, 0, 2.06)], spin); // prettier-ignore
   p.mesh('rubber', [Kit.at(Kit.cyl(0.125, 0.09, 'z', 24), 0, 0, 1.99)], spin);

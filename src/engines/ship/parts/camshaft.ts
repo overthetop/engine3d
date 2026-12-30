@@ -1,4 +1,4 @@
-import { type BufferGeometry, Group } from 'three';
+import type { BufferGeometry } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import { chainDims, dims } from '../dims';
@@ -7,9 +7,7 @@ import { type Cam, camOutline } from '../timing';
 
 /** Camshaft with a cam for the exhaust valve and one for the fuel pump of each cylinder. */
 export function camshaft(p: Part, moving: ShipMoving): void {
-  const spin = (moving.camshaft = new Group());
-  spin.position.set(dims.camX, dims.camY, 0);
-  p.content.add(spin);
+  const spin = (moving.camshaft = p.addGroup(dims.camX, dims.camY));
   const cams = (cam: Cam): BufferGeometry[] =>
     dims.bores.map((z, i) =>
       Kit.at(Kit.ext(Kit.poly(camOutline(cam, i)), 0.09, { bevel: 0.006, crease: 0.4 }), 0, 0, z + dims[cam].z),

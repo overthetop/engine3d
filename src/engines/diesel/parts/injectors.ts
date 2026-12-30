@@ -192,9 +192,6 @@ export function injectors(p: Part): void {
       Kit.at(Kit.ring(0.076, 0.105, 0.1, 'z', 28), rx, ry, z),
       Kit.at(Kit.box(0.05, 0.36, 0.09), rx - 0.01, ry - 0.27, z),
     );
-    p.add(
-      'bolt',
-      Kit.bolt(0.03, 0.04).map((g) => Kit.at(g, rx + 0.02, ry - 0.36, z, 0, 0, -Math.PI / 2)),
-    );
+    p.add('bolt', Kit.boltAt(0.03, 0.04, rx + 0.02, ry - 0.36, z, 0, 0, -Math.PI / 2));
   }
 }

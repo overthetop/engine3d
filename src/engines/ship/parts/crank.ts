@@ -1,4 +1,4 @@
-import { type BufferGeometry, Group, Shape } from 'three';
+import { type BufferGeometry, Shape } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import { RAD } from '../../../math';
@@ -10,8 +10,7 @@ const PIN = 0.225;
 
 /** Semi-built crankshaft: throws shrunk onto the main journals, a thrust collar and the chain wheel at the rear. */
 export function crank(p: Part, moving: ShipMoving): void {
-  const spin = (moving.crank = new Group());
-  p.content.add(spin);
+  const spin = (moving.crank = p.addGroup());
   const forged: BufferGeometry[] = [];
   const steel: BufferGeometry[] = [];
   const dark: BufferGeometry[] = [];

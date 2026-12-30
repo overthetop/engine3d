@@ -1,4 +1,3 @@
-import { Group } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import { GEARS } from '../dims';
@@ -11,10 +10,8 @@ export function gears(p: Part, moving: TankMoving): void {
   const [front, behind] = GEARS.z;
   moving.gears = [];
   const wheel = (up: number, side: number, ratio: number) => {
-    const spin = new Group();
     const [x, y] = inBank(up, 0, side);
-    spin.position.set(x, y, 0);
-    p.content.add(spin);
+    const spin = p.addGroup(x, y);
     moving.gears.push({ spin, ratio });
     p.mesh('steel', [Kit.at(Kit.cyl(0.075, 0.42, 'z', 24), 0, 0, 3.5)], spin);
     p.mesh('bolt', [Kit.at(Kit.hex(0.06, 0.05, 'z'), 0, 0, 3.72)], spin);

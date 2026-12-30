@@ -1,6 +1,7 @@
 import { Path, Shape } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { slipper } from '../../../motion/piston';
 import type { Vec2 } from '../../../types';
 import { dims } from '../dims';
 import type { TankMoving } from '../moving';
@@ -41,22 +42,8 @@ export function pistons(p: Part, moving: TankMoving): void {
     ],
     28,
   );
-  const [open, wall] = [0.82, 0.35];
-  const skirt = new Shape();
-  const inside = new Path();
-  skirt.absarc(0, 0, R - 0.003, -open, open, false);
-  skirt.lineTo(0.18, 0.24);
-  skirt.lineTo(-0.18, 0.24);
-  skirt.absarc(0, 0, R - 0.003, Math.PI - open, Math.PI + open, false);
-  skirt.lineTo(-0.18, -0.24);
-  skirt.lineTo(0.18, -0.24);
-  inside.absarc(0, 0, wall, -0.6, 0.6, false);
-  inside.lineTo(0.13, 0.13);
-  inside.lineTo(-0.13, 0.13);
-  inside.absarc(0, 0, wall, Math.PI - 0.6, Math.PI + 0.6, false);
-  inside.lineTo(-0.13, -0.13);
-  inside.lineTo(0.13, -0.13);
-  skirt.holes.push(inside);
+  const skirt = slipper(new Shape(), R - 0.003, 0.82, [0.18, 0.24]);
+  skirt.holes.push(slipper(new Path(), 0.35, 0.6, [0.13, 0.13]));
   moving.piston = p.instanced(
     {
       piston: [

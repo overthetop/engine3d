@@ -15,10 +15,7 @@ export function connectors(p: Part): void {
   p.add('orange', Kit.at(Kit.box(0.12, 0.36, 0.1, 0.02), X + 0.2, Y + 0.04, -0.75)); // latch
   for (const dy of [-0.16, 0.16])
     for (const dz of [-0.32, 0.32])
-      p.add(
-        'zinc',
-        Kit.bolt(0.024, 0.03).map((g) => Kit.at(g, X + 0.065, Y + dy, -0.75 + dz, 0, 0, -Math.PI / 2)),
-      );
+      p.add('zinc', Kit.boltAt(0.024, 0.03, X + 0.065, Y + dy, -0.75 + dz, 0, 0, -Math.PI / 2));
   // The front cable bends farther out, so that both run side by side
   for (const [dz, reach] of [
     [-0.15, 0.62],

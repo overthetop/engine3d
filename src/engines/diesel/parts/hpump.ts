@@ -19,10 +19,7 @@ export function hpump(p: Part): void {
     [-0.18, -0.13],
     [0.18, -0.13],
   ])
-    p.add(
-      'zinc',
-      Kit.bolt(0.028, 0.04).map((g) => Kit.at(g, x + a, 3.55 + b, -2.275, -Math.PI / 2)),
-    );
+    p.add('zinc', Kit.boltAt(0.028, 0.04, x + a, 3.55 + b, -2.275, -Math.PI / 2));
   p.add(
     'satin',
     Kit.at(

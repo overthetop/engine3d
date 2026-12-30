@@ -4,6 +4,7 @@ import * as Kit from '../../../modeling/kit';
 import type { VTwinMoving } from '../moving';
 import { dims } from '../dims';
 import type { Part } from '../../../modeling/part';
+import { slipper } from '../../../motion/piston';
 
 /** Pistons, origin at the pin. */
 export function pistons(p: Part, moving: VTwinMoving): void {
@@ -30,25 +31,8 @@ export function pistons(p: Part, moving: VTwinMoving): void {
     ],
     60,
   );
-  const a0 = 0.8;
-  const a1 = 0.66;
-  const Ri = 0.42;
-  const skirt = new Shape();
-  const inner = new Path();
-  skirt.moveTo(Math.cos(a0) * R, -Math.sin(a0) * R);
-  skirt.absarc(0, 0, R - 0.003, -a0, a0, false);
-  skirt.lineTo(0.2, 0.26);
-  skirt.lineTo(-0.2, 0.26);
-  skirt.absarc(0, 0, R - 0.003, Math.PI - a0, Math.PI + a0, false);
-  skirt.lineTo(-0.2, -0.26);
-  skirt.lineTo(0.2, -0.26);
-  inner.absarc(0, 0, Ri, -a1, a1, false);
-  inner.lineTo(0.15, 0.17);
-  inner.lineTo(-0.15, 0.17);
-  inner.absarc(0, 0, Ri, Math.PI - a1, Math.PI + a1, false);
-  inner.lineTo(-0.15, -0.17);
-  inner.lineTo(0.15, -0.17);
-  skirt.holes.push(inner);
+  const skirt = slipper(new Shape(), R - 0.003, 0.8, [0.2, 0.26]);
+  skirt.holes.push(slipper(new Path(), 0.42, 0.66, [0.15, 0.17]));
   const pad = [1, -1].map((s) => {
     const q = new Shape();
     const m = s > 0 ? 0 : Math.PI;

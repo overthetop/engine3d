@@ -4,7 +4,7 @@ import type { Part } from '../../../modeling/part';
 import type { Vec2 } from '../../../types';
 import { dims } from '../dims';
 import type { ElectricMoving } from '../moving';
-import { bevelGear, boltsOn, helicalGear, rollerBearing, spinner } from '../shapes';
+import { bevelGear, boltsOn, helicalGear, rollerBearing } from '../shapes';
 
 /** Side gears turn the wheels, and the small gears between them let one wheel run ahead of the other. */
 const SIDE = { teeth: 14, r: 0.293 };
@@ -13,7 +13,7 @@ const SMALL = { teeth: 10, r: 0.209 };
 /** Differential with the large final gear bolted to it. */
 export function differential(p: Part, moving: ElectricMoving): void {
   const { axle, gears, gearZ, diffZ } = dims;
-  const group = (moving.differential = spinner(p, axle));
+  const group = (moving.differential = p.addGroup(...axle));
   p.mesh('steel', [Kit.at(helicalGear(gears.finalWheel, 0.42, -18, 0.89), 0, 0, gearZ[1])], group);
   const web = Kit.hole(Kit.poly(Kit.circle(96, 0.9)), 0, 0, 0.5);
   for (const [x, y] of Kit.circle(12, 0.6)) Kit.hole(web, x, y, 0.03);

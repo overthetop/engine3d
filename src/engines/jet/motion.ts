@@ -14,6 +14,7 @@ import type { TextKey } from '../../i18n/types';
 import { wrap } from '../../math';
 import type { Assembly } from '../../modeling/assembly';
 import type { Motion, MotionEffect, MotionState } from '../../motion/types';
+import { shinesThrough } from '../../motion/xray';
 import type { Vec2 } from '../../types';
 import { radiusAlong } from './dims';
 import { FLAME_R } from './parts/combustor';
@@ -123,9 +124,10 @@ function createEffect(assembly: Assembly): MotionEffect {
     air.setColorAt(i, bypass ? color.set(HEAT[0][1]) : heatAt(at, color, next));
   };
 
-  const update = ({ phase, explode, running }: MotionState) => {
-    object.visible = running && explode < 0.02 && housing !== undefined && housing.ghost > 0.4;
+  const update = (state: MotionState) => {
+    object.visible = shinesThrough(housing, state);
     if (!object.visible) return;
+    const { phase } = state;
     for (let i = 0; i < air.count; i++) place(i, phase);
     air.instanceMatrix.needsUpdate = true;
     if (air.instanceColor) air.instanceColor.needsUpdate = true;

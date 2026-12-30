@@ -1,9 +1,5 @@
-import { existsSync } from 'node:fs';
 import { defineConfig } from '@playwright/test';
-
-// Use a Chromium that is already on this machine, if there is one
-const installed = '/opt/pw-browsers/chromium';
-const executablePath = existsSync(installed) ? installed : undefined;
+import { executablePath, SOFTWARE_GL } from './tests/browser.ts';
 
 /** Build and serve the page. With PREBUILT=1 the folder is already there. */
 const server = (port: number, mode: string) => ({
@@ -25,10 +21,7 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:4173/',
     screenshot: 'only-on-failure',
-    launchOptions: {
-      executablePath,
-      args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
-    },
+    launchOptions: { executablePath, args: SOFTWARE_GL },
   },
   webServer: [
     server(4173, '--mode test'), // readable code for the coverage report, and the engine that only the tests use

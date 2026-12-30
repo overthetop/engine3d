@@ -4,14 +4,14 @@ import type { Part } from '../../../modeling/part';
 import type { Vec2 } from '../../../types';
 import { dims } from '../dims';
 import type { ElectricMoving } from '../moving';
-import { helicalGear, rollerBearing, spinner } from '../shapes';
+import { helicalGear, rollerBearing } from '../shapes';
 
 export const LOCK = { z: -1.84, r: 0.4, slots: 10 } as const;
 
 /** Counter shaft: the large gear takes the rotor's speed, the small one passes it on to the axle. */
 export function reduction(p: Part, moving: ElectricMoving): void {
   const { idler, gears, gearZ } = dims;
-  const group = (moving.idler = spinner(p, idler));
+  const group = (moving.idler = p.addGroup(...idler));
   const { wheel, finalPinion } = gears;
   p.mesh('steel', [
     Kit.at(helicalGear(wheel, 0.34, 22, 0.575), 0, 0, gearZ[0]),

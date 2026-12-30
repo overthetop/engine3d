@@ -2,7 +2,8 @@ import { Matrix4 } from 'three';
 import { describe, expect, it } from 'vitest';
 import type { EngineText } from '../../src/engines/types';
 import type { Translate } from '../../src/i18n/types';
-import { crankAt, type FourStrokeDims, lift, sinceFiring, strokeOf, valveLift } from '../../src/motion/four-stroke';
+import { crankAt } from '../../src/motion/crank';
+import { type FourStrokeDims, lift, sinceFiring, strokeOf, valveLift } from '../../src/motion/four-stroke';
 import { fourStroke } from '../../src/motion/four-stroke-motion';
 
 const dims: FourStrokeDims = {
