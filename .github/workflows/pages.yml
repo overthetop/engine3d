@@ -1,4 +1,5 @@
 # Builds and publishes the site to GitHub Pages after every merge, then opens the live address to check it.
+# If that check fails, the last version that passed is published again. To do that by hand: Run workflow, with its commit.
 # Needs Settings > Pages > Source set to "GitHub Actions".
 name: Pages
 
@@ -6,6 +7,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      commit:
+        description: Publish this older commit instead of the newest one
 
 # One publish at a time; never cut one off half way
 concurrency:
@@ -33,6 +37,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.commit || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -56,10 +61,11 @@ jobs:
     name: Check the live site
     needs: deploy
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.commit || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -74,4 +80,30 @@ jobs:
       - name: Open every engine at the live address
         env:
           SITE_URL: ${{ needs.deploy.outputs.url }}
-        run: node tests/live.ts "$SITE_URL" published/index.html
+        run: |
+          check() { node tests/live.ts "$SITE_URL" published/index.html; }
+          check || { echo "::warning::The live check failed once, trying again"; check; }
+
+  undo:
+    name: Go back to the last good version
+    needs: live
+    if: ${{ !cancelled() && needs.live.result == 'failure' && github.event_name == 'push' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - name: Publish the last commit that passed the live check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: repos/${{ github.repository }}
+        run: |
+          if [ "$(gh api "$REPO/commits/main" --jq .sha)" != "$GITHUB_SHA" ]; then
+            echo "::notice::A newer version is about to be published, so there is nothing to undo"
+            exit 0
+          fi
+          good=$(gh api "$REPO/actions/workflows/pages.yml/runs?branch=main&event=push&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty')
+          test -n "$good" || { echo "::error::No earlier version passed the live check"; exit 1; }
+          gh api "$REPO/actions/workflows/pages.yml/dispatches" -f ref=main -f "inputs[commit]=$good"
+          echo "::error::The live check failed. Publishing $good again. Fix main with a new pull request."

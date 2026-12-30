@@ -248,6 +248,8 @@ Common faults: floating or intersecting parts, a selected part hidden behind oth
 
 1. Run `npm run check` and the tests you touched while working, then all of `npm test`.
 2. After changes to geometry, shaders or rendering, run `npm run bench` and update the README figures.
-3. Work on a branch and open a pull request into `main`. The `CI` check must pass, and the owner merges. Merging publishes the site and checks the live address.
+3. Work on a branch and open a pull request into `main`. The `CI` check must pass. Merging publishes the site and checks the live address; if that check fails, the last good version is published again, and `main` needs a fix.
+   - **Pull requests of the owner** are approved by the `Approve` workflow. Turn on auto-merge (squash), and GitHub merges when `CI` passes.
+   - **Pull requests of anybody else** need the owner's approval.
 4. Never force-push `main`, and keep secrets and personal email addresses out of the repository.
 5. Keep this file true. If a change makes a line here wrong, fix the line in the same pull request.
