@@ -1,5 +1,7 @@
 import * as Kit from '../../../modeling/kit';
+import type { Group } from 'three';
 import type { Part } from '../../../modeling/part';
+import { hiddenGroup } from '../moving';
 import { type Around, block, boss, mm, outward, pipe, point } from '../shapes';
 import { CASE_R, NOZZLE_ANGLES } from './combcase';
 
@@ -8,7 +10,8 @@ const RAIL = CASE_R + 46;
 
 /** Twenty fuel nozzles with the rail that feeds them, and the two igniters. */
 export function fuel(p: Part): void {
-  for (const angle of NOZZLE_ANGLES) addNozzle(p, angle);
+  const inside = hiddenGroup(p);
+  for (const angle of NOZZLE_ANGLES) addNozzle(p, angle, inside);
   // The rail runs in front of the nozzles, in two halves with a gap at the top
   const rail = (from: number, to: number): Around[] =>
     Array.from({ length: 12 }, (_, i) => [1436, from + ((to - from) * i) / 11, RAIL]);
@@ -21,7 +24,7 @@ export function fuel(p: Part): void {
   p.anchors.push(point([1476, 81, PAD + 20]));
 }
 
-function addNozzle(p: Part, angle: number): void {
+function addNozzle(p: Part, angle: number, inside: Group): void {
   const place: Around = [1476, angle, 0];
   const put = (finish: Parameters<Part['add']>[0], ...pieces: Parameters<typeof outward>[0][]) =>
     p.add(
@@ -32,15 +35,14 @@ function addNozzle(p: Part, angle: number): void {
     'steel',
     Kit.at(block(42, 8, 34), 0, mm(PAD + 4), 0),
     Kit.at(Kit.cyl(mm(12), mm(26), 'y', 14), 0, mm(PAD + 19), 0),
-    Kit.at(Kit.cyl(mm(8.5), mm(PAD - 336), 'y', 12), 0, mm((PAD + 336) / 2), 0),
   );
   put('zinc', Kit.at(Kit.hex(mm(13), mm(9)), 0, mm(PAD + 30), 0));
   put('bolt', ...[-1, 1].map((x) => Kit.at(Kit.hex(mm(4.5), mm(6)), mm(x * 15.5), mm(PAD + 11), 0)));
-  // Tip, turned toward the flame
-  put(
-    'nickel',
-    Kit.at(Kit.lathe([[0, 0], [mm(10), 0], [mm(12), mm(8)], [mm(12), mm(26)], [mm(7), mm(34)], [0, mm(34)]], 14, 'z'), 0, mm(336), mm(12), Math.PI), // prettier-ignore
-  );
+  // Stem, and tip turned toward the flame
+  const stem = Kit.at(Kit.cyl(mm(8.5), mm(PAD - 336), 'y', 12), 0, mm((PAD + 336) / 2), 0);
+  p.mesh('steel', [outward(stem, place)], inside);
+  const tip = Kit.at(Kit.lathe([[0, 0], [mm(10), 0], [mm(12), mm(8)], [mm(12), mm(26)], [mm(7), mm(34)], [0, mm(34)]], 14, 'z'), 0, mm(336), mm(12), Math.PI); // prettier-ignore
+  p.mesh('nickel', [outward(tip, place)], inside);
   p.add('steel', pipe([[1476, angle, PAD + 36], [1470, angle, PAD + 44], [1450, angle, PAD + 46], [1436, angle, RAIL]], 4.5, 8)); // prettier-ignore
 }
 

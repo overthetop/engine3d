@@ -2,6 +2,7 @@ import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import type { Vec2 } from '../../../types';
 import { LPT_BLADES, LPT_TIP, LPT_VANES, radiusAlong } from '../dims';
+import { hiddenGroup } from '../moving';
 import { type Around, blades, block, bolts, boss, mm, outward, pipe, point, rib, ring, turned, zAt } from '../shapes';
 
 const WALL = 16;
@@ -17,14 +18,19 @@ export function lptcase(p: Part): void {
   p.add('nickel', turned([[1754, 430], [1765, 430], ...line, [2241, 596], [2253, 596], [2253, 566], ...inner, [1754, 408], [1754, 430]], 112)); // prettier-ignore
   // Duct from the front turbine out to the larger rear one
   p.add('coating', turned([[1755, 366], [1800, 436], [1800, 432], [1755, 362], [1755, 366]], 88), turned([[1755, 312], [1800, 345], [1800, 340], [1755, 306], [1755, 312]], 88)); // prettier-ignore
+  const inside = hiddenGroup(p);
   LPT_VANES.forEach((row, i) => {
-    p.add(i ? 'nickel' : 'coating', blades(row, { root: [-30, -58], tip: [-10, -60], thickness: 0.16 }, 0, 4));
+    p.mesh(
+      i ? 'nickel' : 'coating',
+      blades(row, { root: [-30, -58], tip: [-10, -60], thickness: 0.16 }, 0, 4),
+      i < 3 ? inside : p.content,
+    );
     const { from, to, hub } = row;
-    p.add('nickel', ring(from - 2, to + 2, hub - 5, hub + 1, 88));
-    p.add('nickel', turned([[from, outside(from) - 6], [to, outside(to) - 6], [to, radiusAlong(LPT_TIP, to)], [from, radiusAlong(LPT_TIP, from)], [from, outside(from) - 6]], 88)); // prettier-ignore
+    p.mesh('nickel', [ring(from - 2, to + 2, hub - 5, hub + 1, 88)], inside);
+    p.mesh('nickel', [turned([[from, outside(from) - 6], [to, outside(to) - 6], [to, radiusAlong(LPT_TIP, to)], [from, radiusAlong(LPT_TIP, from)], [from, outside(from) - 6]], 88)], inside); // prettier-ignore
   });
   // Honeycomb rings that the blade tips run against
-  for (const { from, to, tip } of LPT_BLADES) p.add('filter', ring(from - 2, to + 2, tip + 2, tip + 9, 88));
+  for (const { from, to, tip } of LPT_BLADES) p.mesh('filter', [ring(from - 2, to + 2, tip + 2, tip + 9, 88)], inside);
   for (const s of [1902, 2008, 2116]) p.add('nickel', rib(s - 3, s + 3, outside(s) - 3, outside(s) + 9, 88));
   addCooling(p);
   addProbes(p);

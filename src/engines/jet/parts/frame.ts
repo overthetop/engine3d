@@ -3,6 +3,7 @@ import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import type { Vec2 } from '../../../types';
 import { dims } from '../dims';
+import { hiddenGroup } from '../moving';
 import { around, blade, blades, bolts, boss, mm, outward, point, rib, ring, shell, turned } from '../shapes';
 
 const { coreCowlR, ductR } = dims;
@@ -91,14 +92,15 @@ function addStruts(p: Part): void {
 
 /** Cones that carry the bearings of both shafts. */
 function addBearings(p: Part): void {
-  p.add(
-    'case',
+  const inside = hiddenGroup(p);
+  const cones = [
     shell([[620, 330], [560, 226], [470, 132], [436, 112]], -7, 72), // prettier-ignore
     shell([[770, 250], [790, 160], [842, 112]], -7, 72), // prettier-ignore
-  );
-  p.add('steel', ring(426, 456, 98, 113, 64), ring(842, 868, 98, 114, 64));
-  p.add('bronze', ring(432, 450, 80, 98, 64));
-  p.add('bolt', bolts(20, [444, 120], 5, 8, 'front'));
+  ];
+  p.mesh('case', cones, inside);
+  p.mesh('steel', [ring(426, 456, 98, 113, 64), ring(842, 868, 98, 114, 64)], inside);
+  p.mesh('bronze', [ring(432, 450, 80, 98, 64)], inside);
+  p.mesh('bolt', bolts(20, [444, 120], 5, 8, 'front'), inside);
 }
 
 /** Where the engine hangs from the wing: a yoke on top of the hub, and pads on the ring. */

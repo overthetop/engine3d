@@ -58,6 +58,8 @@ export class Part {
   /** Points that name labels and guide lines attach to. Every part needs at least one. */
   readonly anchors: Vec3[] = [];
   readonly meshes: (PartMesh | PartInstances)[] = [];
+  /** Pieces deep inside a visible part. Like internal parts, they are not drawn while the engine is closed. */
+  readonly hidden: Object3D[] = [];
   readonly materials: MeshStandardMaterial[] = [];
   readonly uniforms: PartUniforms;
 

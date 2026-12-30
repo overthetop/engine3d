@@ -75,7 +75,7 @@ export const catalog = [
     explode: { direction: [0, 0, -1], distance: 0.95, stage: 0.02 },
     pivot: [0, 0, 0.3],
     view: [62, 14],
-    hiddenBy: ['hpccase', 'bleed', 'frame', 'fancase', 'combcase', 'fuel', 'oil', 'ecu'],
+    hiddenBy: ['hpccase', 'bleed', 'frame', 'fancase', 'combcase', 'fuel', 'shaft', 'oil', 'ecu'],
     clear: ['hpccase', 'frame', 'shaft'],
   },
   {

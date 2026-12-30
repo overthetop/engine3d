@@ -3,7 +3,7 @@ import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import type { Vec2 } from '../../../types';
 import { HPC_BLADES, HPC_TIP, HPC_VANES, radiusAlong } from '../dims';
-import { type JetMoving, movingGroup } from '../moving';
+import { hiddenGroup, type JetMoving, movingGroup } from '../moving';
 import {
   around,
   type Bend,
@@ -30,8 +30,10 @@ const RIBS = [1190, 1228, 1272, 1312, 1350];
 /** Compressor case, split along the middle, with the fixed and the variable vanes. */
 export function hpccase(p: Part, moving: JetMoving): void {
   const sides = (moving.cases = [movingGroup(p), movingGroup(p)]);
-  const add = (finish: Parameters<Part['mesh']>[0], ...pieces: (BufferGeometry | BufferGeometry[])[]) =>
-    halves(pieces.flat()).forEach((half, i) => p.mesh(finish, half, sides[i]));
+  const add: Add = (finish, ...pieces) => halves(pieces.flat()).forEach((half, i) => p.mesh(finish, half, sides[i]));
+  const hidden = sides.map((side) => hiddenGroup(p, side));
+  const addInside: Add = (finish, ...pieces) =>
+    halves(pieces.flat()).forEach((half, i) => p.mesh(finish, half, hidden[i]));
 
   const inner = HPC_TIP.filter(([s]) => s > 890 && s < 1400);
   const line: readonly Vec2[] = [[899, 269], ...inner, [1392, 236.3]];
@@ -43,10 +45,10 @@ export function hpccase(p: Part, moving: JetMoving): void {
   );
   HPC_VANES.forEach((row, i) => {
     const bend: Bend = i ? { root: [-46, -12], tip: [-40, -12] } : { root: [0, 14], tip: [0, 14] };
-    add(i < 5 ? 'satin' : 'nickel', blades(row, { ...bend, thickness: 0.1 }, 0, 3));
-    if (i) add('nickel', rib(row.from - 1, row.to + 1, row.hub - 4, row.hub + 1, 64));
+    addInside(i < 5 ? 'satin' : 'nickel', blades(row, { ...bend, thickness: 0.1 }, 0, 3));
+    if (i) addInside('nickel', rib(row.from - 1, row.to + 1, row.hub - 4, row.hub + 1, 64));
   });
-  for (const { from, to, tip } of HPC_BLADES) add('filter', ring(from - 1.5, to + 1.5, tip - 0.5, tip + 3, 72));
+  for (const { from, to, tip } of HPC_BLADES) addInside('filter', ring(from - 1.5, to + 1.5, tip - 0.5, tip + 3, 72));
 
   addSplitLine(add);
   for (let i = 0; i < VARIABLE; i++) addLevers(add, i);

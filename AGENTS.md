@@ -118,7 +118,7 @@ Interface text is in `src/i18n/ui/`, engine text in `src/engines/<id>/text/`. En
 
 ## Adding an engine
 
-Use one lowercase id everywhere, such as `boxer`. Closest example for a piston engine: `src/engines/vtwin`; for one with blades and shafts: `src/engines/jet`. Smallest complete example, without cylinders: `tests/fixtures/motor`.
+Use one lowercase id everywhere, such as `boxer`. Closest example for a piston engine: `src/engines/vtwin`, or `src/engines/tank` for one with many cylinders; for one with shafts and blades: `src/engines/jet`. Smallest complete example, without cylinders: `tests/fixtures/motor`.
 
 ### 1. Research and fix the numbers
 
@@ -173,6 +173,7 @@ Each file in `parts/` exports a function `(p, moving)`:
 - `p.addBank(c, finish, ...)` for pieces that belong to one cylinder bank.
 - `p.instanced({ finish: [...] }, count)` for repeated pieces that move, such as pistons, valves and springs.
 - `p.label(text, w, h, place)` for casting marks and stickers. Each costs a draw call, so use a few.
+- `p.hidden.push(group)` for pieces deep inside a part that is itself visible, such as vanes inside a case. Like `internal` parts, they are not drawn while the engine is closed.
 - `p.anchors` for the points that name labels attach to. Every part needs at least one.
 
 ### 5. Make it move
@@ -182,7 +183,7 @@ Each file in `parts/` exports a function `(p, moving)`:
 
 ### 6. Level of detail
 
-Match the existing engines. They have 19 to 25 parts, at about 350k to 445k triangles.
+Match the existing engines. They have 19 to 27 parts, at 350k to 450k triangles. All parts count, hidden ones too, so an engine with many cylinders needs few segments on each repeated piece.
 
 - **All main systems:** housings, rotating parts, top end, valve drive, fuel or ignition, intake, exhaust, lubrication, starting and drive.
 - **Real shapes:** pistons with ring grooves and pin bosses, rods with split caps and bolts, crank webs with counterweights, coils on springs, teeth on gears. Never a bare box or cylinder.
@@ -195,10 +196,10 @@ Match the existing engines. They have 19 to 25 parts, at about 350k to 445k tria
 
 **Budget per engine** (enforced by the tests, in `tests/engines/expected.ts`):
 
-| State                | Draw calls              | Triangles |
-| -------------------- | ----------------------- | --------- |
-| At rest              | ≤ 160 (today 71–83)     | ≤ 450k    |
-| Moving, with shadows | ≤ 260 (today about 163) | –         |
+| State                | Draw calls            | Triangles |
+| -------------------- | --------------------- | --------- |
+| At rest              | ≤ 160 (today 71–95)   | ≤ 450k    |
+| Moving, with shadows | ≤ 260 (today 162–229) | –         |
 
 If you exceed it, merge more and cut hidden detail. Do not raise the limit.
 

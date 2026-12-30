@@ -54,6 +54,8 @@ export const FINISHES = {
   porcelain: { color: 0xf1efe9, metalness: 0.0, roughness: 0.2 },
   copperwire: { color: 0xb8622e, metalness: 1.0, roughness: 0.38, brush: 1.6, wear: 0.6 },
   red: { color: 0xb3261c, metalness: 0.0, roughness: 0.45, wear: 0.4 },
+  // Tank finishes
+  olive: { color: 0x5c6142, metalness: 0.12, roughness: 0.56, grain: 0.55, wear: 0.9 },
   // Jet engine finishes
   skin: { color: 0xa9afb3, metalness: 0.78, roughness: 0.42, brush: 0.12, wear: 0.7 },
   titanium: { color: 0x8b8984, metalness: 0.92, roughness: 0.31, brush: 0.3, wear: 0.4 },
