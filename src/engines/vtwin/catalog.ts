@@ -1,4 +1,5 @@
-import type { EngineText, PartDefinition } from '../types';
+import type { PartDefinition, WiredText } from '../types';
+import type { VTwinDevice } from './wiring';
 
 /** Every part of the V-twin, in the order of the parts list. PartDefinition explains the fields. */
 export const catalog = [
@@ -179,7 +180,15 @@ export const catalog = [
     view: [-34, 20],
     hiddenBy: [],
   },
+  {
+    id: 'harness',
+    subsystem: 'fuel',
+    explode: { direction: [0.82, 0.25, -0.57], distance: 4.3, stage: 0.05 },
+    pivot: [0, 1.5, -0.7],
+    view: [215, 20],
+    hiddenBy: [],
+  },
 ] as const satisfies readonly PartDefinition[];
 
 export type VTwinPart = (typeof catalog)[number]['id'];
-export type VTwinText = EngineText<VTwinPart>;
+export type VTwinText = WiredText<VTwinPart, VTwinDevice>;

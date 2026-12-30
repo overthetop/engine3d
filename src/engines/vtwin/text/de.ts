@@ -1,4 +1,5 @@
 import type { VTwinText } from '../catalog';
+import { wiring } from './wiring/de';
 
 const text: VTwinText = {
   name: 'Luftgekühlter V2',
@@ -266,7 +267,24 @@ const text: VTwinText = {
         ['Kratzen beim Anlassen', 'verschlissene Zähne an Ritzel oder Kranz.'],
       ],
     },
+    harness: {
+      name: 'Motorkabelbaum',
+      material: 'Kupferleitungen, Wellrohr aus Kunststoff, abgedichtete Stecker',
+      what: 'Das Leitungsbündel, das das Motorsteuergerät mit allen Sensoren und Aktoren verbindet. Ein Arm steigt zwischen den Zylindern zur Drosselklappe auf, einer läuft nach hinten zum Getriebe und einer hinab zum Kurbelgehäuse.',
+      purpose:
+        'Er führt Signale von wenigen Volt in die eine Richtung und Befehle in die andere. Wellrohr und Schellen halten die Leitungen von heißen Rippen, Auspuffrohren und Primärtrieb fern und verhindern, dass Vibrationen sie durchscheuern.',
+      note: 'Am Motorrad lässt sich wenig verstecken, deshalb folgt der Kabelbaum dem V und den Gehäusekanten. Der Diesel braucht mehr Stromkreise, für Glühkerzen, Raildruckregelung und Abgasrückführung.',
+      wear: [
+        ['Ein Fehler, der mit den Vibrationen kommt und geht', 'durchgescheuerte Leitung oder loser Pin im Stecker.'],
+        ['Mehrere Sensoren fallen zugleich aus', 'gemeinsame Versorgung oder Masse unterbrochen.'],
+        [
+          'Grüner Belag auf den Pins',
+          'Wasser ist durch eine beschädigte Steckerdichtung gelangt, oft nach dem Hochdruckreiniger.',
+        ],
+      ],
+    },
   },
+  wiring,
 };
 
 export default text;
