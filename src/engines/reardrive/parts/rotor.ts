@@ -12,13 +12,13 @@ const POLES = polePairs * 2;
 export function rotor(p: Part, moving: RearDriveMoving): void {
   moving.rotor = p.addGroup();
   const stacks = SEGMENTS.map(({ z, length, skew }) =>
-    Kit.at(Kit.ext(sheet(), length - 0.004, { bevel: 0.003, curve: 20 }), 0, 0, z, 0, 0, skew),
+    Kit.at(Kit.ext(sheet(), length - 0.004, { bevel: 0.003, curve: 14 }), 0, 0, z, 0, 0, skew),
   );
   p.mesh('satin', stacks, moving.rotor);
   // Lines between the sheets, a hair above the core
   const lines = Array.from({ length: 28 }, (_, i) => {
     const z = ((i + 0.5) / 28 - 0.5) * dims.stackZ * 2;
-    return Kit.lathe([[rotorR + 0.0004, z - 0.004], [rotorR + 0.0004, z + 0.004]], 90, 'z'); // prettier-ignore
+    return Kit.lathe([[rotorR + 0.0004, z - 0.004], [rotorR + 0.0004, z + 0.004]], 72, 'z'); // prettier-ignore
   });
   p.mesh('forged', lines, moving.rotor);
   p.anchors.push([-0.5, 0.5, 0], [0, 0.6, 0.66]);

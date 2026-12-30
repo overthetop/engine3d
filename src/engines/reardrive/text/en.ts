@@ -1,4 +1,5 @@
 import type { RearDriveText } from '../catalog';
+import { wiring } from './wiring/en';
 
 const text: RearDriveText = {
   name: 'Tesla Rear Drive Unit',
@@ -353,7 +354,21 @@ const text: RearDriveText = {
         ['Gurgling after a repair', 'air was left in the circuit.'],
       ],
     },
+    harness: {
+      name: 'Drive Wiring Harness',
+      material: 'Copper wires, ribbed plastic conduit, sealed plugs',
+      what: 'The bundle of thin wires that joins the inverter with the sensors, the oil pump and the car. It starts at the black plug on top of the inverter, runs along the motor to its end cover, and passes under it to the pump.',
+      purpose:
+        'It carries signals and 12 V, never high voltage. The thick orange cables have a way of their own, because their fast-changing current would disturb the weak signals. Conduit keeps the wires clear of edges and hot metal.',
+      note: 'There are only a few outside wires, because the current, voltage and module sensors sit right beside the control board. The diesel on this page needs a much larger harness for its injectors and exhaust.',
+      wear: [
+        ['Drive drops out over bumps', 'a chafed wire or a loose pin, often at the position sensor.'],
+        ['Several sensors failing at once', 'a broken shared ground wire, or water in the black plug.'],
+        ['Green crust on the pins', 'water has passed a damaged plug seal.'],
+      ],
+    },
   },
+  wiring,
 };
 
 export default text;

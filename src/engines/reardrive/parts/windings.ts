@@ -42,7 +42,7 @@ export function windings(p: Part): void {
   for (const side of [-1, 1]) {
     // Filling, so that nobody looks through the bundle
     const z = side * (OUT + 0.15);
-    p.add('copperwire', Kit.at(Kit.torus(0.905, 0.075, 'z', 72, 8), 0, 0, z));
+    p.add('copperwire', Kit.at(Kit.torus(0.905, 0.075, 'z', 48, 6), 0, 0, z));
     for (let i = 0; i < slots / 2; i++) p.add('filter', cord((i * 2 + 0.5) * SLOT_ANGLE, side));
   }
   leads(p);
@@ -66,7 +66,7 @@ function coilEnd(slot: number, side: number): BufferGeometry[] {
         side * (OUT + h * lift + dz * h + loose),
       );
     });
-    return Kit.tube(points, 0.0125, 10, 4);
+    return Kit.tube(points, 0.0125, 8, 4);
   });
 }
 
@@ -77,7 +77,7 @@ function cord(a: number, side: number): BufferGeometry {
     const r = 0.9 + Math.cos(t) * 0.1;
     return polar(r, a + 0.05 * Math.sin(t), side * (OUT + 0.17 + Math.sin(t) * 0.165));
   });
-  return Kit.tube(points, 0.008, 12, 4);
+  return Kit.tube(points, 0.008, 10, 4);
 }
 
 /** Insulating paper that shows a little at each end of a slot. */
