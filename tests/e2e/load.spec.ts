@@ -4,6 +4,21 @@ import { expect, test } from './fixtures';
 /** The page exactly as it is published. */
 const PUBLISHED = 'http://localhost:4174/';
 
+test('the published code is obfuscated and does not come with its source', async ({ request }) => {
+  const read = async (path: string) => (await request.get(PUBLISHED + path)).text();
+  const scripts = new Set((await read('')).match(/assets\/[\w-]+\.js/g));
+  for (const script of scripts) {
+    for (const [, name] of (await read(script)).matchAll(/([\w-]+\.js)\b/g)) scripts.add(`assets/${name}`);
+  }
+  expect(scripts.size, 'the app, and every engine in every language').toBeGreaterThan(40);
+  for (const script of scripts) {
+    const code = await read(script);
+    expect(code, script).not.toContain('sourceMappingURL');
+    // Names that the app and the engines use
+    expect(code, script).not.toMatch(/setExplode|assembledPos|addBank/);
+  }
+});
+
 for (const [engine, { title, parts }] of Object.entries(EXPECTED)) {
   test(`${engine}: the published page opens from its link without errors`, async ({ page }) => {
     const errors: string[] = [];

@@ -34,6 +34,7 @@
     "@types/three": "0.180.0",
     "@vitest/coverage-v8": "5.1.2",
     "ast-v8-to-istanbul": "1.1.1",
+    "javascript-obfuscator": "5.12.3",
     "jsdom": "31.3.0",
     "oxlint": "1.100.0",
     "oxlint-tsgolint": "7.1.2000",
@@ -41,5 +42,10 @@
     "typescript": "7.1.2",
     "vite": "8.4.6",
     "vitest": "5.1.2"
+  },
+  "overrides": {
+    "javascript-obfuscator": {
+      "minimatch": "11.0.31"
+    }
   }
 }
