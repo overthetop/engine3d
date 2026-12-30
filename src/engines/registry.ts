@@ -1,6 +1,7 @@
 import { diesel } from './diesel/entry';
+import { jet } from './jet/entry';
 import type { EngineEntry } from './types';
 import { vtwin } from './vtwin/entry';
 
 /** Every engine on the page, in the order of the menu. The first one opens by default. */
-export const ENGINES: readonly EngineEntry[] = [diesel, vtwin];
+export const ENGINES: readonly EngineEntry[] = [diesel, vtwin, jet];

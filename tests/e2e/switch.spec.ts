@@ -33,14 +33,14 @@ test('switching engines starts clean and builds each one once', async ({ open })
   const view = await open({});
   const { page } = view;
   expect(await view.run((app) => app.assembly.engine.id)).toBe('diesel'); // the first one is the default
-  for (const to of ['vtwin', 'diesel', 'vtwin', 'diesel']) {
+  for (const to of ['vtwin', 'jet', 'diesel', 'vtwin', 'jet', 'diesel']) {
     await page.locator('[data-preset="100"]').click();
     await page.keyboard.press('7');
     await page.keyboard.press('4');
     await view.choose(to);
     await expectFresh(view, to);
   }
-  expect(await view.run((app) => app.library.built)).toBe(2);
+  expect(await view.run((app) => app.library.built)).toBe(3);
   await page.keyboard.press('e');
   await expectFresh(view, 'vtwin');
 });

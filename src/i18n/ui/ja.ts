@@ -3,7 +3,8 @@ import type { UiText } from '../types';
 export const ja: UiText = {
   app: 'エンジン図解',
   titleSuffix: '3D分解ビュー',
-  description: '直列4気筒ターボディーゼルとバイク用Vツインガソリンエンジンを、3Dで部品ごとに分解できます。',
+  description:
+    '直列4気筒ターボディーゼル、バイク用Vツインガソリンエンジン、ジェット機用ターボファンエンジンを、3Dで部品ごとに分解できます。',
   language: '言語',
   stage: '操作できる3Dエンジン',
   canvas:
@@ -52,6 +53,13 @@ export const ja: UiText = {
   intake: '吸気',
   compression: '圧縮',
   fourStrokes: '4つの行程、クランク2回転',
+  fan: 'ファン',
+  bypassAir: 'バイパス空気',
+  compressor: '圧縮機',
+  combustor: '燃焼器',
+  exhaustGas: '排気ガス',
+  airPath: '空気の流れ',
+  celsius: '{n} °C',
   lookAround: '見てみましょう',
   whatItIs: 'どんな部品か',
   purpose: '役割と力の流れ',

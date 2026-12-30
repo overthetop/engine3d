@@ -30,7 +30,7 @@ for (const engine of Object.keys(EXPECTED)) {
       await view.page.locator('#openDrawer').click();
       await check('with the inspector open and the engine running');
       await view.page.locator('#btnCycle').click();
-      await view.run((app) => app.select('crank'));
+      await view.run((app) => app.select(app.assembly.engine.heroes[1]));
       await view.idle();
       await check('with a part selected');
     });

@@ -2,7 +2,8 @@
 export const en = {
   app: 'Engine Inspector',
   titleSuffix: '3D Exploded Inspector',
-  description: 'Take apart a turbo-diesel inline-4 and a gasoline motorcycle V-twin in 3D, part by part.',
+  description:
+    'Take apart a turbo-diesel inline-4, a gasoline motorcycle V-twin and a jet turbofan in 3D, part by part.',
   language: 'Language',
   stage: 'Interactive 3D engine',
   canvas:
@@ -51,6 +52,13 @@ export const en = {
   intake: 'Intake',
   compression: 'Compression',
   fourStrokes: 'Four strokes, two crank turns',
+  fan: 'Fan',
+  bypassAir: 'Bypass air',
+  compressor: 'Compressor',
+  combustor: 'Combustor',
+  exhaustGas: 'Exhaust gas',
+  airPath: 'The way of the air',
+  celsius: '{n} °C',
   lookAround: 'Look around',
   whatItIs: 'What it is',
   purpose: 'Purpose and load path',

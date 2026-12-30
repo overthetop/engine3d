@@ -14,11 +14,14 @@ interface State {
   phase?: number;
   select?: string;
 }
-const STATES: Record<string, State> = {
-  assembled: {},
-  exploded: { explode: 1 },
-  xray: { xray: true, phase: 100 },
-  crank: { explode: 0.5, select: 'crank' },
+const states = (engine: string): Record<string, State> => {
+  const part = EXPECTED[engine].heroes[1];
+  return {
+    assembled: {},
+    exploded: { explode: 1 },
+    xray: { xray: true, phase: 100 },
+    [part]: { explode: 0.5, select: part },
+  };
 };
 /** Another browser version smooths edges differently. */
 const TOLERANCE = { threshold: 0.2, maxDiffPixelRatio: 0.01 };
@@ -48,7 +51,7 @@ async function drawStill(view: EnginePage, state: State): Promise<void> {
 }
 
 for (const engine of Object.keys(EXPECTED)) {
-  for (const [name, state] of Object.entries(STATES)) {
+  for (const [name, state] of Object.entries(states(engine))) {
     test(`${engine}, ${name}, looks as it did`, async ({ open }) => {
       const view = await open({ engine, width: 900, height: 640 });
       await drawStill(view, state);
