@@ -27,7 +27,8 @@ export const EXPECTED: Readonly<Record<string, Expected>> = {
     running: ['FrontPower', 'RearIntake'],
   },
   tank: {
-    parts: 27,
+    parts: 28,
+    devices: 14,
     title: 'V12 Tank Diesel',
     heroes: ['pistons', 'crank', 'turbos', 'gears'],
     running: ['Power1 · 8 · 12', 'Exhaust2 · 4 · 9', 'Intake6 · 7 · 11', 'Compression3 · 5 · 10'],

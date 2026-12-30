@@ -23,7 +23,7 @@ export function valves(p: Part, moving: TankMoving): void {
         [0.026, stem],
         [0, stem],
       ],
-      16,
+      13,
     ),
     Kit.at(
       Kit.lathe(
@@ -33,7 +33,7 @@ export function valves(p: Part, moving: TankMoving): void {
           [0.1, 0.034],
           [0.026, 0.04],
         ],
-        12,
+        10,
       ),
       0,
       SPRING.y + SPRING.length - VALVE_SEAT_Y,
@@ -53,13 +53,13 @@ export function valves(p: Part, moving: TankMoving): void {
       [0.098, -0.018],
       [0.098, -height],
     ],
-    18,
+    14,
   );
   const count = CYLINDERS.length * 2;
   moving.valves = {
     intake: p.instanced('steel', valve(), count),
     exhaust: p.instanced('exvalve', valve(), count),
-    spring: p.instanced('satin', [Kit.coil(0.078, 0.012, SPRING.length, 4.5, 34, 4)], count * 2),
+    spring: p.instanced('satin', [Kit.coil(0.078, 0.012, SPRING.length, 4.5, 29, 4)], count * 2),
     bucket: p.instanced('polish', [bucket], count * 2),
   };
   for (const c of CYLINDERS) p.anchors.push([...inBank(2.6, dims.valveX, sideOf(bankOf(c))), zOf(c)]);

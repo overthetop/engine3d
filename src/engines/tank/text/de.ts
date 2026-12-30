@@ -1,4 +1,5 @@
 import type { TankText } from '../catalog';
+import { wiring } from './wiring/de';
 
 const text: TankText = {
   name: 'V12-Panzerdiesel',
@@ -355,7 +356,21 @@ const text: TankText = {
         ['Heulen nach dem Start', 'das Ritzel verlässt den Zahnkranz nicht.'],
       ],
     },
+    harness: {
+      name: 'Motorkabelbaum',
+      material: 'Kupferleitungen, Gummischläuche, verschraubte Metallstecker',
+      what: 'Das Leitungsbündel, das Sensoren, Magnete und Heizungen des Motors mit einem Klemmenkasten an der Stirnseite verbindet. Je ein Arm läuft an den Seiten entlang, einer durch das V.',
+      purpose:
+        'Er führt die Messwerte zu den Instrumenten des Fahrers und geschalteten Strom zurück zu Anlasser, Heizungen und Stoppmagnet. Gummischläuche und Metallstecker halten Wasser, Öl und Staub fern.',
+      note: 'Zwischen diesen Leitungen sitzt kein Computer. Der Pkw-Diesel läuft nicht ohne seinen Kabelbaum, dieser Motor dagegen selbst dann, wenn alle Leitungen durchtrennt sind, denn Pumpe und Regler arbeiten mechanisch.',
+      wear: [
+        ['Ein Instrument bleibt auf null', 'Leitung gebrochen oder Überwurfring am Stecker lose.'],
+        ['Alle Instrumente zeigen zugleich falsch an', 'schlechte Masse im Klemmenkasten.'],
+        ['Grüner Belag auf den Klemmen', 'Wasser ist eingedrungen, oft nach einer Wasserdurchfahrt.'],
+      ],
+    },
   },
+  wiring,
 };
 
 export default text;

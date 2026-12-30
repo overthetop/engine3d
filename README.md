@@ -21,13 +21,15 @@ It is written in TypeScript with [Three.js](https://threejs.org). All geometry i
 
 ![Part inspector](docs/inspector.jpg)
 
-The diesel and the V-twin also have their **wiring harness**: every sensor and actuator in 3D, a harness layout and a wiring diagram.
+The diesel, the V-twin and the tank V12 also have their **wiring harness**: every sensor and actuator in 3D, a harness layout and a wiring diagram.
 
 ![Harness layout of the diesel, with every sensor numbered](docs/wiring-layout.jpg)
 
 ![Wiring diagram of the diesel](docs/wiring-diagram.jpg)
 
 ![Harness layout of the V-twin](docs/vtwin-wiring.jpg)
+
+![Harness layout of the tank V12](docs/tank-wiring.jpg)
 
 ![The same page in Arabic, laid out right to left, and in Japanese](docs/languages.jpg)
 
@@ -80,7 +82,7 @@ All are representative designs, not copies of production engines. The Tesla rear
 | ----------------- | ------------------------ | -------------------------------------------------------------------------------------------------- | ------------------------------- | ---------------- |
 | Diesel inline-4   | 1,968 cc (81 × 95.5 mm)  | 16 valves, twin belt-driven cams, turbo, water-cooled                                              | 1-3-4-2, every 180°             | 24               |
 | Motorcycle V-twin | 1,274 cc (96 × 88 mm)    | 52° V, 2 pushrod valves per cylinder, air-cooled                                                   | Uneven, 308° then 412°          | 20               |
-| Tank V12          | 44.9 L (165 × 175 mm)    | 90° V, 48 valves, four gear-driven cams, twin turbo, dry sump, water-cooled                        | Uneven, 30° and 90° in turn     | 27               |
+| Tank V12          | 44.9 L (165 × 175 mm)    | 90° V, 48 valves, four gear-driven cams, twin turbo, dry sump, water-cooled                        | Uneven, 30° and 90° in turn     | 28               |
 | Ship two-stroke   | 2,356 L (500 × 2,000 mm) | 6 in line, crossheads, scavenge ports, 1 hydraulic exhaust valve per cylinder, turbo               | 1-5-3-4-2-6, every 60°          | 26               |
 | Submarine diesel  | 157 L (200 × 2 × 250 mm) | Two-stroke, 10 cylinders with 2 pistons each, 2 crankshafts, ports instead of valves, water-cooled | 1-8-7-3-5-9-4-2-10-6, every 36° | 26               |
 
@@ -95,7 +97,7 @@ All are representative designs, not copies of production engines. The Tesla rear
 
 - **Diesel parts:** block, crankshaft, bearing caps, pistons, rings, rods, head, valves, camshafts, injectors and rail, glow plugs, intake and turbo, exhaust manifold, timing drive and water pump, flywheel, oil pan, valve cover, head gasket, accessory drive, high-pressure pump, EGR, oil pump, starter, wiring harness.
 - **V-twin parts:** cases, crankshaft and flywheels, fork-and-blade rods, pistons, rings, finned cylinders, heads, valves and rockers, rocker covers, camshaft and pushrods, cam cover, oil pump and filter, throttle body and air cleaner, spark plugs and coil, exhaust, primary drive with clutch and alternator, primary cover, gearbox, starter, wiring harness.
-- **Tank V12 parts:** crankcase and cylinder banks, crankshaft, bearing caps, rods, pistons, rings, wet liners, twelve separate heads, valves and buckets, camshafts, camshaft covers, timing gears and case, vibration damper, coolant pumps, intake manifolds and air horn, charge-air cooler, in-line injection pump, injectors and fuel lines, turbochargers, exhaust manifolds, flywheel and its housing, oil pan, oil pumps, oil filters, starter.
+- **Tank V12 parts:** crankcase and cylinder banks, crankshaft, bearing caps, rods, pistons, rings, wet liners, twelve separate heads, valves and buckets, camshafts, camshaft covers, timing gears and case, vibration damper, coolant pumps, intake manifolds and air horn, charge-air cooler, in-line injection pump, injectors and fuel lines, turbochargers, exhaust manifolds, flywheel and its housing, oil pan, oil pumps, oil filters, starter, wiring harness.
 - **Jet parts:** fan case, nose cone, fan, booster, its vanes and splitter, fan frame, low-pressure shaft, high-pressure compressor, its case with variable vanes, bleed air pipes, combustion case, fuel nozzles and igniters, combustor, turbine inlet vanes, high-pressure turbine, turbine case, low-pressure turbine, turbine rear frame, exhaust nozzle, radial shaft and gears, accessory gearbox, starter, fuel pump, oil tank, engine computer.
 - **Electric drive parts:** motor housing, cooling jacket, stator core, hairpin windings, rotor core, magnets, rotor shaft, bearings, position sensor, end cover, gear housing cover, counter shaft, final gear and differential, parking lock, wheel shafts, oil pump with filter and cooler, phase bars, inverter housing, power modules, capacitor, control board, inverter lid, high-voltage cables, coolant hoses.
 - **Tesla rear drive parts:** gear housing, motor housing, motor end cover, stator core, windings, oil spray rings, rotor core, magnets, rotor shaft, bearings, position sensor, gear housing cover, counter shaft, final gear and differential, oil shroud, half shafts, electric oil pump, heat exchanger and oil filter, phase bars with current sensors, inverter housing, 24 silicon carbide modules, busbars, capacitor, control board, inverter lid, high-voltage cables, coolant hoses.
@@ -103,11 +105,12 @@ All are representative designs, not copies of production engines. The Tesla rear
 - **Submarine diesel parts:** frame, lower and upper crankshaft, lower and upper rods, lower and upper pistons, liners, vertical drive, coupling and turning gear, generator armature, generator housing, blower casing, blower rotors, air receivers, injectors, injection pumps, camshafts, exhaust manifolds, starting air, crankcase doors, top cover, oil pan, gear case with governor and gauges, water pumps, oil pump.
 - **Diesel wiring:** 8 kinds of sensors, 6 kinds of actuators, engine computer, alternator and vehicle plug.
 - **V-twin wiring:** 9 kinds of sensors, 4 kinds of actuators, engine computer, voltage regulator and motorcycle plug.
+- **Tank V12 wiring:** 8 kinds of sensors, 3 kinds of actuators, junction box and two plugs to the hull. The engine has no computer: the sensors only feed the instruments of the driver.
 - Every wire has its color, cross-section and pin. These are representative harnesses, not those of particular vehicles. The 3D harness, both drawings and the tables come from one description per engine, `wiring.ts`.
 - Pistons and rods follow exact slider-crank motion. Cams turn at half speed, or at full speed in the two-strokes, and the lobe shapes match the valve lift. V-twin pushrods and rockers move with the lobes, and the tank's gears mesh tooth by tooth. Every link of the ship's camshaft chain moves.
 - The jet's core turns 2.8 times as fast as its fan, and the gears of its accessory drive mesh at their true ratios.
 - The gears of both electric drives have involute teeth and turn at their true ratio. The rotor turns in step with the field of the three currents in the read-out, which runs a quarter of a cycle ahead of it.
-- Left out for clarity: front timing cover and intercooler (diesel), oil lines (V-twin), the separate oil tank, radiators and fans (tank V12), the nacelle and most small pipes and wiring (jet), the oil channels inside the housing (electric drives), most of the piping and the galleries on the exhaust side (ship), and coolers, connecting pipes and the hull (submarine).
+- Left out for clarity: front timing cover and intercooler (diesel), oil lines (V-twin), the separate oil tank, radiators, fans and generator (tank V12), the nacelle and most small pipes and wiring (jet), the oil channels inside the housing (electric drives), most of the piping and the galleries on the exhaust side (ship), and coolers, connecting pipes and the hull (submarine).
 - The ship engine is drawn at a smaller scale than the others. Distances in the inspector are real.
 - Pressures, temperatures and wear signs are typical values for learning. Use the manufacturer's data for repairs.
 
@@ -160,7 +163,7 @@ Measured with `npm run bench` at 1440 × 860:
 | ---------------- | -------------------------- | --------------------- | ----------------------------- | ------------------------------- | ----------------------------- | -------------------------------- |
 | Diesel           | 247 KB                     | 29 KB                 | 86 draw calls, 398k triangles | 167 draw calls                  | 1.3–2.5 ms                    | 5.1 ms                           |
 | V-twin           | 246 KB                     | 23 KB                 | 74 draw calls, 413k triangles | 166 draw calls                  | 1.4–2.9 ms                    | 5.9 ms                           |
-| Tank V12         | 239 KB                     | 22 KB                 | 95 draw calls, 431k triangles | 229 draw calls                  | 1.3–2.4 ms                    | 3.8 ms                           |
+| Tank V12         | 248 KB                     | 26 KB                 | 98 draw calls, 447k triangles | 233 draw calls                  | 1.3–2.7 ms                    | 4.5 ms                           |
 | Jet turbofan     | 237 KB                     | 25 KB                 | 67 draw calls, 437k triangles | 167 draw calls                  | 1.2–3.4 ms                    | 4.3 ms                           |
 | Electric drive   | 237 KB                     | 23 KB                 | 43 draw calls, 235k triangles | 114 draw calls                  | 1.2–2.0 ms                    | 2.7 ms                           |
 | Tesla rear drive | 239 KB                     | 26 KB                 | 42 draw calls, 252k triangles | 125 draw calls                  | 1.1–2.1 ms                    | 2.8 ms                           |

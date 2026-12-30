@@ -1,4 +1,5 @@
 import type { TankText } from '../catalog';
+import { wiring } from './wiring/en';
 
 const text: TankText = {
   name: 'V12 Tank Diesel',
@@ -349,7 +350,21 @@ const text: TankText = {
         ['Howling after the start', 'the pinion does not leave the ring gear.'],
       ],
     },
+    harness: {
+      name: 'Engine Wiring Harness',
+      material: 'Copper wires, rubber sleeves, screwed metal plugs',
+      what: 'The bundle of wires that joins the sensors, solenoids and heaters of the engine with one junction box at the front. One arm runs along each side, and one through the V.',
+      purpose:
+        'It carries the readings to the instruments of the driver, and switched current back to the starter, heaters and stop solenoid. Rubber sleeves and metal plugs keep out water, oil and dust.',
+      note: 'No computer sits between these wires. The car diesel cannot run without its harness, but this engine keeps going even if every wire is cut, because pump and governor are mechanical.',
+      wear: [
+        ['One gauge stuck at zero', 'a broken wire or a loose plug ring.'],
+        ['All gauges wrong at once', 'a poor ground connection in the junction box.'],
+        ['Green crust on the terminals', 'water has entered, often after wading.'],
+      ],
+    },
   },
+  wiring,
 };
 
 export default text;

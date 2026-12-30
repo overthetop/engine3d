@@ -77,7 +77,7 @@ function saddle(p: Part, bank: 0 | 1, x: number, z: number): void {
   cap.lineTo(0.08, y + 0.12);
   cap.lineTo(-0.08, y + 0.12);
   cap.lineTo(-0.13, y + 0.05);
-  const options = { bevel: 0.006, curve: 6 };
+  const options = { bevel: 0.006, curve: 5 };
   p.addBank(
     bank,
     'alu',
