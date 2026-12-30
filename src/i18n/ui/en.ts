@@ -3,7 +3,7 @@ export const en = {
   app: 'Engine Inspector',
   titleSuffix: '3D Exploded Inspector',
   description:
-    'Take apart a turbo-diesel inline-4, a gasoline motorcycle V-twin, a V12 tank diesel, a jet turbofan and an electric car drive in 3D, part by part.',
+    'Take apart a turbo-diesel inline-4, a gasoline motorcycle V-twin, a V12 tank diesel, a jet turbofan, an electric car drive and a two-stroke ship engine in 3D, part by part.',
   language: 'Language',
   stage: 'Interactive 3D engine',
   canvas:
@@ -51,7 +51,9 @@ export const en = {
   exhaust: 'Exhaust',
   intake: 'Intake',
   compression: 'Compression',
+  scavenge: 'Scavenging',
   fourStrokes: 'Four strokes, two crank turns',
+  twoStrokes: 'Two strokes, one crank turn',
   fan: 'Fan',
   bypassAir: 'Bypass air',
   compressor: 'Compressor',

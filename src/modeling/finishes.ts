@@ -65,6 +65,8 @@ export const FINISHES = {
   nickel: { color: 0x9c8d79, metalness: 0.9, roughness: 0.4, grain: 0.25, wear: 1.0 },
   /** Ceramic coat against heat. */
   coating: { color: 0xd8cdb4, metalness: 0.0, roughness: 0.72, grain: 0.3, wear: 0.9 },
+  // Ship finishes
+  enamel: { color: 0x587c72, metalness: 0.08, roughness: 0.4, grain: 0.35, wear: 0.7 },
 } as const satisfies Record<string, FinishDefinition>;
 
 export type Finish = keyof typeof FINISHES;

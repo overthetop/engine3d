@@ -40,6 +40,12 @@ export const EXPECTED: Readonly<Record<string, Expected>> = {
     heroes: ['windings', 'magnets', 'powermodules', 'differential'],
     running: ['Phase U+87%', 'Phase V−87%', 'Phase W+0%', 'Wheels5°'],
   },
+  ship: {
+    parts: 26,
+    title: 'Two-Stroke Ship Diesel',
+    heroes: ['pistons', 'crossheads', 'valves', 'turbo'],
+    running: ['Power1 · 5', 'Exhaust6', 'Scavenging2 · 4', 'Compression3'],
+  },
 };
 
 /** The most an engine may cost to draw. Do not raise it: merge more, or cut hidden detail. */
