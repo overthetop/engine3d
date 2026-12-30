@@ -119,7 +119,7 @@
     flex: none;
   }
   #strokes {
-    gap: 10px;
+    gap: 6px;
   }
   body.drawer #strokes {
     display: none;
@@ -153,9 +153,6 @@
   }
   #engine b {
     font-size: var(--text-m);
-  }
-  #strokes {
-    gap: 4px;
   }
 }
 

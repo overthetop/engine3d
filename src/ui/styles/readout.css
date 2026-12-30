@@ -47,19 +47,16 @@
     font-size: var(--text-xs);
   }
 }
+/* A wide font breaks a long word rather than running into the next one */
 @container (max-width:350px) {
-  #strokes b,
-  #strokes span {
-    letter-spacing: -0.01em;
-  }
-}
-@container (max-width:300px) {
   #strokes div {
     white-space: normal;
+    overflow-wrap: anywhere;
+    hyphens: auto;
   }
   #strokes b,
   #strokes span {
-    letter-spacing: -0.03em;
+    letter-spacing: -0.02em;
   }
 }
 [data-tone='power'] {
