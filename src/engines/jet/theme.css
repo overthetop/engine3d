@@ -1,0 +1,17 @@
+body[data-engine='jet'] {
+  --bg-1: #141c22;
+  --bg-0: #080d11;
+  --panel: #0f161b;
+  --panel-2: #1a242b;
+  --line: #283640;
+  --line-2: #42545f;
+  --ink: #eef5f9;
+  --ink-2: #b0c0ca;
+  --ink-3: #8899a4;
+  --accent: #46bdf5;
+  --accent-ink: #03202e;
+  --rotating: #6fc6f2;
+  --topend: #9fd9b4;
+  --fuel: #ffa361;
+  --block: #b9bfd6;
+}

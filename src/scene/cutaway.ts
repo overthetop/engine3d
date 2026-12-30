@@ -59,7 +59,9 @@ export class Cutaway {
     const isHousing = ({ definition }: Part) => definition.shell === true || definition.reveal !== undefined;
     const closed = explode < 0.004 && parts.every((part) => !isHousing(part) || part.ghost === 0);
     for (const part of parts) {
-      if (part.definition.internal) part.group.visible = !closed || part === this.selected || !warm;
+      const visible = !closed || part === this.selected || !warm;
+      if (part.definition.internal) part.group.visible = visible;
+      for (const piece of part.hidden) piece.visible = visible;
     }
   }
 }

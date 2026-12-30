@@ -118,7 +118,7 @@ Interface text is in `src/i18n/ui/`, engine text in `src/engines/<id>/text/`. En
 
 ## Adding an engine
 
-Use one lowercase id everywhere, such as `boxer`. Closest example for a piston engine: `src/engines/vtwin`, `src/engines/tank` for one with many cylinders, or `src/engines/ship` for a two-stroke or a very large one. Smallest complete example, without cylinders: `tests/fixtures/motor`.
+Use one lowercase id everywhere, such as `boxer`. Closest example for a piston engine: `src/engines/vtwin`, `src/engines/tank` for one with many cylinders, or `src/engines/ship` for a two-stroke or a very large one; for one with shafts and blades: `src/engines/jet`. Smallest complete example, without cylinders: `tests/fixtures/motor`.
 
 ### 1. Research and fix the numbers
 
@@ -173,6 +173,7 @@ Each file in `parts/` exports a function `(p, moving)`:
 - `p.addBank(c, finish, ...)` for pieces that belong to one cylinder bank.
 - `p.instanced({ finish: [...] }, count)` for repeated pieces that move, such as pistons, valves and springs.
 - `p.label(text, w, h, place)` for casting marks and stickers. Each costs a draw call, so use a few.
+- `p.hidden.push(group)` for pieces deep inside a part that is itself visible, such as vanes inside a case. Like `internal` parts, they are not drawn while the engine is closed.
 - `p.anchors` for the points that name labels attach to. Every part needs at least one.
 
 ### 5. Make it move
