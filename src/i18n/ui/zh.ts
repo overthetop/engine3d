@@ -3,7 +3,7 @@ import type { UiText } from '../types';
 export const zh: UiText = {
   app: '发动机解析',
   titleSuffix: '3D 爆炸图',
-  description: '在 3D 中逐件拆解一台直列四缸涡轮柴油机、一台汽油 V 型双缸摩托车发动机和一台二冲程船用发动机。',
+  description: '在 3D 中逐件拆解直列四缸涡轮柴油机、汽油 V 型双缸摩托车发动机、V12 坦克柴油机和二冲程船用发动机。',
   language: '语言',
   stage: '可交互的 3D 发动机',
   canvas: '3D 发动机。拖动可旋转，滚动可缩放，点击零件可查看详情。左右方向键可逐个切换零件。',

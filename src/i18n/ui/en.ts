@@ -3,7 +3,7 @@ export const en = {
   app: 'Engine Inspector',
   titleSuffix: '3D Exploded Inspector',
   description:
-    'Take apart a turbo-diesel inline-4, a gasoline motorcycle V-twin and a two-stroke ship engine in 3D, part by part.',
+    'Take apart a turbo-diesel inline-4, a gasoline motorcycle V-twin, a V12 tank diesel and a two-stroke ship engine in 3D, part by part.',
   language: 'Language',
   stage: 'Interactive 3D engine',
   canvas:

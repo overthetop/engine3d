@@ -87,7 +87,7 @@ for (const [engine, { heroes, running }] of Object.entries(EXPECTED)) {
     expect(await gliding()).toBe(false);
     await page.mouse.up();
     await view.idle();
-    expect(await view.selected()).toBe('crank');
+    expect(await view.selected()).toBe(heroes[1]);
 
     await test.step('a click beside the engine clears the selection', async () => {
       const empty = await view.run((app) => {

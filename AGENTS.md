@@ -118,7 +118,7 @@ Interface text is in `src/i18n/ui/`, engine text in `src/engines/<id>/text/`. En
 
 ## Adding an engine
 
-Use one lowercase id everywhere, such as `boxer`. Closest example for a piston engine: `src/engines/vtwin`, or `src/engines/ship` for a two-stroke or a very large one. Smallest complete example, without cylinders: `tests/fixtures/motor`.
+Use one lowercase id everywhere, such as `boxer`. Closest example for a piston engine: `src/engines/vtwin`, `src/engines/tank` for one with many cylinders, or `src/engines/ship` for a two-stroke or a very large one. Smallest complete example, without cylinders: `tests/fixtures/motor`.
 
 ### 1. Research and fix the numbers
 
@@ -182,7 +182,7 @@ Each file in `parts/` exports a function `(p, moving)`:
 
 ### 6. Level of detail
 
-Match the existing engines. They have 19 to 26 parts, at 350k to 450k triangles.
+Match the existing engines. They have 19 to 27 parts, at 350k to 450k triangles. All parts count, hidden ones too, so an engine with many cylinders needs few segments on each repeated piece.
 
 - **All main systems:** housings, rotating parts, top end, valve drive, fuel or ignition, intake, exhaust, lubrication, starting and drive.
 - **Real shapes:** pistons with ring grooves and pin bosses, rods with split caps and bolts, crank webs with counterweights, coils on springs, teeth on gears. Never a bare box or cylinder.
@@ -195,10 +195,10 @@ Match the existing engines. They have 19 to 26 parts, at 350k to 450k triangles.
 
 **Budget per engine** (enforced by the tests, in `tests/engines/expected.ts`):
 
-| State                | Draw calls              | Triangles |
-| -------------------- | ----------------------- | --------- |
-| At rest              | ≤ 160 (today 71–83)     | ≤ 450k    |
-| Moving, with shadows | ≤ 260 (today about 163) | –         |
+| State                | Draw calls            | Triangles |
+| -------------------- | --------------------- | --------- |
+| At rest              | ≤ 160 (today 71–95)   | ≤ 450k    |
+| Moving, with shadows | ≤ 260 (today 162–229) | –         |
 
 If you exceed it, merge more and cut hidden detail. Do not raise the limit.
 
