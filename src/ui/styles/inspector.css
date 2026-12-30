@@ -10,6 +10,7 @@
   display: flex;
   flex-direction: column;
   padding-top: env(safe-area-inset-top);
+  padding-inline-end: var(--notch);
   transition:
     transform 0.45s var(--ease),
     visibility 0s;
@@ -34,7 +35,7 @@
 }
 #drawer h2 {
   margin: 0;
-  font: 600 27px/1.1 var(--display);
+  font: 600 var(--text-h3)/1.1 var(--display);
   letter-spacing: -0.012em;
   text-wrap: balance;
   overflow-wrap: break-word;
@@ -44,12 +45,12 @@
   flex-wrap: wrap;
   gap: 6px 12px;
   margin-top: 10px;
-  font-size: 13px;
+  font-size: var(--text-m);
   color: var(--ink-2);
   align-items: center;
 }
 .tag.sub {
-  font-size: 12px;
+  font-size: var(--text-s);
   line-height: 1;
   padding: 6px 9px;
   border-radius: 6px;
@@ -66,14 +67,14 @@
 }
 #body h3 {
   margin: 20px 0 5px;
-  font-size: 13.5px;
+  font-size: var(--text-m);
   font-weight: 640;
 }
 #body p,
 #body li {
   margin: 0;
   color: var(--ink-2);
-  font-size: 14px;
+  font-size: var(--text-l);
   line-height: 1.6;
   text-wrap: pretty;
 }
@@ -113,7 +114,7 @@
   margin: 0;
   padding: 12px 0;
   border-block: 1px solid var(--line);
-  font-size: 12px;
+  font-size: var(--text-s);
 }
 .readout div {
   min-width: 0;
@@ -123,7 +124,7 @@
 }
 .readout dd {
   margin: 1px 0 0;
-  font: 500 13.5px/1.4 var(--mono);
+  font: 500 var(--text-m)/1.4 var(--mono);
 }
 #drawer footer {
   display: flex;
@@ -136,11 +137,13 @@
   flex: 1;
   background: var(--panel-2);
 }
-#drawer footer .tool:hover {
-  background: var(--line);
+@media (hover: hover) {
+  #drawer footer .tool:hover {
+    background: var(--line);
+  }
 }
 #count {
-  font: 500 13px var(--mono);
+  font: 500 var(--text-m) var(--mono);
   color: var(--ink-2);
   min-width: 8ch;
   text-align: center;

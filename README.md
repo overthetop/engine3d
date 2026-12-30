@@ -170,12 +170,13 @@ npx playwright install chromium
 npm test
 ```
 
-| Command             | What it checks                                                                                                                                                                                                            |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run check`     | Types, lint rules and format                                                                                                                                                                                              |
-| `npm run test:unit` | The shared code, module by module, and every engine: sound data, geometry within budget, complete text in six languages, and mechanics through the whole cycle                                                            |
-| `npm run test:e2e`  | The page in a real browser: a mouse click on every part, all shortcuts, zero drift, switching, failure screens, layout at seven sizes in six languages, accessibility (axe), and pictures compared with the expected ones |
-| `npm run coverage`  | Both together must run at least 90% of lines, statements, functions and branches                                                                                                                                          |
+| Command               | What it checks                                                                                                                                                                                                            |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run check`       | Types, lint rules and format                                                                                                                                                                                              |
+| `npm run test:unit`   | The shared code, module by module, and every engine: sound data, geometry within budget, complete text in six languages, and mechanics through the whole cycle                                                            |
+| `npm run test:e2e`    | The page in a real browser: a mouse click on every part, all shortcuts, zero drift, switching, failure screens, layout at seven sizes in six languages, accessibility (axe), and pictures compared with the expected ones |
+| `npm run test:mobile` | The part of the browser tests about phones and tablets: taps, drags and pinches, controls large enough for fingers, room to read, and nothing cut off or behind the camera, on nine screens in six languages              |
+| `npm run coverage`    | Both together must run at least 90% of lines, statements, functions and branches                                                                                                                                          |
 
 Run one file with `npm run test:e2e -- drift`. A failed browser test saves a screenshot in `test-results/`.
 

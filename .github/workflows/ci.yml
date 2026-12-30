@@ -97,7 +97,7 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: site
-      - run: npm run test:e2e -- --shard=${{ matrix.part }}/4
+      - run: npm run test:e2e -- --grep-invert @mobile --shard=${{ matrix.part }}/4
         env:
           PREBUILT: 1
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -114,9 +114,45 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+  # Phones and tablets, on their own so that a pull request says it when the site stops working there
+  mobile:
+    name: Mobile friendly
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+      - run: npm run test:mobile
+        env:
+          PREBUILT: 1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-browser-mobile
+          path: coverage/e2e/
+          retention-days: 1
+      - name: Keep screenshots of failed tests
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: failed-mobile
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
   coverage:
     name: Coverage
-    needs: [unit, browser]
+    needs: [unit, browser, mobile]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -146,7 +182,7 @@ jobs:
   # One stable name to look at, or to require in a branch ruleset
   ci:
     name: CI
-    needs: [check, unit, build, browser, coverage]
+    needs: [check, unit, build, browser, mobile, coverage]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 2
@@ -156,4 +192,4 @@ jobs:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
           echo "Jobs: $RESULTS"
-          test "$RESULTS" = "success success success success success"
+          test "$RESULTS" = "success success success success success success"
