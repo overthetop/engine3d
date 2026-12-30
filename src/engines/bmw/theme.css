@@ -1,0 +1,17 @@
+body[data-engine='bmw'] {
+  --bg-1: #0f1830;
+  --bg-0: #070b16;
+  --panel: #0e1528;
+  --panel-2: #18223c;
+  --line: #26345a;
+  --line-2: #40548a;
+  --ink: #f1f5fd;
+  --ink-2: #b6c3dd;
+  --ink-3: #8b9abb;
+  --accent: #6ea8ff;
+  --accent-ink: #04122c;
+  --rotating: #7db2ff;
+  --topend: #a9c8f2;
+  --fuel: #ff7a7a;
+  --block: #b2b9cc;
+}
