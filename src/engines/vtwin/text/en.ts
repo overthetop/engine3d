@@ -1,4 +1,5 @@
 import type { VTwinText } from '../catalog';
+import { wiring } from './wiring/en';
 
 const text: VTwinText = {
   name: 'Air-Cooled V-Twin',
@@ -257,7 +258,21 @@ const text: VTwinText = {
         ['Grinding on start-up', 'worn pinion or ring teeth.'],
       ],
     },
+    harness: {
+      name: 'Engine Wiring Harness',
+      material: 'Copper wires, ribbed plastic conduit, sealed plugs',
+      what: 'The bundle of wires that joins the engine computer with every sensor and actuator. One arm climbs between the cylinders to the throttle body, one runs back to the gearbox, and one drops to the crankcase.',
+      purpose:
+        'It carries signals of a few volts one way and commands the other way. Conduit and clamps hold the wires clear of the hot fins, the exhaust pipes and the primary drive, and stop vibration from chafing them.',
+      note: 'There is little to hide it on a motorcycle, so the harness follows the V and the edges of the cases. The diesel needs more circuits, for its glow plugs, rail pressure control and exhaust recirculation.',
+      wear: [
+        ['A fault that comes and goes with vibration', 'a chafed wire or a loose pin in a plug.'],
+        ['Several sensors failing at once', 'a broken shared supply or ground wire.'],
+        ['Green crust on the pins', 'water has passed a damaged plug seal, often after pressure washing.'],
+      ],
+    },
   },
+  wiring,
 };
 
 export default text;

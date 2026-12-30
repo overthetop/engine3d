@@ -2,7 +2,7 @@
 import { Matrix4, Vector3 } from 'three';
 import { expect, it } from 'vitest';
 import vtwin from '../../src/engines/vtwin';
-import { build, copies, madeOf, matrixAt, movingGroups, peaks, radiusAt } from './measure';
+import { build, copies, cornersOf, fromAxis, madeOf, matrixAt, movingGroups, peaks, radiusAt } from './measure';
 
 const CRANK = 0.44;
 const ROD = 1.75;
@@ -86,4 +86,17 @@ it('the top dead centers are 308° apart, for the 52° V', () => {
     [26, 386],
     [334, 694],
   ]);
+});
+
+it('the position sensor looks at 30 teeth and a gap on the left flywheel', () => {
+  assembly.pose(0, 0);
+  const spot = vtwin.wiring?.devices.find(({ id }) => id === 'crank')?.spots[0].at ?? [0, 0, 0];
+  const places = new Set<number>();
+  for (const corner of cornersOf(assembly, 'crank')) {
+    const radius = fromAxis(corner);
+    if (corner.z > -0.47 || radius < 0.8) continue;
+    expect(Math.abs(radius - Math.hypot(spot[0], spot[1]))).toBeLessThan(0.06);
+    places.add(Math.round((Math.atan2(corner.y, corner.x) / Math.PI) * 16 + 32) % 32);
+  }
+  expect(places.size).toBe(30);
 });

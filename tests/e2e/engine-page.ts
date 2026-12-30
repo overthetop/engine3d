@@ -102,8 +102,10 @@ export class EnginePage {
 
   /** Skip the transitions of the style sheet. */
   async finishTransitions(): Promise<void> {
-    await this.page.evaluate(() => {
+    await this.page.evaluate(async () => {
       for (const animation of document.getAnimations()) animation.finish();
+      // Panels that follow the size of another one move with the next frame, which can take seconds in software
+      await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
     });
   }
 }

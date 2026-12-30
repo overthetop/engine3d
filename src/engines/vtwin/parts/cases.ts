@@ -148,5 +148,4 @@ export function cases(p: Part): void {
       p.add('case', Kit.at(Kit.ext(m, 0.14), x + (x > 0 ? 0.12 : -0.08), -0.62, z));
     }
   p.label('1270', 0.44, 0.17, [-1.72, 0.12, 0.675], { color: '#5d6166', metalness: 0.6, roughness: 0.5 });
-  p.add('gloss', Kit.at(Kit.cyl(0.08, 0.05, 'z', 24), -2.35, -0.2, 0.68)); // gear indicator plug
 }

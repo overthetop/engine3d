@@ -47,6 +47,11 @@ export function crank(p: Part, moving: VTwinMoving): void {
         (i * Math.PI) / 6,
       ),
     );
+  // Teeth for the crankshaft position sensor: 32 places, two of them empty
+  for (let i = 0; i < 30; i++) {
+    const a = (i * Math.PI) / 16;
+    steel.push(Kit.at(Kit.box(0.045, 0.07, 0.02, 0.003), Math.cos(a) * 0.828, Math.sin(a) * 0.828, -0.466, 0, 0, a));
+  }
   p.mesh('forged', fw, spin);
   p.mesh('steel', steel, spin);
   p.mesh('dark', dark, spin);
