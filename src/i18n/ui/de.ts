@@ -3,7 +3,8 @@ import type { UiText } from '../types';
 export const de: UiText = {
   app: 'Motor-Inspektor',
   titleSuffix: '3D-Explosionsansicht',
-  description: 'Zerlege einen Turbodiesel-Reihenvierzylinder und einen V2-Motorradmotor in 3D, Teil für Teil.',
+  description:
+    'Zerlege einen Turbodiesel-Reihenvierzylinder, einen V2-Motorradmotor und einen V12-Panzerdiesel in 3D, Teil für Teil.',
   language: 'Sprache',
   stage: 'Interaktiver 3D-Motor',
   canvas:
