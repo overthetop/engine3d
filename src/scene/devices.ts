@@ -11,12 +11,16 @@ export interface DeviceSpot {
   middle: Vec3;
   /** Away from the engine. */
   out: Vec3;
+  /** Parts in front of it. */
+  hiddenBy: readonly string[];
 }
 
 /** Where a device sits, or its first copy. */
 export function spotOf({ engine: { wiring } }: Assembly, id: string | null): DeviceSpot | null {
-  const spot = wiring?.devices.find((device) => device.id === id)?.spots[0];
-  return wiring && spot ? { middle: middleOf(spot, wiring.scale), out: spot.out } : null;
+  const device = wiring?.devices.find((each) => each.id === id);
+  if (!wiring || !device) return null;
+  const [spot] = device.spots;
+  return { middle: middleOf(spot, wiring.scale), out: spot.out, hiddenBy: device.hiddenBy ?? [] };
 }
 
 /** The device at a point of the window, if one is within reach of a finger. */

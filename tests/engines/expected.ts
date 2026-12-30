@@ -41,7 +41,8 @@ export const EXPECTED: Readonly<Record<string, Expected>> = {
     running: ['Bypass air60 °C', 'Compressor550 °C', 'Combustor1400 °C', 'Exhaust gas600 °C'],
   },
   electric: {
-    parts: 24,
+    parts: 25,
+    devices: 14,
     title: 'Electric Car Drive Unit',
     heroes: ['windings', 'magnets', 'powermodules', 'differential'],
     running: ['Phase U+87%', 'Phase V−87%', 'Phase W+0%', 'Wheels5°'],

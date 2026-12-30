@@ -1,4 +1,5 @@
 import type { ElectricText } from '../catalog';
+import { wiring } from './wiring/en';
 
 const text: ElectricText = {
   name: 'Electric Car Drive Unit',
@@ -313,7 +314,21 @@ const text: ElectricText = {
         ['Gurgling after a repair', 'air was left in the circuit.'],
       ],
     },
+    harness: {
+      name: 'Drive Wiring Harness',
+      material: 'Copper wires, ribbed plastic conduit, sealed plugs',
+      what: 'The bundle of thin wires that joins the inverter with the sensors, the oil pump, the parking lock and the car. It starts at the black plug on the front and runs along one side.',
+      purpose:
+        'It carries signals and 12 V, never high voltage. The thick orange cables have a way of their own, because their fast-changing current would disturb the weak signals. Conduit keeps the wires clear of edges and moving parts.',
+      note: 'Nothing here has to time a spark or an injection, so the harness is shorter than that of the diesel. One sensor counts more than all others: without the rotor angle, the motor cannot turn.',
+      wear: [
+        ['Drive drops out over bumps', 'a chafed wire or a loose pin, often at the position sensor.'],
+        ['Several sensors failing at once', 'a broken shared ground wire, or water in the black plug.'],
+        ['Green crust on the pins', 'water has passed a damaged plug seal.'],
+      ],
+    },
   },
+  wiring,
 };
 
 export default text;

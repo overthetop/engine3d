@@ -30,6 +30,8 @@ export function powermodules(p: Part): void {
       for (const side of [-1, 1])
         p.add('ringB', Kit.at(Kit.box(0.055, 0.008, 0.075, 0.002), x + dx + side * 0.04, BASE + 0.138, Z + dz));
     }
+    // Temperature sensor between the chips
+    p.add('bronze', Kit.at(Kit.box(0.034, 0.014, 0.05, 0.002), x, BASE + 0.136, Z));
     // Direct-current terminals toward the capacitor, the phase toward the motor, control pins on top
     for (const dx of [-0.12, 0.12])
       p.add('copper', Kit.at(Kit.box(0.17, 0.02, 0.16, 0.004), x + dx, BASE + 0.1, -0.35));

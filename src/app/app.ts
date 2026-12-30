@@ -181,6 +181,7 @@ export class App implements AppState, Commands {
     const part = (id && this.assembly.part(id)) || null;
     if (part && !this.viewer.cutaway.matches(part)) this.setFilter('all');
     this.device = null;
+    this.viewer.cutaway.hidingDevice = [];
     this.selected = this.viewer.cutaway.selected = part;
     this.viewer.outline.show(part, this.assembly.engine.accent);
     this.ui.updateSelection();
@@ -197,6 +198,7 @@ export class App implements AppState, Commands {
     const spot = spotOf(this.assembly, id);
     if (!this.selected || !spot) return;
     this.device = id;
+    this.viewer.cutaway.hidingDevice = spot.hiddenBy;
     this.ui.updateSelection();
     this.viewer.rig.approach(this.selected, this.explode, spot);
     this.invalidate();

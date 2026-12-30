@@ -86,6 +86,10 @@ export function drawDiagram({
     const x = width / 2 + side * (UNIT / 2 - 7);
     parts.push(svg('text', { x, y: TOP + 2, 'text-anchor': side > 0 ? 'end' : 'start', class: 'plug' }, [plug]));
   }
+  const screws = lines.find(({ device }) => device.highVoltage);
+  if (screws) {
+    parts.push(svg('text', { x: screws.to - 7, y: screws.y - 18, 'text-anchor': 'end', class: 'plug' }, ['X3']));
+  }
   for (const device of new Set(lines.map((line) => line.device))) {
     const own = lines.filter((line) => line.device === device);
     const group = svg('g', { 'data-device': device.id }, own.flatMap(drawLine));

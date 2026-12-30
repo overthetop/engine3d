@@ -13,6 +13,8 @@ export class Cutaway {
   xray = false;
   filter: Filter = 'all';
   selected: Part | null = null;
+  /** Parts in front of the chosen device of the harness. */
+  hidingDevice: readonly string[] = [];
 
   constructor(private assembly: Assembly) {}
 
@@ -20,6 +22,7 @@ export class Cutaway {
     this.assembly = assembly;
     this.filter = 'all';
     this.selected = null;
+    this.hidingDevice = [];
   }
 
   matches(part: Part): boolean {
@@ -48,9 +51,14 @@ export class Cutaway {
     if (!this.matches(part)) return [1, 0.22];
     if (this.xray && shell) return [1, selected && selected !== part ? 0.7 : 1];
     if (selected === part) return SOLID;
-    if (selected && coveredBy(selected, explode).includes(part.id)) return [1, 0.42];
+    if (selected && this.covers(part.id, selected, explode)) return [1, 0.42];
     if (reveal) return [reveal * smooth(0.2, 0.6, explode), 0.85];
     return SOLID;
+  }
+
+  private covers(id: string, { definition }: Part, explode: number): boolean {
+    if (explode >= 0.55) return definition.clear?.includes(id) ?? false;
+    return definition.hiddenBy.includes(id) || this.hidingDevice.includes(id);
   }
 
   /** Skip parts nobody can see: internals of a closed, solid engine. The first frame uploads everything. */
@@ -65,6 +73,3 @@ export class Cutaway {
     }
   }
 }
-
-const coveredBy = ({ definition }: Part, explode: number): readonly string[] =>
-  explode < 0.55 ? definition.hiddenBy : (definition.clear ?? []);

@@ -1,4 +1,5 @@
 import type { ElectricText } from '../catalog';
+import { wiring } from './wiring/de';
 
 const text: ElectricText = {
   name: 'Antriebseinheit für Elektroautos',
@@ -328,7 +329,24 @@ const text: ElectricText = {
         ['Gluckern nach einer Reparatur', 'Luft ist im Kreislauf geblieben.'],
       ],
     },
+    harness: {
+      name: 'Kabelbaum des Antriebs',
+      material: 'Kupferleitungen, Wellrohr aus Kunststoff, abgedichtete Stecker',
+      what: 'Das Bündel dünner Leitungen, das den Wechselrichter mit Sensoren, Ölpumpe, Parksperre und Auto verbindet. Es beginnt am schwarzen Stecker vorn und läuft an einer Seite entlang.',
+      purpose:
+        'Er führt Signale und 12 V, niemals Hochvolt. Die dicken orangen Kabel nehmen einen eigenen Weg, weil ihr schnell wechselnder Strom die schwachen Signale stören würde. Das Wellrohr hält die Leitungen von Kanten und bewegten Teilen fern.',
+      note: 'Hier muss kein Funke und keine Einspritzung getaktet werden, daher ist der Kabelbaum kürzer als beim Diesel. Ein Sensor zählt mehr als alle anderen: Ohne den Rotorwinkel kann der Motor nicht drehen.',
+      wear: [
+        ['Antrieb setzt auf Bodenwellen aus', 'durchgescheuerte Leitung oder loser Pin, oft am Rotorlagesensor.'],
+        [
+          'Mehrere Sensoren fallen zugleich aus',
+          'gemeinsame Masseleitung unterbrochen oder Wasser im schwarzen Stecker.',
+        ],
+        ['Grüner Belag auf den Pins', 'Wasser ist durch eine beschädigte Steckerdichtung gelangt.'],
+      ],
+    },
   },
+  wiring,
 };
 
 export default text;

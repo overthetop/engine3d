@@ -41,6 +41,11 @@ describe.each(loaded.filter(({ engine }) => engine.wiring))('$id', ({ engine, te
     expect(devices.filter(({ kind }) => kind === 'sensor').length).toBeGreaterThan(3);
   });
 
+  it('turns only parts of this engine to glass to show a device', () => {
+    const parts = engine.catalog.map(({ id }) => id).filter((id) => id !== HARNESS);
+    for (const { id, hiddenBy = [] } of devices) expect(parts, id).toEqual(expect.arrayContaining([...hiddenBy]));
+  });
+
   it('gives every wire a known color and every device at least one wire', () => {
     for (const { id, wires, kind } of devices) {
       if (kind !== 'unit') expect(wires.length, id).toBeGreaterThan(0);
