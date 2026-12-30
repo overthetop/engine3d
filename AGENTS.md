@@ -250,7 +250,6 @@ Common faults: floating or intersecting parts, a selected part hidden behind oth
 2. After changes to geometry, shaders or rendering, run `npm run bench` and update the README figures.
 3. Work on a branch and open a pull request into `main`. The `CI` check must pass. Merging publishes the site and checks the live address; if that check fails, the last good version is published again, and `main` needs a fix.
    - **Pull requests of the owner** are approved by the `Approve` workflow. Turn on auto-merge (squash), and GitHub merges when `CI` passes.
-   - **Open it as a draft, and wait for the owner's word,** if it changes the expected pictures of an existing engine, weakens or removes a test or limit, or changes a workflow or a dependency. A draft is neither approved nor merged. Say in the description what the owner should look at.
    - **Pull requests of anybody else** need the owner's approval.
 4. Never force-push `main`, and keep secrets and personal email addresses out of the repository.
 5. Keep this file true. If a change makes a line here wrong, fix the line in the same pull request.
