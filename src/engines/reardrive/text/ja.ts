@@ -1,8 +1,8 @@
 import type { RearDriveText } from '../catalog';
 
 const text: RearDriveText = {
-  name: 'リヤ電動ドライブユニット',
-  tagline: '油冷モーター、ギヤ、インバーターを一列に並べた、世界で最も売れている電気自動車と同じ構成です。',
+  name: 'テスラ リヤドライブユニット',
+  tagline: 'Model 3とModel Yの後輪駆動部をもとにしたモデルです。油冷モーター、ギヤ、インバーターが一列に並びます。',
   specs: [
     ['最高出力', '200 kW'],
     ['最大トルク', '400 Nm'],

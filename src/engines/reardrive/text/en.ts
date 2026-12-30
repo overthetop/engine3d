@@ -1,8 +1,9 @@
 import type { RearDriveText } from '../catalog';
 
 const text: RearDriveText = {
-  name: 'Rear Electric Drive Unit',
-  tagline: 'An oil-cooled motor, gears and inverter in one row, as in the best-selling electric cars.',
+  name: 'Tesla Rear Drive Unit',
+  tagline:
+    'Modelled on the rear axle drive of the Model 3 and Model Y: an oil-cooled motor, gears and inverter in one row.',
   specs: [
     ['Peak power', '200 kW'],
     ['Peak torque', '400 Nm'],

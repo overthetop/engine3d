@@ -42,7 +42,7 @@ export const EXPECTED: Readonly<Record<string, Expected>> = {
   },
   reardrive: {
     parts: 27,
-    title: 'Rear Electric Drive Unit',
+    title: 'Tesla Rear Drive Unit',
     heroes: ['stator', 'magnets', 'sicmodules', 'differential'],
     running: ['Phase U+0%', 'Phase V−87%', 'Phase W+87%', 'Wheels6°'],
   },

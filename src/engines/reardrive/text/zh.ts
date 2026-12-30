@@ -1,8 +1,8 @@
 import type { RearDriveText } from '../catalog';
 
 const text: RearDriveText = {
-  name: '后桥电驱动总成',
-  tagline: '油冷电机、齿轮和逆变器排成一列，与全球最畅销的电动汽车采用同样的布局。',
+  name: '特斯拉后驱动总成',
+  tagline: '以 Model 3 和 Model Y 的后桥驱动为原型：油冷电机、齿轮和逆变器排成一列。',
   specs: [
     ['峰值功率', '200 kW'],
     ['峰值扭矩', '400 Nm'],

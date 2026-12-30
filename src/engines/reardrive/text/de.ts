@@ -1,9 +1,9 @@
 import type { RearDriveText } from '../catalog';
 
 const text: RearDriveText = {
-  name: 'E-Antrieb der Hinterachse',
+  name: 'Tesla-Heckantrieb',
   tagline:
-    'Ein ölgekühlter Motor, Getriebe und Wechselrichter in einer Reihe, wie in den meistverkauften Elektroautos.',
+    'Nach dem Vorbild des Heckantriebs von Model 3 und Model Y: ölgekühlter Motor, Getriebe und Wechselrichter in einer Reihe.',
   specs: [
     ['Spitzenleistung', '200 kW'],
     ['Spitzendrehmoment', '400 Nm'],
