@@ -1,4 +1,4 @@
-/* Faults in the layout, in words. Both functions run inside the page. */
+/* Faults in the layout, in words. All functions run inside the page. */
 
 /** Panels that leave the screen or cover each other. */
 export function panelFaults(): string[] {
@@ -85,4 +85,42 @@ export function textFaults(): string[] {
       .map((element) => `the language menu covers ${describe(element)}`);
   };
   return [...new Set([...cutOff(), ...outside(), ...strokes(), ...menu()])];
+}
+
+/** Controls that a finger can miss, and text too small to read on a phone. */
+export function touchFaults(): string[] {
+  const FINGER = 44;
+  const SMALLEST_TEXT = 11;
+  const seen = (element: Element) =>
+    element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden';
+  const name = (element: HTMLElement) =>
+    element.id || Object.values(element.dataset)[0] || element.textContent.trim().slice(0, 24);
+
+  /** Pixels in one direction, from the middle, on which a tap still reaches the control. */
+  const reach = (control: HTMLElement, x: number, y: number, dx: number, dy: number) => {
+    let far = 0;
+    const hits = (step: number) => {
+      const hit = document.elementFromPoint(x + dx * step, y + dy * step);
+      return hit !== null && (control.contains(hit) || hit.closest('label')?.contains(control) === true);
+    };
+    while (far < FINGER && hits(far + 0.5)) far += 0.5;
+    return far;
+  };
+  // An open menu lies over the rest
+  const controls = document.querySelector('#engines:popover-open') ? '#engines button' : 'button, select, input';
+  const tooSmall = [...document.querySelectorAll<HTMLElement>(controls)].filter(seen).flatMap((control) => {
+    control.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    const box = control.getBoundingClientRect();
+    const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
+    const width = reach(control, x, y, -1, 0) + reach(control, x, y, 1, 0);
+    const height = reach(control, x, y, 0, -1) + reach(control, x, y, 0, 1);
+    return Math.min(width, height) < FINGER - 1 ? [`${name(control)} takes taps on only ${width}×${height}`] : [];
+  });
+  const tiny = [...document.querySelectorAll<HTMLElement>('body *')]
+    .filter((element) =>
+      [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()),
+    )
+    .filter((element) => seen(element) && Number.parseFloat(getComputedStyle(element).fontSize) < SMALLEST_TEXT)
+    .map((element) => `${name(element)} is too small to read`);
+  return [...tooSmall, ...tiny];
 }

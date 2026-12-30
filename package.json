@@ -19,6 +19,7 @@
     "test": "npm run test:unit && npm run test:e2e && npm run coverage",
     "test:unit": "vitest run --coverage",
     "test:e2e": "playwright test",
+    "test:mobile": "playwright test --grep @mobile",
     "coverage": "node tests/coverage.ts",
     "bench": "node tests/bench/bench.ts"
   },

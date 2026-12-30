@@ -5,7 +5,7 @@
   left: var(--mid, 50%);
   bottom: calc(var(--gap) + env(safe-area-inset-bottom));
   transform: translateX(-50%);
-  width: min(880px, calc(var(--free, 100vw) - 2 * var(--gap)));
+  width: min(880px, calc(var(--free, 100vw) - 2 * var(--edge)));
   container-type: inline-size;
   transition:
     left 0.45s var(--ease),
@@ -46,8 +46,10 @@
   background: var(--accent);
   color: var(--accent-ink);
 }
-#btnPlay:hover {
-  filter: brightness(1.1);
+@media (hover: hover) {
+  #btnPlay:hover {
+    filter: brightness(1.1);
+  }
 }
 #btnPlay svg {
   fill: currentColor;
@@ -63,12 +65,12 @@
   display: none;
 }
 #dock label {
-  font-size: 13px;
+  font-size: var(--text-m);
   color: var(--ink-2);
   white-space: nowrap;
 }
 #explodeOut {
-  font: 500 13.5px var(--mono);
+  font: 500 var(--text-m) var(--mono);
   font-variant-numeric: tabular-nums;
   width: 5ch;
   text-align: end;
@@ -125,12 +127,14 @@
   background: none;
   border: 0;
   border-radius: 7px;
-  font-size: 12.5px;
+  font-size: var(--text-s);
   color: var(--ink-3);
   white-space: nowrap;
 }
-.presets button:hover {
-  color: var(--ink);
+@media (hover: hover) {
+  .presets button:hover {
+    color: var(--ink);
+  }
 }
 .presets button.on {
   color: var(--ink);
@@ -147,15 +151,17 @@
   border: 0;
   background: none;
   color: var(--ink-2);
-  font-size: 13px;
+  font-size: var(--text-m);
   white-space: nowrap;
   transition:
     background 0.15s,
     color 0.15s;
 }
-.tool:hover {
-  background: var(--panel-2);
-  color: var(--ink);
+@media (hover: hover) {
+  .tool:hover {
+    background: var(--panel-2);
+    color: var(--ink);
+  }
 }
 .tool[aria-pressed='true'] {
   background: color-mix(in srgb, var(--accent) 20%, transparent);
@@ -171,7 +177,7 @@
     display: none;
   }
 }
-@container (max-width:600px) {
+@container (max-width:680px) {
   .presets {
     display: none;
   }
