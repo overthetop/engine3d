@@ -127,6 +127,16 @@ test('a click on a sensor in 3D explains it, and a click beside it leads back', 
   expect(await device(view)).toBeNull();
 });
 
+test('a sensor picked with the keyboard moves the view and its name at once', async ({ open }) => {
+  const view = await open({ width: 1500, height: 900 });
+  const { page } = view;
+  await view.run((app) => app.select('harness'));
+  await view.idle();
+  await page.locator('#body [data-device=rail]').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#leader text')).toHaveText((await textOf(view, 'rail'))?.name ?? '-', { timeout: 10_000 });
+});
+
 test('the layout shows the engine in lines and the harness in color, whatever the state', async ({ open }) => {
   const view = await open({ width: 1100, height: 700, drawing: true });
   const { page } = view;

@@ -199,6 +199,7 @@ export class App implements AppState, Commands {
     this.device = id;
     this.ui.updateSelection();
     this.viewer.rig.approach(this.selected, this.explode, spot);
+    this.invalidate();
   }
 
   step(direction: 1 | -1): void {
