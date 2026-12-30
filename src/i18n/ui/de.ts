@@ -4,7 +4,7 @@ export const de: UiText = {
   app: 'Motor-Inspektor',
   titleSuffix: '3D-Explosionsansicht',
   description:
-    'Zerlege einen Turbodiesel-Reihenvierzylinder, einen V2-Motorradmotor und einen V12-Panzerdiesel in 3D, Teil für Teil.',
+    'Zerlege einen Turbodiesel-Reihenvierzylinder, einen V2-Motorradmotor, einen V12-Panzerdiesel und einen Elektroantrieb in 3D, Teil für Teil.',
   language: 'Sprache',
   stage: 'Interaktiver 3D-Motor',
   canvas:
@@ -53,6 +53,11 @@ export const de: UiText = {
   intake: 'Ansaugen',
   compression: 'Verdichten',
   fourStrokes: 'Vier Takte, zwei Kurbelumdrehungen',
+  rotor: 'Rotor',
+  phase: 'Strom {n}',
+  wheels: 'Räder',
+  percent: '{n} %',
+  currentToMotion: 'Wie aus Strom Bewegung wird',
   lookAround: 'Selbst erkunden',
   whatItIs: 'Was es ist',
   purpose: 'Aufgabe und Kraftfluss',

@@ -1,0 +1,17 @@
+body[data-engine='electric'] {
+  --bg-1: #101c1d;
+  --bg-0: #070d0e;
+  --panel: #0d1617;
+  --panel-2: #162425;
+  --line: #223638;
+  --line-2: #3a5557;
+  --ink: #eef6f5;
+  --ink-2: #aec3c1;
+  --ink-3: #84a09e;
+  --accent: #2fd6b5;
+  --accent-ink: #02201a;
+  --rotating: #5fdcc4;
+  --topend: #f0a469;
+  --fuel: #ffc24d;
+  --block: #9fb6c9;
+}
