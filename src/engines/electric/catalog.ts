@@ -242,6 +242,14 @@ export const catalog = [
     view: [-40, 16],
     hiddenBy: [],
   },
+  {
+    id: 'harness',
+    subsystem: 'fuel',
+    explode: { direction: [-0.77, 0.75, 0.64], distance: 4.6, stage: 0.05 },
+    pivot: [0, 1, 0],
+    view: [40, 20],
+    hiddenBy: [],
+  },
 ] as const satisfies readonly PartDefinition[];
 
 export type ElectricPart = (typeof catalog)[number]['id'];

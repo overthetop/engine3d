@@ -1,3 +1,4 @@
+import { buildHarness } from '../../modeling/harness/build';
 import { fourStroke } from '../../motion/four-stroke-motion';
 import { defineEngine } from '../define';
 import { catalog } from './catalog';
@@ -27,6 +28,7 @@ import { timing } from './parts/timing';
 import { valves } from './parts/valves';
 import { createPose } from './pose';
 import { bore } from './shapes';
+import { wiring } from './wiring';
 
 export default defineEngine({
   id: 'diesel',
@@ -60,6 +62,8 @@ export default defineEngine({
     egr,
     oilpump,
     starter,
+    harness: (p) => buildHarness(p, wiring),
   },
+  wiring,
   createPose,
 });

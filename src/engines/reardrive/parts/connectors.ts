@@ -23,14 +23,6 @@ export function connectors(p: Part): void {
   p.add('black', Kit.at(Kit.box(0.42, 0.12, 0.24, 0.016), SIGNAL, Y + 0.06, Z));
   p.add('plastic', Kit.at(Kit.box(0.36, 0.18, 0.18, 0.014), SIGNAL, Y + 0.17, Z));
   p.add('filter', Kit.at(Kit.box(0.44, 0.07, 0.03, 0.008), SIGNAL, Y + 0.2, Z - 0.1)); // lever
-  for (const [dx, dz] of [...Kit.circle(6, 0.032), [0, 0]] as const) {
-    const at = (x: number, y: number, z: number): Vec3 => [SIGNAL + x + dx, Y + y, Z + z + dz];
-    p.add(
-      'black',
-      Kit.tube([at(0, 0.24, 0), at(0, 0.4, 0.02), at(-0.08, 0.5, 0.14), at(-0.1, 0.52, 0.42)], 0.015, 16, 6),
-    );
-  }
-  p.add('black', Kit.at(Kit.cyl(0.055, 0.1, 'z', 20), SIGNAL - 0.1, Y + 0.52, Z + 0.4));
   p.anchors.push([HV, Y + 0.25, Z], [SIGNAL, Y + 0.2, Z]);
 }
 

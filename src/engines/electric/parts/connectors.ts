@@ -44,10 +44,5 @@ export function connectors(p: Part): void {
   p.add('black', Kit.at(Kit.box(0.46, 0.24, 0.16, 0.016), 0.55, Y + 0.02, z1 + 0.07));
   p.add('plastic', Kit.at(Kit.box(0.4, 0.18, 0.2, 0.014), 0.55, Y + 0.02, z1 + 0.18));
   p.add('filter', Kit.at(Kit.box(0.48, 0.035, 0.08, 0.008), 0.55, Y + 0.02, z1 + 0.22)); // lever
-  for (let i = 0; i < 7; i++) {
-    const [dx, dy] = Kit.circle(6, 0.032)[i] ?? [0, 0];
-    p.add('black', Kit.tube([[0.55 + dx, Y + dy, z1 + 0.26], [0.55 + dx, Y - 0.02 + dy, z1 + 0.4], [0.72 + dx, Y - 0.1 + dy, z1 + 0.52], [1.0 + dx, Y - 0.12 + dy, z1 + 0.55]], 0.016, 16, 6)); // prettier-ignore
-  }
-  p.add('black', Kit.at(Kit.cyl(0.056, 0.1, 'x', 20), 0.96, Y - 0.12, z1 + 0.55));
   p.anchors.push([X + 0.3, Y + 0.1, -0.75], [0.55, Y, z1 + 0.2]);
 }

@@ -177,20 +177,6 @@ export function accessory(p: Part, moving: DieselMoving): void {
   p.add('alu', Kit.at(Kit.box(0.5, 0.12, 0.14), -1.08, 0.9, 2.3), Kit.at(Kit.box(0.46, 0.1, 0.12), -0.98, 1.44, 2.3));
   p.add('plastic', Kit.at(Kit.box(0.28, 0.18, 0.08), A[0], A[1] + 0.06, 1.79));
   p.add('red', Kit.at(Kit.cyl(0.04, 0.08, 'z', 14), A[0] - 0.14, A[1] - 0.12, 1.79));
-  p.add(
-    'rubber',
-    Kit.tube(
-      [
-        [A[0] - 0.14, A[1] - 0.12, 1.76],
-        [-1.56, 0.86, 1.6],
-        [-1.42, 0.62, 1.3],
-        [-1.12, 0.6, 1.0],
-      ],
-      0.026,
-      30,
-      10,
-    ),
-  );
   // Idler on its bracket
   wheel(2, 'plastic', Kit.at(Kit.ring(0.06, 0.15, 0.22, 'z', 36), 0, 0, z));
   p.add('steel', Kit.at(Kit.ring(0.03, 0.062, 0.23, 'z', 24), 0.86, 1.24, z));

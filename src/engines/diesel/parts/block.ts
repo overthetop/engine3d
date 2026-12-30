@@ -190,7 +190,7 @@ export function block(p: Part, moving: DieselMoving): void {
     metalness: 0.6,
     roughness: 0.6,
   });
-  // Dipstick, oil pressure switch, knock sensor, crank sensor
+  // Dipstick
   p.add(
     'satin',
     Kit.tube(
@@ -211,13 +211,6 @@ export function block(p: Part, moving: DieselMoving): void {
     Kit.at(Kit.ring(0.028, 0.034, 0.05), 0.79, 2.5, -1.02),
     Kit.at(Kit.torus(0.06, 0.016, 'x', 24, 8), 0.79, 2.59, -1.03),
   );
-  p.add('brass', Kit.at(Kit.cyl(0.055, 0.05, 'x', 6), 0.7, 1.22, 0.75));
-  p.add(
-    'plastic',
-    Kit.at(Kit.cyl(0.05, 0.12, 'x', 18), 0.78, 1.22, 0.75),
-    Kit.at(Kit.cyl(0.085, 0.07, 'x', 24), -0.645, 1.72, 0),
-  );
-  p.add('zinc', Kit.at(Kit.cyl(0.04, 0.05, 'x', 6), -0.7, 1.72, 0));
   // Liners sit in their own group so they can rise slightly when exploded
   moving.liners = p.addGroup();
   const lin = B.map((z) =>

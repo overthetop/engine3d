@@ -1,6 +1,7 @@
 /** What an engine must provide. See "Adding an engine" in AGENTS.md. */
 import type { LanguageId } from '../i18n/languages';
 import type { Filter, PartDefinition } from '../modeling/definition';
+import type { WiringDefinition } from '../modeling/wiring';
 import type { Part } from '../modeling/part';
 import type { Motion } from '../motion/types';
 
@@ -16,7 +17,18 @@ export interface PartText {
   wear: readonly (readonly [symptom: string, cause: string])[];
 }
 
-export interface EngineText<PartId extends string = string> {
+/** Text of one device of the wiring harness. */
+export interface DeviceText {
+  name: string;
+  /** What it is, and where it sits. */
+  what: string;
+  /** How its signal or current works, with typical figures. */
+  signal: string;
+  /** What happens when it fails. */
+  fault: string;
+}
+
+export interface EngineText<PartId extends string = string, DeviceId extends string = string> {
   name: string;
   tagline: string;
   specs: readonly (readonly [label: string, value: string])[];
@@ -34,6 +46,7 @@ export interface EngineText<PartId extends string = string> {
     hint: string;
   };
   parts: Readonly<Record<PartId, PartText>>;
+  wiring: Readonly<Record<DeviceId, DeviceText>>;
 }
 
 export interface EngineLabel {
@@ -77,5 +90,7 @@ export interface EngineDefinition {
   bankDeg?: number;
   catalog: readonly PartDefinition[];
   motion: Motion;
+  /** Sensors, actuators and cables. The part "harness" shows them in 3D. */
+  wiring: WiringDefinition;
   createModel: () => EngineModel;
 }

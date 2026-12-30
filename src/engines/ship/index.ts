@@ -1,3 +1,4 @@
+import { buildHarness } from '../../modeling/harness/build';
 import { crankAt } from '../../motion/crank';
 import { twoStroke } from '../../motion/two-stroke-motion';
 import { defineEngine } from '../define';
@@ -31,6 +32,7 @@ import { valves } from './parts/valves';
 import { wheel } from './parts/wheel';
 import { createPose } from './pose';
 import { bore } from './shapes';
+import { wiring } from './wiring';
 
 export default defineEngine({
   id: 'ship',
@@ -72,6 +74,8 @@ export default defineEngine({
     chain,
     wheel,
     gallery,
+    harness: (p) => buildHarness(p, wiring),
   },
+  wiring,
   createPose,
 });

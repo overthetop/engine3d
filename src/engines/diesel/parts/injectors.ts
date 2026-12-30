@@ -130,38 +130,8 @@ export function injectors(p: Part): void {
     );
     p.anchors.push([0, 2.6, z]);
   }
-  // Wiring loom, one branch per injector, plus the fuel return line
-  p.add(
-    'plastic',
-    Kit.tube(
-      [
-        [-0.3, 4.0, 1.9],
-        [-0.3, 4.03, 1.2],
-        [-0.3, 4.03, -1.2],
-        [-0.3, 4.0, -1.75],
-        [-0.42, 3.98, -1.95],
-      ],
-      0.034,
-      60,
-      10,
-    ),
-  );
+  // Locks of the plugs, and the fuel return line
   for (const z of dims.bores) {
-    p.add(
-      'plastic',
-      Kit.tube(
-        [
-          [-0.3, 4.03, z + 0.2],
-          [-0.27, 4.05, z + 0.1],
-          [-0.22, 4.06, z + 0.02],
-          [-0.17, 4.06, z],
-        ],
-        0.02,
-        12,
-        8,
-      ),
-      Kit.at(Kit.ring(0.032, 0.044, 0.03, 'z', 14), -0.3, 4.03, z + 0.2),
-    );
     p.add('yellow', Kit.at(Kit.box(0.03, 0.09, 0.105, 0.005), -0.185, 4.06, z));
   }
   p.add(
@@ -184,7 +154,6 @@ export function injectors(p: Part): void {
   for (const z of dims.bores) p.add('satin', Kit.at(Kit.cyl(0.026, 0.07, 'y', 12), 0, 4.17, z));
   p.add('steel', Kit.at(Kit.cyl(0.078, 3.7, 'z', 32, 0.02), rx, ry, 0));
   for (const z of [1.86, -1.86]) p.add('bolt', Kit.at(Kit.cyl(0.092, 0.08, 'z', 6), rx, ry, z));
-  p.add('black', Kit.at(Kit.cyl(0.06, 0.2, 'z', 20), rx, ry, 1.98)); // pressure sensor
   p.add('copper', Kit.at(Kit.cyl(0.055, 0.12, 'z', 20), rx, ry, -1.94)); // relief valve
   for (const z of [1.0, -1.0]) {
     p.add(

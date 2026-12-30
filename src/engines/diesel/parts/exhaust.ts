@@ -64,20 +64,5 @@ export function exhaust(p: Part): void {
   );
   p.add('forged', Kit.at(Kit.ring(0.11, 0.2, 0.045, 'z', 32), -0.24, ty, -2.79));
   for (const z of [1.0, 0.0, -1.0]) p.add('heat', Kit.at(Kit.ring(0.138, 0.158, 0.05, 'z', 28), lx, ly, z));
-  p.add('brass', Kit.at(Kit.cyl(0.04, 0.06, 'x', 6), lx - 0.15, ly, -1.3));
-  p.add(
-    'satin',
-    Kit.at(Kit.cyl(0.02, 0.18, 'x', 12), lx - 0.24, ly, -1.3),
-    Kit.tube(
-      [
-        [lx - 0.32, ly, -1.3],
-        [lx - 0.4, ly - 0.05, -1.2],
-        [lx - 0.38, ly - 0.2, -1.05],
-      ],
-      0.012,
-      14,
-      8,
-    ),
-  ); // gas temperature probe
   p.anchors.push([-0.66, 2.97, 1.5], [-0.66, 2.97, 0.5], [-0.66, 2.97, -0.5], [-0.66, 2.97, -1.5]);
 }
