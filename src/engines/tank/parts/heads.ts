@@ -22,19 +22,19 @@ export function heads(p: Part): void {
           Kit.hole(fire, x, -z + dz, valveR + 0.004);
           Kit.hole(roof, x, -z + dz, 0.05);
         }
-      p.addBank(bank, 'deck', Kit.plan(fire, headY, headY + 0.03, { bevel: 0, curve: 8 }));
-      p.addBank(bank, 'alu', Kit.plan(body, headY + 0.03, 2.8, { bevel: 0.012, curve: 5 }));
-      p.addBank(bank, 'alu', Kit.plan(roof, 2.78, 2.86, { bevel: 0.01, curve: 5 }));
+      p.addBank(bank, 'deck', Kit.plan(fire, headY, headY + 0.03, { bevel: 0, curve: 6 }));
+      p.addBank(bank, 'alu', Kit.plan(body, headY + 0.03, 2.8, { bevel: 0.012, curve: 4 }));
+      p.addBank(bank, 'alu', Kit.plan(roof, 2.78, 2.86, { bevel: 0.01, curve: 4 }));
       // Cam deck, open in the middle for springs and buckets
       const deck = Kit.rect(W, D, 0.07, 0, -z);
       deck.holes.push(Kit.rectPath(W - 0.18, D - 0.12, 0.05, 0, -z));
-      p.addBank(bank, 'alu', Kit.plan(deck, 2.84, top, { bevel: 0.01, curve: 5 }));
+      p.addBank(bank, 'alu', Kit.plan(deck, 2.84, top, { bevel: 0.01, curve: 4 }));
       for (const x of [-valveX, valveX])
         for (const dz of [-valveZ, valveZ]) {
           p.addBank(
             bank,
             'satin',
-            Kit.at(Kit.ring(valveR - 0.02, valveR + 0.004, 0.02, 'y', 16, 0), x, headY + 0.022, z + dz),
+            Kit.at(Kit.ring(valveR - 0.02, valveR + 0.004, 0.02, 'y', 12, 0), x, headY + 0.022, z + dz),
           );
         }
       ports(p, bank, z);

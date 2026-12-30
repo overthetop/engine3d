@@ -219,8 +219,8 @@ Match the existing engines. They have 19 to 27 parts, without the harness, at 35
 
 | State                | Draw calls            | Triangles |
 | -------------------- | --------------------- | --------- |
-| At rest              | ≤ 160 (today 42–95)   | ≤ 450k    |
-| Moving, with shadows | ≤ 260 (today 114–229) | –         |
+| At rest              | ≤ 160 (today 42–98)   | ≤ 450k    |
+| Moving, with shadows | ≤ 260 (today 114–233) | –         |
 
 If you exceed it, merge more and cut hidden detail. Do not raise the limit.
 

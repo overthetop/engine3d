@@ -15,12 +15,10 @@ export function filters(p: Part): void {
     p.anchors.push([X, 0, z]);
   }
   p.label('OIL', 0.2, 0.09, [X - 0.2045, 0.09, 0.26, 0, -Math.PI / 2, 0], { color: '#5c6142', metalness: 0, roughness: 0.5 }); // prettier-ignore
-  // Pipes to the oil gallery and the pressure sender
+  // Pipes to the oil gallery
   for (const z of [-1.2, 1.2]) {
     const s = Math.sign(z);
     p.add('satin', Kit.tube([[X, 0.36, s * 1.03], [X, 0.36, z], [X + 0.06, 0.32, z + s * 0.12], [X + 0.2, 0.24, z + s * 0.2], [-1.26, 0.17, z + s * 0.2]], 0.062, 26, 14)); // prettier-ignore
     p.add('zinc', Kit.at(Kit.hex(0.085, 0.06, 'z'), X, 0.36, s * 1.08));
   }
-  p.add('brass', Kit.at(Kit.hex(0.045, 0.05), X, 0.49, 0));
-  p.add('plastic', Kit.at(Kit.cyl(0.045, 0.12, 'y', 18), X, 0.57, 0));
 }

@@ -29,7 +29,7 @@ export function pistons(p: Part, moving: TankMoving): void {
       [R - 0.012, c],
       [0.27, c],
     ],
-    36,
+    30,
   );
   // A flat bowl with a raised center, which turns the spray from the central injector outward
   const bowl = Kit.lathe(
@@ -40,7 +40,7 @@ export function pistons(p: Part, moving: TankMoving): void {
       [0.12, c - 0.058],
       [0, c - 0.022],
     ],
-    28,
+    22,
   );
   const skirt = slipper(new Shape(), R - 0.003, 0.82, [0.18, 0.24]);
   skirt.holes.push(slipper(new Path(), 0.35, 0.6, [0.13, 0.13]));

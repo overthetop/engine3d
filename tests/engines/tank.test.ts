@@ -185,3 +185,12 @@ it('the timing gears mesh, and the camshafts turn at half speed', () => {
   });
   expect(Math.abs(angles[1] - angles[0])).toBeCloseTo(Math.PI / 2);
 });
+
+it('the tachometer generator sits on the axis of a camshaft of the right bank', () => {
+  const [x, y] = tank.wiring?.devices.find(({ id }) => id === 'tacho')?.spots[0].at ?? [0, 0];
+  const gaps = groupsIn(part('cams').banks[0]).map((cam) => {
+    const axis = cam.getWorldPosition(new Vector3());
+    return Math.hypot(axis.x - x, axis.y - y);
+  });
+  expect(Math.min(...gaps)).toBeLessThan(0.01);
+});

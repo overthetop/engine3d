@@ -1,4 +1,5 @@
-import type { EngineText, PartDefinition } from '../types';
+import type { PartDefinition, WiredText } from '../types';
+import type { TankDevice } from './wiring';
 
 /** Every part of the tank engine, in the order of the parts list. PartDefinition explains the fields. */
 export const catalog = [
@@ -20,7 +21,7 @@ export const catalog = [
     explode: { direction: [0, -1, 0], distance: 2.6, stage: 0.06 },
     pivot: [0, 0, 0],
     view: [48, 4],
-    hiddenBy: ['block', 'pan', 'caps', 'oilpump', 'filters', 'starter', 'waterpumps', 'exhaust'],
+    hiddenBy: ['block', 'pan', 'caps', 'oilpump', 'filters', 'starter', 'waterpumps', 'exhaust', 'harness'],
   },
   {
     id: 'caps',
@@ -29,7 +30,7 @@ export const catalog = [
     explode: { direction: [0, -1, 0], distance: 3.7, stage: 0.04 },
     pivot: [0, -0.3, 0],
     view: [44, -12],
-    hiddenBy: ['block', 'pan', 'oilpump', 'filters', 'starter', 'crank'],
+    hiddenBy: ['block', 'pan', 'oilpump', 'filters', 'starter', 'crank', 'harness'],
   },
   {
     id: 'rods',
@@ -308,7 +309,15 @@ export const catalog = [
     view: [74, 4],
     hiddenBy: [],
   },
+  {
+    id: 'harness',
+    subsystem: 'fuel',
+    explode: { direction: [1, -0.32, 0.15], distance: 9, stage: 0.05 },
+    pivot: [0, 1.4, 0],
+    view: [35, 17],
+    hiddenBy: [],
+  },
 ] as const satisfies readonly PartDefinition[];
 
 export type TankPart = (typeof catalog)[number]['id'];
-export type TankText = EngineText<TankPart>;
+export type TankText = WiredText<TankPart, TankDevice>;
