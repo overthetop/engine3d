@@ -1,4 +1,5 @@
-import type { EngineText, PartDefinition } from '../types';
+import type { PartDefinition, WiredText } from '../types';
+import type { JetDevice } from './wiring';
 
 /** Every part of the jet engine, from front to rear. PartDefinition explains the fields. */
 export const catalog = [
@@ -232,7 +233,15 @@ export const catalog = [
     view: [66, 30],
     hiddenBy: [],
   },
+  {
+    id: 'harness',
+    subsystem: 'fuel',
+    explode: { direction: [0, 1, 0], distance: 4.6, stage: 0.05 },
+    pivot: [0, 1.4, 0],
+    view: [40, 15],
+    hiddenBy: [],
+  },
 ] as const satisfies readonly PartDefinition[];
 
 export type JetPart = (typeof catalog)[number]['id'];
-export type JetText = EngineText<JetPart>;
+export type JetText = WiredText<JetPart, JetDevice>;

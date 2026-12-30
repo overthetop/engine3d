@@ -43,7 +43,7 @@ export function frame(p: Part): void {
       { count: 52, from: 566, to: 676, hub: coreCowlR, tip: ductR },
       { root: [-42, 4], tip: [-32, 2], thickness: 0.085 },
       -1.5,
-      7,
+      6,
     ),
   );
   addStruts(p);

@@ -1,4 +1,4 @@
-import { InstancedMesh, Matrix4, type Object3D, Vector3 } from 'three';
+import { Box3, InstancedMesh, Matrix4, type Object3D, Vector3 } from 'three';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import jet from '../../src/engines/jet';
 import { dims } from '../../src/engines/jet/dims';
@@ -135,6 +135,32 @@ describe('jet', () => {
       expect(Math.min(...gaps), `gears ${i} and ${j} overlap`).toBeGreaterThan(-0.1);
       expect(Math.max(...gaps), `gears ${i} and ${j} are apart`).toBeLessThan(1.5);
     }
+  });
+
+  it('sets the speed sensors where something passes them, and the computer has a generator on a gear', () => {
+    const spotOf = (id: string) => {
+      const [x, y, z] = jet.wiring?.devices.find((device) => device.id === id)?.spots[0].at ?? [0, 0, 0];
+      return { x: x * MM, y: y * MM, place: dims.middle - z * MM };
+    };
+    const toAxis = ({ x, y }: { x: number; y: number }, axis: { x: number; y: number }) =>
+      Math.abs(x * axis.y - y * axis.x) / Math.hypot(axis.x, axis.y);
+    const tips = new Box3();
+    assembly.pose(0, 0);
+    for (const mesh of assembly.part('fan')?.meshes ?? []) tips.expandByObject(mesh);
+    const fan = spotOf('fanspeed');
+    // The blades narrow toward their tips, which end 60 mm in front of the rear of the fan
+    expect(fan.place).toBeGreaterThan(dims.middle - tips.max.z * MM + 70);
+    expect(fan.place).toBeLessThan(dims.middle - tips.min.z * MM - 60);
+    expect(Math.hypot(fan.x, fan.y) - dims.fan.tip).toBeLessThan(45);
+
+    const core = spotOf('corespeed');
+    const generator = TRAIN[3];
+    expect(core.place).toBe(TRAIN_AT);
+    expect(toAxis(core, generator)).toBeLessThan(1);
+    expect(Math.hypot(core.x, core.y) - Math.hypot(generator.x, generator.y) - generator.r).toBeLessThan(12);
+    expect(Math.abs(generator.ratio) * generator.teeth).toBeCloseTo(36);
+
+    expect(Math.abs(spotOf('alternator').x - TRAIN[4].x)).toBeLessThan(1);
   });
 
   it('opens the compressor case only when it is taken apart', () => {

@@ -36,6 +36,8 @@ export type WireRole =
   | 'CAN H'
   | 'CAN L'
   | 'LIN'
+  | 'BUS A'
+  | 'BUS B'
   | 'B+'
   | 'E'
   | '+'

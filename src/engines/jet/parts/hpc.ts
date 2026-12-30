@@ -34,7 +34,7 @@ export function hpc(p: Part, moving: JetMoving): void {
             [row.from - 1, row.hub - 16],
             [row.from - 1, radiusAlong(HPC_HUB, row.from - 1)],
           ],
-          48,
+          42,
         ),
       ],
       group,
@@ -48,7 +48,7 @@ export function hpc(p: Part, moving: JetMoving): void {
   });
   p.mesh(
     'forged',
-    drum.map((profile) => turned(profile, 48)),
+    drum.map((profile) => turned(profile, 42)),
     group,
   );
   p.mesh(

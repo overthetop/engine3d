@@ -1,3 +1,4 @@
+import { buildHarness } from '../../modeling/harness/build';
 import { defineEngine } from '../define';
 import { catalog } from './catalog';
 import { dims } from './dims';
@@ -27,6 +28,7 @@ import { shaft } from './parts/shaft';
 import { spinner } from './parts/spinner';
 import { starter } from './parts/starter';
 import { createPose } from './pose';
+import { wiring } from './wiring';
 
 export default defineEngine({
   id: 'jet',
@@ -63,6 +65,8 @@ export default defineEngine({
     spinner,
     starter,
     boostercase,
+    harness: (p) => buildHarness(p, wiring),
   },
+  wiring,
   createPose,
 });

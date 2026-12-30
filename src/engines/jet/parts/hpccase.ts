@@ -46,9 +46,9 @@ export function hpccase(p: Part, moving: JetMoving): void {
   HPC_VANES.forEach((row, i) => {
     const bend: Bend = i ? { root: [-46, -12], tip: [-40, -12] } : { root: [0, 14], tip: [0, 14] };
     addInside(i < 5 ? 'satin' : 'nickel', blades(row, { ...bend, thickness: 0.1 }, 0, 3));
-    if (i) addInside('nickel', rib(row.from - 1, row.to + 1, row.hub - 4, row.hub + 1, 64));
+    if (i) addInside('nickel', rib(row.from - 1, row.to + 1, row.hub - 4, row.hub + 1, 48));
   });
-  for (const { from, to, tip } of HPC_BLADES) addInside('filter', ring(from - 1.5, to + 1.5, tip - 0.5, tip + 3, 72));
+  for (const { from, to, tip } of HPC_BLADES) addInside('filter', ring(from - 1.5, to + 1.5, tip - 0.5, tip + 3, 56));
 
   addSplitLine(add);
   for (let i = 0; i < VARIABLE; i++) addLevers(add, i);
@@ -83,7 +83,7 @@ function addLevers(add: Add, i: number): void {
   const s = (from + to) / 2;
   const r = radiusAlong(HPC_TIP, s) + WALL;
   const count = 30 + i * 4;
-  const lever = [boss([s, 90, r - 1], 6.5, 14, 8), Kit.at(block(8, 3, 30), 0, mm(r + 14.5), zAt(s + 13))];
+  const lever = [boss([s, 90, r - 1], 6.5, 14, 6), Kit.at(block(8, 3, 30), 0, mm(r + 14.5), zAt(s + 13))];
   add(
     'steel',
     lever.flatMap((piece) => around(piece, count, 0.5 / count)),

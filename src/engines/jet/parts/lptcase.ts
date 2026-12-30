@@ -21,15 +21,15 @@ export function lptcase(p: Part): void {
   LPT_VANES.forEach((row, i) => {
     p.mesh(
       i ? 'nickel' : 'coating',
-      blades(row, { root: [-30, -58], tip: [-10, -60], thickness: 0.16 }, 0, 4),
+      blades(row, { root: [-30, -58], tip: [-10, -60], thickness: 0.16 }, 0, i < 3 ? 3 : 4),
       i < 3 ? inside : p.content,
     );
     const { from, to, hub } = row;
-    p.mesh('nickel', [ring(from - 2, to + 2, hub - 5, hub + 1, 88)], inside);
-    p.mesh('nickel', [turned([[from, outside(from) - 6], [to, outside(to) - 6], [to, radiusAlong(LPT_TIP, to)], [from, radiusAlong(LPT_TIP, from)], [from, outside(from) - 6]], 88)], inside); // prettier-ignore
+    p.mesh('nickel', [ring(from - 2, to + 2, hub - 5, hub + 1, 64)], inside);
+    p.mesh('nickel', [turned([[from, outside(from) - 6], [to, outside(to) - 6], [to, radiusAlong(LPT_TIP, to)], [from, radiusAlong(LPT_TIP, from)], [from, outside(from) - 6]], 64)], inside); // prettier-ignore
   });
   // Honeycomb rings that the blade tips run against
-  for (const { from, to, tip } of LPT_BLADES) p.mesh('filter', [ring(from - 2, to + 2, tip + 2, tip + 9, 88)], inside);
+  for (const { from, to, tip } of LPT_BLADES) p.mesh('filter', [ring(from - 2, to + 2, tip + 2, tip + 9, 64)], inside);
   for (const s of [1902, 2008, 2116]) p.add('nickel', rib(s - 3, s + 3, outside(s) - 3, outside(s) + 9, 88));
   addCooling(p);
   addProbes(p);
@@ -40,7 +40,7 @@ export function lptcase(p: Part): void {
 /** Pipes that blow fan air on the case, so that it shrinks and closes the gap around the blades. */
 function addCooling(p: Part): void {
   for (const s of [1838, 1872, 1938, 1974, 2044, 2080, 2152, 2190]) {
-    p.add('steel', Kit.at(Kit.torus(mm(outside(s) + 13), mm(6), 'z', 72, 5), 0, 0, zAt(s)));
+    p.add('steel', Kit.at(Kit.torus(mm(outside(s) + 13), mm(6), 'z', 56, 5), 0, 0, zAt(s)));
   }
   for (const angle of [24, 156, 270]) {
     const spine: Around[] = [1822, 1920, 2020, 2120, 2204].map((s) => [s, angle, outside(s) + 26]);
