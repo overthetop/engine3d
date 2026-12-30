@@ -1,5 +1,5 @@
 /* Measuring built geometry, so that the mechanics tests do not trust the formulas that made it. */
-import { InstancedMesh, Matrix4, Mesh, type Object3D } from 'three';
+import { InstancedMesh, Matrix4, Mesh, type Object3D, Vector3 } from 'three';
 import type { EngineDefinition } from '../../src/engines/types';
 import { Assembly } from '../../src/modeling/assembly';
 
@@ -21,6 +21,17 @@ export function matrixAt(mesh: InstancedMesh, i: number): Matrix4 {
   const matrix = new Matrix4();
   mesh.getMatrixAt(i, matrix);
   return matrix;
+}
+
+/** Every corner of a part's plain meshes in engine coordinates, assembled, as it is posed now. */
+export function cornersOf(assembly: Assembly, part: string): Vector3[] {
+  return meshesOf(assembly, part).flatMap((mesh) => {
+    mesh.updateWorldMatrix(true, false);
+    const position = mesh.geometry.getAttribute('position');
+    return Array.from({ length: position.count }, (_, i) =>
+      new Vector3().fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld),
+    );
+  });
 }
 
 /** Groups that turn or travel on their own, in the order they were built. */
