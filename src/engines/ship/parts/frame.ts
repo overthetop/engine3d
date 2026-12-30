@@ -1,4 +1,4 @@
-import type { BufferGeometry } from 'three';
+import type { BufferGeometry, Group } from 'three';
 import type { Vec2 } from '../../../types';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
@@ -19,7 +19,8 @@ const DOORS = [
 export function frame(p: Part): void {
   for (const side of SIDES) wall(p, side);
   for (const end of SIDES) endPlate(p, end);
-  for (const z of dims.mains) crossWall(p, z);
+  const inside = p.addHidden();
+  for (const z of dims.mains) crossWall(p, inside, z);
   chainCase(p);
   // Plate that separates the crankcase from the scavenge space
   const deck = Kit.rect(2 * wallX(top), LENGTH, 0.02);
@@ -103,7 +104,7 @@ function door(p: Part, side: Side, z: number, { y, w, h }: (typeof DOORS)[number
 }
 
 /** Wall between two cylinders. It carries the guides on which the crosshead shoes slide. */
-function crossWall(p: Part, z: number): void {
+function crossWall(p: Part, inside: Group, z: number): void {
   const sheet = Kit.poly([
     [-wallX(0) + 0.05, 0.02],
     [-0.44, 0.02],
@@ -116,13 +117,13 @@ function crossWall(p: Part, z: number): void {
   ]);
   sheet.holes.push(Kit.rectPath(0.3, 1.5, 0.1, 0, 1.7));
   for (const x of [-0.85, 0.85]) Kit.hole(sheet, x, 0.7, 0.13);
-  p.add('enamel', Kit.at(Kit.ext(sheet, 0.03, { bevel: 0.005, curve: 8 }), 0, 0, z));
+  p.mesh('enamel', [Kit.at(Kit.ext(sheet, 0.03, { bevel: 0.005, curve: 8 }), 0, 0, z)], inside);
   const facing = SIDES.filter((s) => Math.abs(z + s * 0.1) < 2.06); // no cylinder beyond the ends
   for (const s of facing)
     for (const x of SIDES) {
-      p.add('deck', Kit.at(Kit.box(0.1, 2.2, 0.088, 0.008), x * 0.357, 1.62, z + s * 0.061));
+      p.mesh('deck', [Kit.at(Kit.box(0.1, 2.2, 0.088, 0.008), x * 0.357, 1.62, z + s * 0.061)], inside);
       for (let i = 0; i < 6; i++) {
-        p.add('bolt', Kit.at(Kit.hex(0.016, 0.02, 'x'), x * 0.415, 0.72 + i * 0.36, z + s * 0.061));
+        p.mesh('bolt', [Kit.at(Kit.hex(0.016, 0.02, 'x'), x * 0.415, 0.72 + i * 0.36, z + s * 0.061)], inside);
       }
     }
 }

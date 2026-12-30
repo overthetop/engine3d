@@ -11,11 +11,12 @@ export const bore = (cylinder: number): Matrix4 => new Matrix4().makeTranslation
 export const bar = (w: number, h: number, d: number, x: number, y: number, z: number): BufferGeometry =>
   Kit.at(new BoxGeometry(w, h, d).toNonIndexed(), x, y, z);
 
-/** Nut on the end of a stud, standing on y = 0. */
-export const nut = (r: number, h = r * 1.3): BufferGeometry[] => [
-  Kit.at(Kit.hex(r, h), 0, h / 2, 0),
-  Kit.at(Kit.cyl(r * 0.55, h * 0.6, 'y', 6, 0), 0, h * 1.2, 0),
-];
+/** Nut on the end of a stud, standing on y = 0. Open below, where it sits on the metal. */
+export const nut = (r: number, h = r * 1.3): BufferGeometry[] =>
+  [
+    [r, 0, h],
+    [r * 0.55, h, h * 1.5],
+  ].map(([radius, from, to]) => Kit.crease(Kit.lathe([[radius, from], [radius, to], [0, to]], 6), 0.2)); // prettier-ignore
 
 /** Nuts at several places, all pointing the same way. */
 export const nuts = (r: number, places: readonly Vec3[], direction: Vec3 = [0, 1, 0], h?: number): BufferGeometry[] =>

@@ -73,11 +73,12 @@ function camCase(p: Part): void {
   skin.holes.push(Kit.poly(Kit.inset(outline, 0.03).reverse()));
   p.add(ENAMEL, Kit.ext(skin, LENGTH, { bevel: 0.004 }));
   p.add(ENAMEL, Kit.at(Kit.ext(Kit.poly(outline), 0.04, { bevel: 0.006 }), 0, 0, LENGTH / 2 + 0.018));
+  const inside = p.addHidden();
   for (const z of dims.mains) {
     const seat = z + (Math.abs(z) > 2 ? Math.sign(z) * 0.05 : 0);
-    p.add(ENAMEL, Kit.at(Kit.box(0.3, 0.2, 0.09, 0.012), x + 0.02, y - 0.22, seat));
-    p.add('bronze', Kit.at(Kit.ring(0.091, 0.125, 0.1, 'z', 20), x, y, seat));
-    p.add('forged', Kit.at(Kit.ring(0.125, 0.16, 0.08, 'z', 20), x, y, seat));
+    p.mesh(ENAMEL, [Kit.at(Kit.box(0.3, 0.2, 0.09, 0.012), x + 0.02, y - 0.22, seat)], inside);
+    p.mesh('bronze', [Kit.at(Kit.ring(0.091, 0.125, 0.1, 'z', 20), x, y, seat)], inside);
+    p.mesh('forged', [Kit.at(Kit.ring(0.125, 0.16, 0.08, 'z', 20), x, y, seat)], inside);
   }
   for (const z of dims.bores) {
     const lid = Kit.ext(Kit.rect(0.5, 0.32, 0.06), 0.03, { bevel: 0.008, curve: 3 });

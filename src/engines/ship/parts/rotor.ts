@@ -6,6 +6,7 @@ import { TURBO } from './turbo';
 
 const TURBINE_BLADES = 36;
 const COMPRESSOR_BLADES = 14;
+const SPEED_TEETH = 6;
 
 /** Rotor of the turbocharger: an axial turbine wheel and a radial compressor wheel on one shaft. */
 export function rotor(p: Part, moving: ShipMoving): void {
@@ -19,7 +20,9 @@ export function rotor(p: Part, moving: ShipMoving): void {
   const vanes = Array.from({ length: COMPRESSOR_BLADES }, (_, i) =>
     compressorBlade().rotateZ((i / COMPRESSOR_BLADES) * Math.PI * 2),
   );
-  p.mesh('steel', [shaft], spin);
+  // The speed pickup in the bearing casing looks at these teeth
+  const ring = Kit.at(Kit.gear(0.075, SPEED_TEETH, 0.05, { depth: 0.02, bevel: 0 }), 0, 0, 0.1);
+  p.mesh('steel', [shaft, ring], spin);
   p.mesh('blued', [disc, ...turbineBlades], spin);
   p.mesh('polish', [hub, ...vanes], spin);
   p.mesh('bolt', [Kit.at(Kit.hex(0.036, 0.04, 'z'), 0, 0, 0.64)], spin);

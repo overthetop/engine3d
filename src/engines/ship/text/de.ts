@@ -1,4 +1,5 @@
 import type { ShipText } from '../catalog';
+import { wiring } from './wiring/de';
 
 const text: ShipText = {
   name: 'Zweitakt-Schiffsdiesel',
@@ -370,7 +371,21 @@ const text: ShipText = {
         ],
       ],
     },
+    harness: {
+      name: 'Motorkabelbaum',
+      material: 'Kupferleitungen, ölfeste Gummischläuche, Stahlschrank',
+      what: 'Die Kabel, die einen Schaltschrank an der Vorderseite mit allen Sensoren, Motoren und Ventilen verbinden. Ein Zweig läuft am Fuß des Ständers, einer hinter den Zylindern und einer unter dem Nockenwellengehäuse.',
+      purpose:
+        'Er bringt Messwerte zum Schrank und Befehle zurück zu Regler, Ventilen und Gebläsen. Alle paar Schritte hält ihn eine Schelle, denn dieser Motor schüttelt langsam, aber kräftig und läuft wochenlang ohne Pause.',
+      note: 'Das Steuergerät des Autodiesels bestimmt den Zeitpunkt jeder Einspritzung. Hier tut das die Nockenwelle, und die Leitungen legen nur die Kraftstoffmenge fest. Fallen sie aus, kann die Besatzung den Motor direkt daneben von Hand fahren.',
+      wear: [
+        ['Ein Messwert springt an den Anschlag', 'gebrochene Leitung oder lose Klemme.'],
+        ['Mehrere Alarme zugleich', 'durchgebrannte Sicherung oder Wasser im Schrank.'],
+        ['Harte, rissige Schläuche auf der Abgasseite', 'Hitze von blankem Metall in der Nähe.'],
+      ],
+    },
   },
+  wiring,
 };
 
 export default text;

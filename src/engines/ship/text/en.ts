@@ -1,4 +1,5 @@
 import type { ShipText } from '../catalog';
+import { wiring } from './wiring/en';
 
 const text: ShipText = {
   name: 'Two-Stroke Ship Diesel',
@@ -358,7 +359,21 @@ const text: ShipText = {
         ],
       ],
     },
+    harness: {
+      name: 'Engine Wiring Harness',
+      material: 'Copper wires, oil-resistant rubber sleeves, steel cabinet',
+      what: 'The cables that join a control cabinet at the front with every sensor, motor and valve. One arm runs along the foot of the frame, one behind the cylinders, and one under the camshaft case.',
+      purpose:
+        'It carries readings to the cabinet, and commands back to the governor, valves and blowers. Clamps hold it every few steps, because this engine shakes slowly but strongly and runs for weeks without a stop.',
+      note: 'The computer of the car diesel times every injection. Here the camshaft does that, and the wires only set how much fuel is burnt. If they fail, the crew can run the engine by hand from beside it.',
+      wear: [
+        ['One reading jumps to its limit', 'a broken wire or a loose terminal.'],
+        ['Several alarms at once', 'a blown fuse or water in the cabinet.'],
+        ['Hard, cracked sleeves on the exhaust side', 'heat from bare metal nearby.'],
+      ],
+    },
   },
+  wiring,
 };
 
 export default text;
