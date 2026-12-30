@@ -24,7 +24,7 @@ function bars([y0, y1]: Vec2, tilt: number): BufferGeometry[] {
 
 /** A length of wall between two heights. */
 const wall = (y0: number, y1: number, outer = OUTER) =>
-  Kit.at(Kit.ring(R, outer, y1 - y0, 'y', 28, 0), 0, (y0 + y1) / 2, 0);
+  Kit.at(Kit.ring(R, outer, y1 - y0, 'y', 24, 0), 0, (y0 + y1) / 2, 0);
 
 /** Cylinder liners with their ports, and the water jacket pressed onto the hot middle. */
 export function liners(p: Part): void {
@@ -35,7 +35,7 @@ export function liners(p: Part): void {
     wall(airPort[1], top - FOOT),
     ...bars(exhaustPort, 0),
     ...bars(airPort, 0.12),
-    Kit.at(Kit.ring(R, 0.262, 0.045, 'y', 28), 0, top - FOOT - 0.0225, 0), // collar that hangs on the deck
+    Kit.at(Kit.ring(R, 0.262, 0.045, 'y', 24), 0, top - FOOT - 0.0225, 0), // collar that hangs on the deck
   ];
   const jacket = Kit.lathe(
     [
@@ -50,9 +50,9 @@ export function liners(p: Part): void {
       [0.268, 1.95],
       [OUTER, 1.95],
     ],
-    28,
+    24,
   );
-  const ribs = [1.51, 1.68].map((y) => Kit.at(Kit.ring(0.262, 0.27, 0.02, 'y', 28, 0), 0, y, 0));
+  const ribs = [1.51, 1.68].map((y) => Kit.at(Kit.ring(0.262, 0.27, 0.02, 'y', 24, 0), 0, y, 0));
   const seals = [1.275, 1.915].map((y) =>
     Kit.at(
       Kit.lathe(
@@ -61,7 +61,7 @@ export function liners(p: Part): void {
           [0.279, 0],
           [0.274, 0.005],
         ],
-        28,
+        24,
       ),
       0,
       y,

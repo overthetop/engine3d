@@ -1,4 +1,5 @@
 import type { SubmarineText } from '../catalog';
+import { wiring } from './wiring/en';
 
 const text: SubmarineText = {
   name: 'Submarine Opposed-Piston Diesel',
@@ -349,7 +350,20 @@ const text: SubmarineText = {
         ['Pressure drop across the strainer', 'it is clogged. Look for metal in it before cleaning.'],
       ],
     },
+    harness: {
+      name: 'Engine Wiring Harness',
+      material: 'Copper wires, oil-resistant rubber sleeves, screwed metal plugs',
+      what: 'The cables that join the probes and contacts of the engine with an alarm panel beside the gauges. The main arm lies on the exhaust manifold and runs back to the generator.',
+      purpose:
+        'It carries temperatures and warnings to the panel, and the speed and current of the generator set to the control room of the boat. Rubber sleeves keep out oil and salty, damp air.',
+      note: 'Nothing here controls the engine. The jet stops without its computer, but this engine starts on air, injects by cams and keeps its speed by flyweights. Without any current, only the warnings are lost.',
+      wear: [
+        ['One temperature stuck at zero', 'a broken wire or a loose terminal.'],
+        ['Alarms that come and go in rough seas', 'a sleeve has worn through and a wire touches metal.'],
+      ],
+    },
   },
+  wiring,
 };
 
 export default text;

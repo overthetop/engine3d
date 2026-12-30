@@ -93,7 +93,13 @@ export function generator(p: Part): void {
   for (const z of [-0.15, 0, 0.15]) {
     p.add('rubber', Kit.tube([[-0.96, -0.05, middle + z], [-0.97, -0.3, middle + z], [-1.02, -0.5, middle + z], [-1.12, -0.68, middle + z]], 0.042, 14, 10)); // prettier-ignore
     p.add('brass', Kit.at(Kit.cyl(0.05, 0.05, 'y', 14), -0.96, -0.085, middle + z));
-    p.add('copper', Kit.aim(Kit.box(0.05, 0.16, 0.014, 0.003), [-1.15, -0.74, middle + z], [-0.4, -0.7, 0]));
+    // The first cable leads through a shunt: two brass blocks joined by strips with an exactly known resistance
+    const lug = z === 0.15 ? 0.27 : 0;
+    const along = (g: BufferGeometry, y: number) => Kit.aim(g.translate(0, y, 0), [-1.15, -0.74, middle + z], [-0.4, -0.7, 0]); // prettier-ignore
+    p.add('copper', along(Kit.box(0.05, 0.16, 0.014, 0.003), lug));
+    if (!lug) continue;
+    for (const y of [0, 0.17]) p.add('brass', along(Kit.box(0.11, 0.07, 0.07, 0.006), y));
+    for (const o of [-0.024, -0.008, 0.008, 0.024]) p.add('satin', along(Kit.box(0.09, 0.12, 0.006, 0).translate(0, 0, o), 0.085)); // prettier-ignore
   }
   plate(p, ['GENERATOR', '1100 kW  415 V'], [0.34, 0.15], [0.8465, 0.16, middle], Math.PI / 2);
   p.add('brass', Kit.at(Kit.box(0.05, 0.2, 0.4, 0.008), 0.82, 0.16, middle));

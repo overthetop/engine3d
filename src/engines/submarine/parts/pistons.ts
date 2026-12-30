@@ -49,12 +49,12 @@ function piston() {
         [0.1985, y + h / 2],
         [R - 0.004, y + h / 2],
       ],
-      24,
+      20,
     );
   const pinEnd = (s: number) => Kit.at(Kit.cyl(0.066, 0.004, 'z', 16, 0), 0, 0, s * 0.192);
   return {
-    satin: [Kit.lathe(body, 24)],
-    bowl: [Kit.lathe(dish, 24), Kit.at(Kit.cyl(0.164, 0.01, 'y', 20, 0), 0, C - 0.1, 0)],
+    satin: [Kit.lathe(body, 20)],
+    bowl: [Kit.lathe(dish, 20), Kit.at(Kit.cyl(0.164, 0.01, 'y', 16, 0), 0, C - 0.1, 0)],
     ringA: GAS_RINGS.map((below) => ring(C - below, 0.014)),
     ringB: OIL_RINGS.map((below) => ring(C - below, 0.014)),
     forged: [-1, 1].map((s) => Kit.at(Kit.ring(0.07, 0.105, 0.07, 'z', 16, 0), 0, 0, s * 0.125)),

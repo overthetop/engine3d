@@ -1,4 +1,5 @@
-import type { EngineText, PartDefinition } from '../types';
+import type { PartDefinition, WiredText } from '../types';
+import type { SubmarineDevice } from './wiring';
 
 /** What stands in front of the cylinders when one looks at them from the side. */
 const SIDE_GEAR = ['exhaust', 'receiver', 'injectors', 'pumps', 'startair', 'covers'] as const;
@@ -248,7 +249,15 @@ export const catalog = [
     view: [30, 8],
     hiddenBy: ['gearcase', 'waterpumps'],
   },
+  {
+    id: 'harness',
+    subsystem: 'fuel',
+    explode: { direction: [-0.1, 0.4, -0.91], distance: 8.1, stage: 0 },
+    pivot: [0, 1, 0],
+    view: [-48, 14],
+    hiddenBy: [],
+  },
 ] as const satisfies readonly PartDefinition[];
 
 export type SubmarinePart = (typeof catalog)[number]['id'];
-export type SubmarineText = EngineText<SubmarinePart>;
+export type SubmarineText = WiredText<SubmarinePart, SubmarineDevice>;

@@ -25,15 +25,15 @@ function throws(p: Part, spin: Group, directions: readonly number[]): void {
   const forged: BufferGeometry[] = [];
   const steel: BufferGeometry[] = [];
   const dark: BufferGeometry[] = [];
-  for (const z of dims.mains) steel.push(Kit.at(Kit.cyl(MAIN_R, 0.26, 'z', 24), 0, 0, z));
+  for (const z of dims.mains) steel.push(Kit.at(Kit.cyl(MAIN_R, 0.26, 'z', 18, 0), 0, 0, z));
   directions.forEach((direction, i) => {
     const z = dims.cylinders[i];
     const [x, y] = [Math.cos(direction) * dims.crankR, Math.sin(direction) * dims.crankR];
     for (const side of [-1, 1]) {
       forged.push(Kit.at(Kit.ext(web(), 0.075, { bevel: 0.01, curve: 8 }), 0, 0, z + side * 0.1375, 0, 0, direction));
-      steel.push(Kit.at(Kit.cyl(PIN_R + 0.02, 0.012, 'z', 24, 0), x, y, z + side * 0.096));
+      steel.push(Kit.at(Kit.cyl(PIN_R + 0.02, 0.012, 'z', 18, 0), x, y, z + side * 0.096));
     }
-    steel.push(Kit.at(Kit.cyl(PIN_R, 0.2, 'z', 24, 0), x, y, z));
+    steel.push(Kit.at(Kit.cyl(PIN_R, 0.2, 'z', 18, 0), x, y, z));
     // Oil hole of the pin, and the plug of its drilling
     dark.push(
       Kit.at(Kit.cyl(0.013, 0.252, 'x', 8, 0), x, y, z + 0.03, 0, 0, direction + Math.PI / 2),

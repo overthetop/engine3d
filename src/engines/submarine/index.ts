@@ -1,3 +1,4 @@
+import { buildHarness } from '../../modeling/harness/build';
 import { twoStroke } from '../../motion/two-stroke-motion';
 import { defineEngine } from '../define';
 import { catalog } from './catalog';
@@ -25,6 +26,7 @@ import { verticaldrive } from './parts/verticaldrive';
 import { waterpumps } from './parts/waterpumps';
 import { createPose } from './pose';
 import { bore, ends } from './shapes';
+import { wiring } from './wiring';
 
 export default defineEngine({
   id: 'submarine',
@@ -62,6 +64,8 @@ export default defineEngine({
     gearcase,
     waterpumps,
     oilpump,
+    harness: (p) => buildHarness(p, wiring),
   },
+  wiring,
   createPose,
 });

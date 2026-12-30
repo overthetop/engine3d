@@ -14,7 +14,7 @@ export function exhaust(p: Part): void {
     const add = (...args: Parameters<typeof p.add>) => p.addBank(bank, ...args);
     for (const z of dims.cylinders) {
       // One cast section per cylinder: double-walled, with a branch that meets the exhaust ports
-      add('heat', Kit.at(Kit.ext(Kit.rect(0.36, 0.38, 0.13), 0.54, { bevel: 0.022, round: 1, curve: 4 }), s * X, Y, z));
+      add('heat', Kit.at(Kit.ext(Kit.rect(0.36, 0.38, 0.13), 0.54, { bevel: 0.022, round: 1, curve: 3 }), s * X, Y, z));
       add('heat', Kit.at(Kit.box(0.09, 0.2, 0.36, 0), s * 0.402, Y, z));
       for (const o of [-0.283, 0.283]) add('heat', Kit.at(Kit.ext(Kit.rect(0.43, 0.45, 0.14), 0.03, { bevel: 0.006, curve: 3 }), s * X, Y, z + o)); // prettier-ignore
       const corners: Vec2[] = [[-0.12, 0.2], [0.12, 0.2], [0.19, 0.08], [0.19, -0.08], [0.12, -0.2], [-0.12, -0.2]]; // prettier-ignore
@@ -27,7 +27,7 @@ export function exhaust(p: Part): void {
         ),
       );
       // Cover over the cleaning hole
-      add('satin', Kit.aim(Kit.lathe([[0, 0], [0.12, 0], [0.12, 0.022], [0.085, 0.024], [0.07, 0.04], [0, 0.044]], 20), [s * (X + 0.178), Y, z], [s, 0, 0])); // prettier-ignore
+      add('satin', Kit.aim(Kit.lathe([[0, 0], [0.12, 0], [0.12, 0.022], [0.085, 0.024], [0.07, 0.04], [0, 0.044]], 18), [s * (X + 0.178), Y, z], [s, 0, 0])); // prettier-ignore
       add(
         'bolt',
         ...bolts(
@@ -36,9 +36,8 @@ export function exhaust(p: Part): void {
           0.013,
         ),
       );
-      // Temperature probe
-      add('brass', Kit.at(Kit.hex(0.022, 0.04), s * (X + 0.02), Y + 0.205, z - 0.17));
-      add('steel', Kit.at(Kit.cyl(0.009, 0.05, 'y', 8), s * (X + 0.02), Y + 0.235, z - 0.17));
+      // Pocket for a thermometer, closed with a plug. On the other side, the harness has a probe in each one
+      if (s === 1) add('brass', Kit.at(Kit.hex(0.022, 0.04), X + 0.02, Y + 0.205, z - 0.17));
     }
     // Front end cap with the cooling-water inlet
     add('heat', Kit.at(Kit.ext(Kit.rect(0.4, 0.42, 0.13), 0.05, { bevel: 0.012 }), s * X, Y, 4.075));
@@ -46,7 +45,7 @@ export function exhaust(p: Part): void {
     add('bronze', Kit.at(Kit.ring(0.03, 0.075, 0.025, 'y', 20), s * X, Y - 0.28, 4.3));
     // Riser
     const [x, top] = [s * 0.68, 3.1];
-    add('heat', Kit.tube([[s * X, Y, -1.94], [s * X, Y, -2.12], [s * 0.62, Y + 0.05, -2.36], [s * 0.67, Y + 0.24, -2.5], [x, Y + 0.5, STACK_Z], [x, 2.3, STACK_Z], [x, top, STACK_Z]], 0.165, 34, 20)); // prettier-ignore
+    add('heat', Kit.tube([[s * X, Y, -1.94], [s * X, Y, -2.12], [s * 0.62, Y + 0.05, -2.36], [s * 0.67, Y + 0.24, -2.5], [x, Y + 0.5, STACK_Z], [x, 2.3, STACK_Z], [x, top, STACK_Z]], 0.165, 30, 20)); // prettier-ignore
     add('heat', Kit.at(Kit.ring(0.13, 0.225, 0.04, 'z', 32), s * X, Y, -1.965));
     for (const y of [1.72, 2.45]) add('heat', Kit.at(Kit.ring(0.16, 0.225, 0.045, 'y', 32), x, y, STACK_Z));
     add('forged', Kit.at(Kit.ring(0.13, 0.25, 0.045, 'y', 36), x, top, STACK_Z));
