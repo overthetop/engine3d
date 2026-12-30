@@ -34,6 +34,12 @@ export const EXPECTED: Readonly<Record<string, Expected>> = {
     heroes: ['fan', 'hpc', 'combustor', 'lpt'],
     running: ['Bypass air60 °C', 'Compressor550 °C', 'Combustor1400 °C', 'Exhaust gas600 °C'],
   },
+  electric: {
+    parts: 24,
+    title: 'Electric Car Drive Unit',
+    heroes: ['windings', 'magnets', 'powermodules', 'differential'],
+    running: ['Phase U+87%', 'Phase V−87%', 'Phase W+0%', 'Wheels5°'],
+  },
 };
 
 /** The most an engine may cost to draw. Do not raise it: merge more, or cut hidden detail. */

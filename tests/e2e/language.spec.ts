@@ -44,7 +44,7 @@ for (const engine of Object.keys(EXPECTED)) {
       await page.waitForFunction((wanted) => window.__engine?.i18n.language === wanted, id);
       await view.idle();
       expect(await state()).toEqual(before);
-      const name = await view.nameOf(EXPECTED[engine].heroes[1]);
+      const name = await view.nameOf(before.selected ?? '');
       const [tag, direction] = LANGUAGES[id];
       await expect(page.locator('html')).toHaveAttribute('lang', tag);
       await expect(page.locator('html')).toHaveAttribute('dir', direction);
