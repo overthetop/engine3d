@@ -53,7 +53,7 @@ export class Part {
   readonly group = new Group();
   /** Holds the geometry and cancels the pivot, so that builders can use engine coordinates. */
   readonly content = new Group();
-  /** One group per cylinder bank, tilted with it. The first is on the +X side. */
+  /** One group per cylinder bank, tilted with it, or one per side. The first is on the +X side. */
   readonly banks: readonly Group[];
   /** Points that name labels and guide lines attach to. Every part needs at least one. */
   readonly anchors: Vec3[] = [];
@@ -67,7 +67,9 @@ export class Part {
   readonly assembledQuat = new Quaternion();
   readonly explodeVector: Vector3;
   readonly explodeDistance: number;
-  /** Sideways travel of each bank. */
+  /** True if the halves on +X and -X travel apart. */
+  readonly splits: boolean;
+  /** Sideways travel of each bank or side. */
   readonly bankShift: number;
 
   /** Extent and surface points, assembled. Set by the assembly. */
@@ -89,7 +91,8 @@ export class Part {
     { accent, bankDeg }: PartOptions,
   ) {
     const { direction, distance } = definition.explode;
-    const tilt = definition.bank && bankDeg ? bankDeg * RAD : 0;
+    const { sides = false, bank = false } = definition;
+    const tilt = sides ? Math.PI / 2 : bank && bankDeg ? bankDeg * RAD : 0;
     this.id = definition.id;
     this.subsystem = definition.subsystem;
     this.uniforms = {
@@ -99,14 +102,16 @@ export class Part {
       uHiCol: { value: new Color(accent) },
     };
     this.bankShift = distance * Math.sin(tilt);
-    this.explodeDistance = distance * Math.cos(tilt);
+    this.explodeDistance = sides ? 0 : distance * Math.cos(tilt);
+    this.splits = sides || bank;
     this.explodeVector = new Vector3(...direction).normalize();
     this.assembledPos = new Vector3(...definition.pivot);
     this.group.name = definition.id;
     this.group.position.copy(this.assembledPos);
     this.content.position.copy(this.assembledPos).negate();
     this.group.add(this.content);
-    this.banks = bankDeg ? [-1, 1].map((turn) => this.createBank(turn * bankDeg * RAD)) : [];
+    const lean = sides ? 0 : bankDeg;
+    this.banks = lean === undefined ? [] : [-1, 1].map((turn) => this.createBank(turn * lean * RAD));
   }
 
   /** Static geometry. Use this by default: all finishes of a part merge into at most two meshes. */
@@ -114,7 +119,7 @@ export class Part {
     (this.statics[finish] ??= []).push(...geometry.flat());
   }
 
-  /** Static geometry that travels with one cylinder bank. */
+  /** Static geometry that travels with one cylinder bank, or with one side. */
   addBank(bank: number, finish: Finish, ...geometry: (BufferGeometry | BufferGeometry[])[]): void {
     (this.bankStatics[bank][finish] ??= []).push(...geometry.flat());
   }
@@ -198,7 +203,7 @@ export class Part {
     return Math.max(0, (explode - stage) / (1 - stage));
   }
 
-  /** Sideways part of the travel for a cylinder bank: side is +1, -1 or 0. */
+  /** Sideways part of the travel for a cylinder bank or a side: side is +1, -1 or 0. */
   lateral(explode: number, side: number): number {
     return this.bankShift * this.travel(explode) * side;
   }
@@ -210,9 +215,9 @@ export class Part {
     return out;
   }
 
-  /** Which bank a point belongs to, for parts that travel with their bank. */
+  /** Which bank or side a point belongs to, for parts that split. */
   side(x: number): number {
-    return this.definition.bank ? Math.sign(x) : 0;
+    return this.splits ? Math.sign(x) : 0;
   }
 
   /** Glass parts blend with what is behind them, and stop casting shadows. */

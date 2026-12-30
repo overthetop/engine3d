@@ -149,6 +149,7 @@ For any other engine, check the same kind of facts, such as speeds, ratios, blad
 | `reveal`    | The fixed housing, if parts sit inside it                                                                                       |
 | `internal`  | Parts nobody can see while the engine is closed. They are then not drawn                                                        |
 | `bank`      | Parts that travel along each cylinder bank's own axis                                                                           |
+| `sides`     | Two halves that leave to +X and -X, such as doors on both sides of an engine. Build them with `p.addBank(0 or 1)`               |
 | `clear`     | Parts to turn to glass when this one is selected and exploded (`hiddenBy` does it when assembled)                               |
 
 **Explode layout:** exactly one part stays fixed, with distance 0. The others leave in the order a mechanic would remove them; use `stage` to delay inner layers. At 100% nothing should overlap or hide another part.

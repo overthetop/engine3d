@@ -14,6 +14,11 @@ for (const engine of Object.keys(EXPECTED)) {
   for (const [width, height] of SIZES) {
     test(`${engine} at ${width}×${height}: the panels fit`, async ({ open }) => {
       const view = await open({ engine, width, height });
+      // The camera can go back far enough to show the whole engine
+      const spare = await view.run(({ viewer: { rig, controls } }) =>
+        Math.min(...[0, 0.5, 1].map((explode) => controls.maxDistance - rig.frame(explode).distance)),
+      );
+      expect(spare).toBeGreaterThan(0);
       await view.page.locator('#btnCycle').click();
       await view.page.waitForTimeout(600); // the real transitions
       expect(await view.page.evaluate(panelFaults)).toEqual([]);
