@@ -208,3 +208,7 @@ The repository owner reviews, approves and merges every pull request. Merging in
 | This page needs WebGL 2       | Update the browser and turn on hardware acceleration |
 | Part of the page did not load | Check the connection, then reload                    |
 | The graphics context was lost | Wait a moment for it to recover, or reload           |
+
+## License
+
+Copyright (c) 2026 Ivan Georgiev (overthetop). All rights reserved. This is not open source: you may read the code and contribute to it, but any other use needs written permission. See [LICENSE](LICENSE).
