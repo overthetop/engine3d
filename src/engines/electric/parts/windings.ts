@@ -4,7 +4,6 @@ import type { Part } from '../../../modeling/part';
 import type { Vec3 } from '../../../types';
 import { dims } from '../dims';
 import { LEAD_Z, LEADS } from '../layout';
-import { bar } from '../shapes';
 
 const { slots, stackZ } = dims;
 const SLOT_ANGLE = (Math.PI * 2) / slots;
@@ -22,7 +21,7 @@ const slotAt = (slot: number) => (slot + 0.5) * SLOT_ANGLE;
 
 /** Flat copper bar along points given as radius, angle and height. Its thickness points away from the axis. */
 const flat = (points: readonly Vec3[], width = WIDE, thick = THICK): BufferGeometry =>
-  bar(points.map(([r, a, z]) => polar(r, a, z)), width, thick, (i) => polar(1, points[i][1], 0)); // prettier-ignore
+  Kit.bar(points.map(([r, a, z]) => polar(r, a, z)), width, thick, (i) => polar(1, points[i][1], 0)); // prettier-ignore
 
 /** Hairpin windings: stiff flat copper bars, pushed in from one end, then bent and welded at the other. */
 export function windings(p: Part): void {

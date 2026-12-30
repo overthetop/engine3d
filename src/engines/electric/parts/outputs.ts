@@ -3,7 +3,6 @@ import type { Part } from '../../../modeling/part';
 import type { Vec2 } from '../../../types';
 import { dims } from '../dims';
 import type { ElectricMoving } from '../moving';
-import { ballBearing, boltsOn, hull } from '../shapes';
 
 const [X, Y] = dims.axle;
 const HANGER_Z = 0.98;
@@ -37,7 +36,7 @@ function joint(p: Part, moving: ElectricMoving, z: number, side: 1 | -1): void {
       return [Math.cos(a) * r, Math.sin(a) * r];
     });
   const cup = Kit.poly(outline(1));
-  const pocket = Kit.circle(3, 0.2).map(([x, y]) => hull([[0, 0, 0.12], [x, y, 0.105]])); // prettier-ignore
+  const pocket = Kit.circle(3, 0.2).map(([x, y]) => Kit.hull([[0, 0, 0.12], [x, y, 0.105]])); // prettier-ignore
   const inner = pocketOutline(pocket);
   cup.holes.push(Kit.holeOf(inner));
   p.mesh('forged', [
@@ -73,17 +72,17 @@ function pocketOutline(pockets: readonly (readonly Vec2[])[]): Vec2[] {
 
 /** Bearing bracket that ties the end of the long shaft to the motor. */
 function hanger(p: Part, moving: ElectricMoving): void {
-  const { innerRace, outerRace, balls, cage } = ballBearing(0.16, 0.29, 0.13, HANGER_Z);
+  const { innerRace, outerRace, balls, cage } = Kit.ballBearing(0.16, 0.29, 0.13, HANGER_Z);
   p.mesh('steel', [innerRace], moving.outputs);
   p.add('steel', Kit.at(outerRace, X, Y, 0), ...balls.map((g) => Kit.at(g, X, Y, 0)));
   p.add('brass', ...cage.map((g) => Kit.at(g, X, Y, 0)));
   const feet: readonly Vec2[] = [[1.31, 0.33], [1.12, -0.86]]; // prettier-ignore
   for (const [x, y] of feet) {
-    const arm = Kit.poly(hull([[X, Y, 0.34], [x, y, 0.1]])); // prettier-ignore
+    const arm = Kit.poly(Kit.hull([[X, Y, 0.34], [x, y, 0.1]])); // prettier-ignore
     Kit.hole(arm, X, Y, 0.29);
     p.add('case', Kit.at(Kit.ext(arm, 0.09, { bevel: 0.014, curve: 20 }), 0, 0, HANGER_Z));
     p.add('case', Kit.at(Kit.cyl(0.11, 0.2, 'z', 28), x, y, HANGER_Z + 0.02));
   }
   p.add('case', Kit.at(Kit.ring(0.288, 0.35, 0.16, 'z', 48), X, Y, HANGER_Z));
-  p.add('zinc', boltsOn(feet, HANGER_Z + 0.12, 1, 0.045));
+  p.add('zinc', Kit.boltsOn(feet, HANGER_Z + 0.12, 1, 0.045));
 }

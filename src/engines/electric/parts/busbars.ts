@@ -2,7 +2,6 @@ import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import type { Vec3 } from '../../../types';
 import { LEAD_Z, LEADS, PHASES } from '../layout';
-import { bar, boltsUp } from '../shapes';
 
 const HEIGHT = 1.7;
 
@@ -21,7 +20,7 @@ export function busbars(p: Part): void {
       [lead, 1.02, LEAD_Z + 0.015],
     ];
     const face = (k: number): Vec3 => (k < 5 ? [0, 1, 0] : k === 5 ? [0, 1, 1] : [0, 0, 1]);
-    p.add('copper', bar(points, 0.17, 0.034, face));
+    p.add('copper', Kit.bar(points, 0.17, 0.034, face));
     // Coated where the bars pass the metal of the housing
     p.add('orange', Kit.at(Kit.box(0.2, 0.26, 0.06, 0.012), lead, 1.4, LEAD_Z + 0.015));
     // Ring of the current sensor
@@ -32,7 +31,7 @@ export function busbars(p: Part): void {
   });
   p.add(
     'zinc',
-    boltsUp(
+    Kit.boltsUp(
       PHASES.map((x) => [x, 0.52]),
       HEIGHT + 0.017,
       0.036,

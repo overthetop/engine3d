@@ -4,7 +4,6 @@ import type { Part } from '../../../modeling/part';
 import type { Vec2 } from '../../../types';
 import { dims } from '../dims';
 import type { ElectricMoving } from '../moving';
-import { helicalGear, rollerBearing } from '../shapes';
 
 export const LOCK = { z: -1.84, r: 0.4, slots: 10 } as const;
 
@@ -14,8 +13,8 @@ export function reduction(p: Part, moving: ElectricMoving): void {
   const group = (moving.idler = p.addGroup(...idler));
   const { wheel, finalPinion } = gears;
   p.mesh('steel', [
-    Kit.at(helicalGear(wheel, 0.34, 22, 0.575), 0, 0, gearZ[0]),
-    Kit.at(helicalGear(finalPinion, 0.42, 18, 0.22), 0, 0, gearZ[1]),
+    Kit.at(Kit.helicalGear(wheel, 0.34, 22, 0.575), 0, 0, gearZ[0]),
+    Kit.at(Kit.helicalGear(finalPinion, 0.42, 18, 0.22), 0, 0, gearZ[1]),
   ], group); // prettier-ignore
   // Thin web with holes between rim and hub
   const web = Kit.hole(Kit.poly(Kit.circle(72, 0.585)), 0, 0, 0.15);
@@ -47,7 +46,7 @@ export function reduction(p: Part, moving: ElectricMoving): void {
     [-2.5, 1],
   ] as const) {
     // prettier-ignore
-    const { cup, cone, rollers } = rollerBearing(0.135, 0.27, 0.15, z, side);
+    const { cup, cone, rollers } = Kit.rollerBearing(0.135, 0.27, 0.15, z, side);
     p.mesh('steel', [cone, ...rollers], group);
     p.add('satin', Kit.at(cup, ...idler, 0));
   }

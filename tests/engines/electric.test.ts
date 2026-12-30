@@ -2,7 +2,7 @@
 import { Color, InstancedMesh, type Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import electric from '../../src/engines/electric';
-import { current, field } from '../../src/engines/electric/motion';
+import { current, field } from '../../src/motion/synchronous';
 import type { Vec2 } from '../../src/types';
 import { build, cornersOf, movingGroups } from './measure';
 
@@ -128,14 +128,16 @@ it('the large gears clear the walls of the gear housing', () => {
 describe('field', () => {
   it('the three currents add up to nothing', () => {
     for (let angle = 0; angle < 90; angle += 7) {
-      expect(current(angle, 0) + current(angle, 1) + current(angle, 2)).toBeCloseTo(0);
+      expect(current(POLE_PAIRS, angle, 0) + current(POLE_PAIRS, angle, 1) + current(POLE_PAIRS, angle, 2)).toBeCloseTo(
+        0,
+      );
     }
   });
 
   it('turns with the rotor, a quarter of a magnetic cycle ahead of it, always equally strong', () => {
     for (let angle = 0; angle < 360; angle += 13) {
-      expect(field(angle, angle + 90 / POLE_PAIRS)).toBeCloseTo(1);
-      expect(field(angle, angle + 90 / POLE_PAIRS + 180 / POLE_PAIRS)).toBeCloseTo(-1);
+      expect(field(POLE_PAIRS, angle, angle + 90 / POLE_PAIRS)).toBeCloseTo(1);
+      expect(field(POLE_PAIRS, angle, angle + 90 / POLE_PAIRS + 180 / POLE_PAIRS)).toBeCloseTo(-1);
     }
   });
 

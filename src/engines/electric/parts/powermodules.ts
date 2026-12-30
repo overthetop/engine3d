@@ -2,7 +2,6 @@ import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import type { Vec2 } from '../../../types';
 import { PHASES } from '../layout';
-import { boltsUp } from '../shapes';
 
 const BASE = 1.55;
 const Z = 0.04;
@@ -40,7 +39,7 @@ export function powermodules(p: Part): void {
       for (const dx of [-0.225, 0.225])
         p.add('brass', Kit.at(Kit.box(0.012, 0.22, 0.012, 0.001), x + dx, BASE + 0.22, Z - 0.21 + i * 0.07));
     const corners: Vec2[] = [-0.235, 0.235].flatMap((dx) => [-0.345, 0.345].map((dz): Vec2 => [x + dx, Z + dz]));
-    p.add('zinc', boltsUp(corners, BASE + 0.035, 0.018));
+    p.add('zinc', Kit.boltsUp(corners, BASE + 0.035, 0.018));
   }
   p.anchors.push([0.6, BASE + 0.13, 0.04], [0, BASE + 0.13, 0.04]);
 }

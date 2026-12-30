@@ -3,7 +3,6 @@ import type { Part } from '../../../modeling/part';
 import type { Vec2 } from '../../../types';
 import { dims } from '../dims';
 import { TRAY } from '../layout';
-import { boltsUp } from '../shapes';
 
 const { x: X, z0, z1, wall: WALL } = TRAY;
 const [FLOOR, RIM] = dims.trayY;
@@ -50,7 +49,7 @@ export function invertercase(p: Part): void {
     // prettier-ignore
     const foot = Math.sign(x) * 1.12;
     p.add('case', Kit.at(Kit.box(0.26, 0.08, 0.24, 0.02), foot, FLOOR + 0.04, z));
-    p.add('zinc', boltsUp([[foot + Math.sign(x) * 0.02, z]], FLOOR + 0.08, 0.045));
+    p.add('zinc', Kit.boltsUp([[foot + Math.sign(x) * 0.02, z]], FLOOR + 0.08, 0.045));
   }
   p.anchors.push([X, 1.75, 0.2], [0, 1.75, z1]);
 }

@@ -4,7 +4,6 @@ import type { Part } from '../../../modeling/part';
 import type { Vec2 } from '../../../types';
 import { dims } from '../dims';
 import type { ElectricMoving } from '../moving';
-import { boltsOn } from '../shapes';
 
 const Z = 1.4;
 const TEETH = 12;
@@ -39,7 +38,7 @@ export function resolver(p: Part, moving: ElectricMoving): void {
     const ear = new Shape();
     ear.absarc(x, y, 0.045, 0, Math.PI * 2, false);
     p.add('satin', Kit.at(Kit.ext(ear, 0.03, { bevel: 0.004 }), 0, 0, Z));
-    p.add('zinc', boltsOn([[x, y]], Z + 0.015, 1, 0.022));
+    p.add('zinc', Kit.boltsOn([[x, y]], Z + 0.015, 1, 0.022));
   }
   p.add('plastic', Kit.at(Kit.box(0.12, 0.08, 0.07, 0.01), 0.27, 0.27, Z + 0.02, 0, 0, Math.PI / 4));
   for (let i = 0; i < 4; i++) {

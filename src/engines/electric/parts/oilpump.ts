@@ -2,7 +2,6 @@ import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import { dims } from '../dims';
 import { PUMP } from '../layout';
-import { boltsOn } from '../shapes';
 
 const [X, Y] = PUMP;
 const PLATES = 11;
@@ -16,7 +15,7 @@ export function oilpump(p: Part): void {
   p.add('satin', at(Kit.cyl(0.175, 0.48, 'z', 44), front + 0.48));
   p.add('black', at(Kit.cyl(0.19, 0.16, 'z', 44), front + 0.78));
   p.add('case', at(Kit.cyl(0.183, 0.03, 'z', 44), front + 0.71));
-  p.add('zinc', boltsOn(Kit.circle(4, 0.205, 0.6).map(([x, y]) => [X + x, Y + y] as const), front + 0.16, 1, 0.024)); // prettier-ignore
+  p.add('zinc', Kit.boltsOn(Kit.circle(4, 0.205, 0.6).map(([x, y]) => [X + x, Y + y] as const), front + 0.16, 1, 0.024)); // prettier-ignore
   p.add('plastic', Kit.at(Kit.box(0.16, 0.14, 0.14, 0.012), X + 0.18, Y - 0.05, front + 0.79));
   p.add('dark', Kit.at(Kit.box(0.02, 0.1, 0.1, 0.004), X + 0.262, Y - 0.05, front + 0.79));
   p.label('OIL 12 V', 0.3, 0.09, [X + 0.177, Y, front + 0.48, 0, Math.PI / 2, 0], { color: '#23272c', metalness: 0.2 });

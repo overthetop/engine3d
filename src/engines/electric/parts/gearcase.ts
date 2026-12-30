@@ -3,23 +3,22 @@ import type { Part } from '../../../modeling/part';
 import type { Vec3 } from '../../../types';
 import { dims } from '../dims';
 import { caseCircles } from '../layout';
-import { boltsOn, hull, wall } from '../shapes';
 
 const { splitZ, caseZ, idler, axle } = dims;
 
 /** Outer half of the gear housing. */
 export function gearcase(p: Part): void {
-  const inside = hull(caseCircles, -0.07);
-  p.add('case', wall(hull(caseCircles), inside, caseZ, splitZ));
-  p.add('case', wall(hull(caseCircles, 0.1), inside, splitZ - 0.09, splitZ, 0.012));
-  const face = Kit.poly(hull(caseCircles));
+  const inside = Kit.hull(caseCircles, -0.07);
+  p.add('case', Kit.wall(Kit.hull(caseCircles), inside, caseZ, splitZ));
+  p.add('case', Kit.wall(Kit.hull(caseCircles, 0.1), inside, splitZ - 0.09, splitZ, 0.012));
+  const face = Kit.poly(Kit.hull(caseCircles));
   Kit.hole(face, ...axle, 0.34);
   p.add('case', Kit.at(Kit.ext(face, 0.08, { bevel: 0.03, round: 3, curve: 24 }), 0, 0, caseZ));
   bosses(p);
   ribs(p);
-  const holes = Kit.along(hull(caseCircles, 0.04), 0.42);
+  const holes = Kit.along(Kit.hull(caseCircles, 0.04), 0.42);
   for (const [x, y] of holes) p.add('case', Kit.at(Kit.cyl(0.075, 0.2, 'z', 20), x, y, splitZ - 0.1));
-  p.add('zinc', boltsOn(holes, splitZ - 0.2, -1, 0.034));
+  p.add('zinc', Kit.boltsOn(holes, splitZ - 0.2, -1, 0.034));
   // Filler and drain plugs
   for (const [x, y] of [
     [2.42, -0.5],
