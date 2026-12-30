@@ -208,7 +208,7 @@ Match the existing engines. They have 19 to 27 parts, at 350k to 450k triangles.
 
 | State                | Draw calls            | Triangles |
 | -------------------- | --------------------- | --------- |
-| At rest              | ≤ 160 (today 43–95)   | ≤ 450k    |
+| At rest              | ≤ 160 (today 42–95)   | ≤ 450k    |
 | Moving, with shadows | ≤ 260 (today 114–229) | –         |
 
 If you exceed it, merge more and cut hidden detail. Do not raise the limit.
