@@ -2,7 +2,6 @@ import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import { dims } from '../dims';
 import { TRAY } from '../layout';
-import { boltsUp } from '../shapes';
 import { lidBolts } from './invertercase';
 
 /** Lid of the inverter. It also keeps radio noise in. */
@@ -20,7 +19,7 @@ export function invertercover(p: Part): void {
     const short = i > 2 && i < 6;
     p.add('aluDark', Kit.at(Kit.box(short ? 0.72 : 1.66, 0.04, 0.06, 0.014), short ? -0.47 : 0, y + 0.115, z));
   }
-  p.add('zinc', boltsUp(lidBolts, y + 0.06, 0.032));
+  p.add('zinc', Kit.boltsUp(lidBolts, y + 0.06, 0.032));
   p.label(['HIGH', 'VOLTAGE'], 0.62, 0.42, [0.46, y + 0.113, z0 + 1.3, -Math.PI / 2, 0, 0], {
     background: '#e0a100',
     color: '#15130a',

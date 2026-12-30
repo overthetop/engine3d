@@ -1,0 +1,85 @@
+import type { BufferGeometry } from 'three';
+import * as Kit from '../../../modeling/kit';
+import type { Finish } from '../../../modeling/finishes';
+import type { Part } from '../../../modeling/part';
+import type { Vec2 } from '../../../types';
+import { COLUMNS, inTray, ROWS, TRAY } from '../layout';
+
+const TOP = 0.421;
+/** The board avoids the capacitor and the posts of the tray, which gives it its odd outline. */
+const OUTLINE: readonly Vec2[] = [
+  [-1.3, -0.7], [-1.18, -0.86], [-0.5, -0.86], [-0.42, -0.9], [0.62, -0.9], [0.7, -0.82], [0.7, 0.78], [0.6, 0.9],
+  [0.1, 0.9], [0.02, 0.84], [-0.55, 0.84], [-0.68, 0.9], [-1.1, 0.9], [-1.3, 0.72], [-1.3, 0.3], [-1.24, 0.22], [-1.24, -0.2], [-1.3, -0.28],
+]; // prettier-ignore
+const HOLES: readonly Vec2[] = [[-1.2, -0.68], [-1.2, 0.68], [-0.3, 0.78], [-0.3, -0.8], [0.62, 0.7], [0.62, -0.78]]; // prettier-ignore
+
+/** Control board: computes the currents, and drives the switches of the power modules. */
+export function controlboard(p: Part): void {
+  const board = Kit.poly(OUTLINE);
+  for (const [x, y] of HOLES) Kit.hole(board, x, y, 0.022);
+  p.add('pcb', inTray(Kit.plan(board, TOP - 0.018, TOP, { bevel: 0.002 })));
+  const put = (finish: Finish, g: BufferGeometry, x: number, z: number, height: number) =>
+    p.add(finish, inTray(Kit.at(g, x, TOP + height / 2, z)));
+  const chip = (x: number, z: number, w: number, d: number) => {
+    put('dark', Kit.box(w, 0.02, d, 0.003), x, z, 0.026);
+    const legs = Math.round(w / 0.02);
+    for (let i = 0; i < legs; i++) put('zinc', Kit.box(0.008, 0.006, d + 0.034, 0), x + ((i + 0.5) / legs - 0.5) * w, z, 0.008); // prettier-ignore
+  };
+  // Processor with pins on all sides, its safety partner, memory and clock
+  chip(-0.82, -0.05, 0.24, 0.24);
+  for (let i = 0; i < 11; i++) put('zinc', Kit.box(0.274, 0.006, 0.008, 0), -0.82, -0.05 + (i - 5) * 0.02, 0.008);
+  chip(-0.82, 0.24, 0.14, 0.09);
+  chip(-0.55, 0.12, 0.09, 0.07);
+  chip(-0.55, -0.05, 0.09, 0.07);
+  put('polish', Kit.box(0.09, 0.026, 0.04, 0.008), -0.55, -0.2, 0.026);
+  drivers(put, chip);
+  supply(put);
+  // Plug toward the car, and those of the sensors
+  put('black', Kit.box(0.46, 0.12, 0.13, 0.01), -0.86, 0.74, 0.12);
+  for (let i = 0; i < 15; i++) put('brass', Kit.box(0.01, 0.05, 0.15, 0.001), -1.06 + i * 0.03, 0.74, 0.1);
+  for (const x of [-0.98, -0.76]) put('filter', Kit.box(0.17, 0.08, 0.08, 0.008), x, -0.76, 0.08);
+  for (const [x, y] of HOLES) {
+    p.add('zinc', inTray(Kit.at(Kit.hex(0.028, TOP - TRAY.floor - 0.02), x, (TOP + TRAY.floor) / 2 - 0.01, -y)));
+    p.add('zinc', ...Kit.boltAt(0.02, 0.022, x, TOP, -y).map(inTray));
+  }
+  p.label('RDU INVERTER  REV D', 0.5, 0.06, [TRAY.x - 0.82, TRAY.y - 0.29, TRAY.z - TOP - 0.001, 0, Math.PI, 0], {
+    color: '#e8eee9',
+    metalness: 0,
+  });
+  p.anchors.push([TRAY.x - 0.82, TRAY.y + 0.05, TRAY.z - TOP], [TRAY.x + 0.3, TRAY.y + 0.6, TRAY.z - TOP]);
+}
+
+type Put = (finish: Finish, g: BufferGeometry, x: number, z: number, height: number) => void;
+
+/** One driver for every four modules, each with its own small transformer, beside the pins that come up through the board. */
+function drivers(put: Put, chip: (x: number, z: number, w: number, d: number) => void): void {
+  for (const row of ROWS)
+    for (const column of Object.values(COLUMNS)) {
+      const x = column - 0.09;
+      chip(x, row - 0.1, 0.13, 0.08);
+      put('black', Kit.box(0.13, 0.08, 0.1, 0.008), x, row + 0.12, 0.08);
+      put('copperwire', Kit.box(0.09, 0.05, 0.11, 0.01), x, row + 0.12, 0.09);
+      for (let i = 0; i < 6; i++) {
+        put(i % 2 ? 'bronze' : 'dark', Kit.box(0.034, 0.014, 0.018, 0), x + 0.11, row - 0.23 + i * 0.09, 0.014);
+        put('bronze', Kit.box(0.018, 0.012, 0.03, 0), x - 0.05 + i * 0.022, row + 0.01, 0.012);
+      }
+    }
+}
+
+/** Capacitors, coils and rows of small parts of the power supply. */
+function supply(put: Put): void {
+  for (const [x, z] of [
+    [-1.12, 0.42],
+    [-1.0, 0.42],
+    [-1.12, 0.56],
+    [-1.0, 0.56],
+  ] as const) {
+    put('plastic', Kit.cyl(0.05, 0.02, 'y', 20), x, z, 0.02); // prettier-ignore
+    put('satin', Kit.cyl(0.046, 0.1, 'y', 20), x, z, 0.12);
+  }
+  for (const z of [0.42, 0.58]) put('dark', Kit.box(0.12, 0.06, 0.12, 0.014), -0.8, z, 0.06);
+  put('black', Kit.box(0.16, 0.1, 0.18, 0.01), -0.58, 0.5, 0.1);
+  put('copperwire', Kit.box(0.11, 0.06, 0.19, 0.01), -0.58, 0.5, 0.11);
+  for (let i = 0; i < 40; i++)
+    put(i % 3 ? 'bronze' : 'dark', Kit.box(0.03, 0.012, 0.016, 0), -1.14 + (i % 14) * 0.05, -0.5 + Math.floor(i / 14) * 0.05, 0.012); // prettier-ignore
+}

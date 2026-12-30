@@ -2,7 +2,6 @@ import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import type { Vec2 } from '../../../types';
 import { dims } from '../dims';
-import { boltsOn, hull } from '../shapes';
 import { LOCK } from './reduction';
 
 const [ix, iy] = dims.idler;
@@ -16,8 +15,8 @@ export function parklock(p: Part): void {
   const at = (r: number, a = TOOTH): Vec2 => [ix + Math.cos(a) * r, iy + Math.sin(a) * r];
   const [nose, tail] = [at(0.52), at(0.545, 1.2)];
   const lever = (z: number) => {
-    const first = Kit.poly(hull([[...PIVOT, 0.085], [...nose, 0.065]])); // prettier-ignore
-    const second = Kit.poly(hull([[...nose, 0.065], [...tail, 0.045]])); // prettier-ignore
+    const first = Kit.poly(Kit.hull([[...PIVOT, 0.085], [...nose, 0.065]])); // prettier-ignore
+    const second = Kit.poly(Kit.hull([[...nose, 0.065], [...tail, 0.045]])); // prettier-ignore
     return [Kit.hole(first, ...PIVOT, 0.045), second].map((shape) =>
       Kit.at(Kit.ext(shape, 0.1, { bevel: 0.01 }), 0, 0, z),
     );
@@ -58,5 +57,5 @@ function actuator(p: Part, x: number, y: number): void {
   p.add('dark', Kit.at(Kit.box(0.12, 0.09, 0.02, 0.004), x + 0.1, top + 0.15, -1.955));
   const corners = [-0.16, 0.36].flatMap((dx) => [-1.72, -1.4].map((z): Vec2 => [x + dx, z]));
   for (const [cx, z] of corners) p.add('zinc', Kit.boltAt(0.024, 0.03, cx, top + 0.245, z));
-  p.add('alu', boltsOn([PIVOT], -1.62, 1, 0.03));
+  p.add('alu', Kit.boltsOn([PIVOT], -1.62, 1, 0.03));
 }

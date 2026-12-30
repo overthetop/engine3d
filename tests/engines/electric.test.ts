@@ -1,10 +1,11 @@
 /* Lengths in units of 100 mm, stated here on purpose. */
-import { Color, InstancedMesh, type Vector3 } from 'three';
+import { Color, InstancedMesh } from 'three';
 import { describe, expect, it } from 'vitest';
 import electric from '../../src/engines/electric';
-import { current, field } from '../../src/engines/electric/motion';
+import { current, field } from '../../src/motion/synchronous';
 import type { Vec2 } from '../../src/types';
-import { build, cornersOf, movingGroups } from './measure';
+import { testGearPair } from './gear-pair';
+import { build, cornersOf, fromAxis, movingGroups } from './measure';
 
 const RATIO = 10.126;
 const POLE_PAIRS = 4;
@@ -13,7 +14,6 @@ const COUNTER_SHAFT: Vec2 = [0.758, 0.486];
 
 const assembly = build(electric);
 const angleOf = (part: string) => movingGroups(assembly, part)[0].rotation.z;
-const fromAxis = ({ x, y }: Vector3, [cx, cy]: Vec2 = [0, 0]) => Math.hypot(x - cx, y - cy);
 
 it('the gears slow the rotor down in two stages, and the last one turns the same way', () => {
   assembly.pose(0, 0);
@@ -39,59 +39,17 @@ it('the gears are back in the same place after the period', () => {
   for (const n of turns) expect(Math.abs(n - Math.round(n))).toBeLessThan(1e-6);
 });
 
-/** Outline of a gear's teeth at a height, taken from the built geometry. */
-function toothOutline(part: string, center: Vec2, z: number, root: number): Vec2[] {
-  const seen = new Map<string, Vec2>();
-  for (const corner of cornersOf(assembly, part)) {
-    if (Math.abs(corner.z - z) > 1e-4 || fromAxis(corner, center) < root) continue;
-    seen.set(`${corner.x.toFixed(5)} ${corner.y.toFixed(5)}`, [corner.x, corner.y]);
-  }
-  const angle = ([x, y]: Vec2) => Math.atan2(y - center[1], x - center[0]);
-  return [...seen.values()].toSorted((a, b) => angle(a) - angle(b));
-}
-
-function isInside([x, y]: Vec2, outline: readonly Vec2[]): boolean {
-  let inside = false;
-  outline.forEach(([ax, ay], i) => {
-    const [bx, by] = outline[(i + 1) % outline.length];
-    if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) inside = !inside;
-  });
-  return inside;
-}
-
-describe.each([
-  { pair: 'first', small: 'shaft', large: 'reduction', a: [0, 0] as Vec2, b: COUNTER_SHAFT, z: -1.56, w: 0.34, roots: [0.2, 0.64], teeth: [23, 67] }, // prettier-ignore
-  { pair: 'second', small: 'reduction', large: 'differential', a: COUNTER_SHAFT, b: AXLE, z: -2.16, w: 0.42, roots: [0.25, 0.96], teeth: [21, 73] }, // prettier-ignore
-])('the $pair pair of gears', ({ small, large, a, b, z, w, roots, teeth }) => {
-  const outlines = (height: number) => [
-    toothOutline(small, a, height, roots[0]),
-    toothOutline(large, b, height, roots[1]),
-  ];
-
-  it('has the stated number of teeth', () => {
-    assembly.pose(0, 0);
-    expect(outlines(z + w / 6).map((outline) => outline.length / 8)).toEqual(teeth);
-  });
-
-  it('meshes: teeth reach into the gaps of the other gear, and never into its teeth', () => {
-    for (let phase = 0; phase < 32; phase += 1.7) {
-      assembly.pose(phase, 0);
-      for (const height of [z - w / 6, z + w / 6]) {
-        const [one, two] = outlines(height);
-        expect(
-          one.filter((point) => isInside(point, two)),
-          `${phase}°`,
-        ).toEqual([]);
-        expect(
-          two.filter((point) => isInside(point, one)),
-          `${phase}°`,
-        ).toEqual([]);
-        const reach = Math.max(...one.map((p) => Math.hypot(p[0] - a[0], p[1] - a[1])));
-        const other = Math.max(...two.map((p) => Math.hypot(p[0] - b[0], p[1] - b[1])));
-        expect(reach + other).toBeGreaterThan(Math.hypot(b[0] - a[0], b[1] - a[1]) + 0.03);
-      }
-    }
-  });
+testGearPair(assembly, {
+  small: { part: 'shaft', center: [0, 0], teeth: 23, root: 0.2 },
+  large: { part: 'reduction', center: COUNTER_SHAFT, teeth: 67, root: 0.64 },
+  z: -1.56,
+  width: 0.34,
+});
+testGearPair(assembly, {
+  small: { part: 'reduction', center: COUNTER_SHAFT, teeth: 21, root: 0.25 },
+  large: { part: 'differential', center: AXLE, teeth: 73, root: 0.96 },
+  z: -2.16,
+  width: 0.42,
 });
 
 it('the rotor turns in the stator with an air gap of 0.8 mm', () => {
@@ -128,14 +86,16 @@ it('the large gears clear the walls of the gear housing', () => {
 describe('field', () => {
   it('the three currents add up to nothing', () => {
     for (let angle = 0; angle < 90; angle += 7) {
-      expect(current(angle, 0) + current(angle, 1) + current(angle, 2)).toBeCloseTo(0);
+      expect(current(POLE_PAIRS, angle, 0) + current(POLE_PAIRS, angle, 1) + current(POLE_PAIRS, angle, 2)).toBeCloseTo(
+        0,
+      );
     }
   });
 
   it('turns with the rotor, a quarter of a magnetic cycle ahead of it, always equally strong', () => {
     for (let angle = 0; angle < 360; angle += 13) {
-      expect(field(angle, angle + 90 / POLE_PAIRS)).toBeCloseTo(1);
-      expect(field(angle, angle + 90 / POLE_PAIRS + 180 / POLE_PAIRS)).toBeCloseTo(-1);
+      expect(field(POLE_PAIRS, angle, angle + 90 / POLE_PAIRS)).toBeCloseTo(1);
+      expect(field(POLE_PAIRS, angle, angle + 90 / POLE_PAIRS + 180 / POLE_PAIRS)).toBeCloseTo(-1);
     }
   });
 

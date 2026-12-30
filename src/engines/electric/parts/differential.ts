@@ -4,7 +4,6 @@ import type { Part } from '../../../modeling/part';
 import type { Vec2 } from '../../../types';
 import { dims } from '../dims';
 import type { ElectricMoving } from '../moving';
-import { bevelGear, boltsOn, helicalGear, rollerBearing } from '../shapes';
 
 /** Side gears turn the wheels, and the small gears between them let one wheel run ahead of the other. */
 const SIDE = { teeth: 14, r: 0.293 };
@@ -14,7 +13,7 @@ const SMALL = { teeth: 10, r: 0.209 };
 export function differential(p: Part, moving: ElectricMoving): void {
   const { axle, gears, gearZ, diffZ } = dims;
   const group = (moving.differential = p.addGroup(...axle));
-  p.mesh('steel', [Kit.at(helicalGear(gears.finalWheel, 0.42, -18, 0.89), 0, 0, gearZ[1])], group);
+  p.mesh('steel', [Kit.at(Kit.helicalGear(gears.finalWheel, 0.42, -18, 0.89), 0, 0, gearZ[1])], group);
   const web = Kit.hole(Kit.poly(Kit.circle(96, 0.9)), 0, 0, 0.5);
   for (const [x, y] of Kit.circle(12, 0.6)) Kit.hole(web, x, y, 0.03);
   for (const [x, y] of Kit.circle(12, 0.77, Math.PI / 12)) Kit.hole(web, x, y, 0.055);
@@ -22,17 +21,17 @@ export function differential(p: Part, moving: ElectricMoving): void {
     Kit.at(Kit.ext(web, 0.1, { bevel: 0.01, curve: 10 }), 0, 0, gearZ[1] + 0.02),
     Kit.at(Kit.ring(0.865, 0.905, 0.4, 'z', 96), 0, 0, gearZ[1]),
   ], group); // prettier-ignore
-  p.mesh('zinc', boltsOn(Kit.circle(12, 0.6), gearZ[1] - 0.03, -1, 0.042), group);
+  p.mesh('zinc', Kit.boltsOn(Kit.circle(12, 0.6), gearZ[1] - 0.03, -1, 0.042), group);
 
   p.mesh('iron', [...cage()], group);
   const middle = (g: BufferGeometry) => Kit.at(g, 0, 0, diffZ);
   p.mesh('satin', [
-    middle(bevelGear(SIDE, SMALL.r, 0.13)),
-    middle(bevelGear(SIDE, SMALL.r, 0.13).rotateX(Math.PI)),
+    middle(Kit.bevelGear(SIDE, SMALL.r, 0.13)),
+    middle(Kit.bevelGear(SIDE, SMALL.r, 0.13).rotateX(Math.PI)),
     middle(Kit.at(Kit.ring(0.13, 0.27, 0.12, 'z', 36), 0, 0, 0.26)),
     middle(Kit.at(Kit.ring(0.13, 0.27, 0.12, 'z', 36), 0, 0, -0.26)),
     ...[0, Math.PI].map((turn) =>
-      middle(bevelGear(SMALL, SIDE.r, 0.06, Math.PI / SMALL.teeth).rotateY(Math.PI / 2).rotateZ(turn)), // prettier-ignore
+      middle(Kit.bevelGear(SMALL, SIDE.r, 0.06, Math.PI / SMALL.teeth).rotateY(Math.PI / 2).rotateZ(turn)), // prettier-ignore
     ),
     ...[0, Math.PI].map((turn) => middle(Kit.at(Kit.ring(0.06, 0.18, 0.1, 'x', 28), 0.34, 0, 0).rotateZ(turn))),
   ], group); // prettier-ignore
@@ -43,7 +42,7 @@ export function differential(p: Part, moving: ElectricMoving): void {
   ] as const) {
     // prettier-ignore
     const [inner, outer] = z > -2 ? [0.24, 0.4] : [0.24, 0.34];
-    const { cup, cone, rollers } = rollerBearing(inner, outer, 0.15, z, side);
+    const { cup, cone, rollers } = Kit.rollerBearing(inner, outer, 0.15, z, side);
     p.mesh('steel', [cone, ...rollers], group);
     p.add('satin', Kit.at(cup, ...axle, 0));
   }

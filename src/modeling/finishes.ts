@@ -46,6 +46,9 @@ export const FINISHES = {
   // Electric drive: solder mask of a circuit board, and the color of high-voltage cables
   pcb: { color: 0x14532f, metalness: 0.15, roughness: 0.38, wear: 0.3 },
   orange: { color: 0xe4560a, metalness: 0.0, roughness: 0.5, wear: 0.4 },
+  // Rear drive unit: aluminum cast under pressure, smoother than sand casting, and natural plastic
+  diecast: { color: 0x8d9298, metalness: 0.68, roughness: 0.46, grain: 0.32, wear: 0.4 },
+  nylon: { color: 0xcfc5a8, metalness: 0.0, roughness: 0.46, wear: 0.5 },
   // Motorcycle finishes
   chrome: { color: 0xe9ecef, metalness: 1.0, roughness: 0.055, wear: 0.12 },
   polish: { color: 0xd3d6da, metalness: 1.0, roughness: 0.13, brush: 0.14, wear: 0.35 },

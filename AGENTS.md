@@ -34,25 +34,25 @@ If Chromium is missing, run `npx playwright install chromium`. A failed browser 
 - **The published code is obfuscated,** without source maps. `vite.config.ts` does it, for `npm run build` only. Three.js and the translations are left out, and names in `HOT` stay readable because loops use them millions of times. If a new loop slows the start, add its names there.
 - **Honest claims.** Only quote performance numbers you measured, and say on what hardware. The test browser has no GPU, so its FPS says nothing about real devices.
 - **Six languages, always complete.** Every text a person can see or hear from a screen reader exists in `en`, `bg`, `ja`, `zh`, `ar` and `de`. See [Text and languages](#text-and-languages).
-- **No real brands,** logos or product names. Engines are representative designs.
+- **No real brands,** logos or product names. Engines are representative designs. The one exception, by the owner's choice, is the name of the Tesla drive (`reardrive`); never add its logo.
 
 ## Code map
 
-| Folder                   | Role                                                                                               | May import                            |
-| ------------------------ | -------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| `src/main.ts`, `boot.ts` | Start: language, WebGL check, then load the app and the first engine side by side                  | anything                              |
-| `src/app/`               | `App` holds the state, carries out commands and draws frames. Loading engines, pointer, statistics | `scene`, `ui`, `engines/types`, below |
-| `src/ui/`                | One class per panel, and the style sheets. Reads `AppState`, calls `Commands`                      | `i18n`, types of the rest             |
-| `src/scene/`             | Camera, explosion, X-ray, outline, shading. `Viewer` ties them together                            | `modeling`, `motion` types            |
-| `src/engines/`           | `registry.ts` lists the engines. **One folder per engine**                                         | `modeling`, `motion`                  |
-| `src/motion/`            | `Motion`, the interface for how an engine runs. Four-stroke, two-stroke and piston helpers         | `modeling`                            |
-| `src/modeling/`          | `Kit` (geometry helpers), finishes and shader, `Part`, `Assembly`                                  | `math.ts`                             |
-| `src/i18n/`              | Languages, text lookup, and the interface text in `ui/`                                            | nothing, types only                   |
-| `tests/unit/`            | Shared code, module by module                                                                      |                                       |
-| `tests/engines/`         | What every engine must fulfill, and the mechanics of each                                          |                                       |
-| `tests/e2e/`             | The page in a real browser. `screenshots/` holds the expected pictures                             |                                       |
-| `tests/browser.ts`       | How the browser tests, the benchmark and the check of the live site start Chromium                 |                                       |
-| `tests/fixtures/motor/`  | An engine without cylinders, never published. It proves that shared code needs none                |                                       |
+| Folder                   | Role                                                                                                          | May import                            |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| `src/main.ts`, `boot.ts` | Start: language, WebGL check, then load the app and the first engine side by side                             | anything                              |
+| `src/app/`               | `App` holds the state, carries out commands and draws frames. Loading engines, pointer, statistics            | `scene`, `ui`, `engines/types`, below |
+| `src/ui/`                | One class per panel, and the style sheets. Reads `AppState`, calls `Commands`                                 | `i18n`, types of the rest             |
+| `src/scene/`             | Camera, explosion, X-ray, outline, shading. `Viewer` ties them together                                       | `modeling`, `motion` types            |
+| `src/engines/`           | `registry.ts` lists the engines. **One folder per engine**                                                    | `modeling`, `motion`                  |
+| `src/motion/`            | `Motion`, the interface for how an engine runs. Four-stroke, two-stroke, piston and synchronous motor helpers | `modeling`                            |
+| `src/modeling/`          | `Kit` (geometry helpers), finishes and shader, `Part`, `Assembly`                                             | `math.ts`                             |
+| `src/i18n/`              | Languages, text lookup, and the interface text in `ui/`                                                       | nothing, types only                   |
+| `tests/unit/`            | Shared code, module by module                                                                                 |                                       |
+| `tests/engines/`         | What every engine must fulfill, and the mechanics of each                                                     |                                       |
+| `tests/e2e/`             | The page in a real browser. `screenshots/` holds the expected pictures                                        |                                       |
+| `tests/browser.ts`       | How the browser tests, the benchmark and the check of the live site start Chromium                            |                                       |
+| `tests/fixtures/motor/`  | An engine without cylinders, never published. It proves that shared code needs none                           |                                       |
 
 The linter enforces this order. Types may be imported from anywhere above, code may not.
 
@@ -125,7 +125,7 @@ Interface text is in `src/i18n/ui/`, engine text in `src/engines/<id>/text/`. En
 
 ## Adding an engine
 
-Use one lowercase id everywhere, such as `boxer`. Closest example for a piston engine: `src/engines/vtwin`, `src/engines/tank` for one with many cylinders, or `src/engines/ship` for a two-stroke or a very large one; for one with shafts and blades: `src/engines/jet`. Smallest complete example, without cylinders: `tests/fixtures/motor`.
+Use one lowercase id everywhere, such as `boxer`. Closest example for a piston engine: `src/engines/vtwin`, `src/engines/tank` for one with many cylinders, or `src/engines/ship` for a two-stroke or a very large one; for one with shafts and blades: `src/engines/jet`; for an electric motor with gears: `src/engines/electric` or `src/engines/reardrive`. Smallest complete example, without cylinders: `tests/fixtures/motor`.
 
 ### 1. Research and fix the numbers
 
@@ -188,7 +188,7 @@ Look for a helper before you write a shape. `src/modeling/kit/` has rounded boxe
 
 ### 5. Make it move
 
-- **`motion`:** use `fourStroke(dims, bore)` for a four-stroke engine, and `twoStroke(cycle, chamber)` for a two-stroke one with ports. For anything else, implement `Motion` from `src/motion/types.ts`: speed, period, and what the read-out shows. `createEffect` draws what only shows while it runs, such as gas or a flame; `shinesThrough` in `src/motion/xray.ts` says when to show it. New read-out words and tones go in all six files of `src/i18n/ui/` and in `readout.css`.
+- **`motion`:** use `fourStroke(dims, bore)` for a four-stroke engine, `twoStroke(cycle, chamber)` for a two-stroke one with ports, and `synchronousMotor(dims, axleRatio, period)` for an electric one. For anything else, implement `Motion` from `src/motion/types.ts`: speed, period, and what the read-out shows. `createEffect` draws what only shows while it runs, such as gas or a flame; `shinesThrough` in `src/motion/xray.ts` says when to show it. New read-out words and tones go in all six files of `src/i18n/ui/` and in `readout.css`.
 - **`createPose(moving, parts)`** returns `(phase, explode) => void`, which places every moving piece. Allocate nothing in it per frame: reuse matrices and vectors, and set `instanceMatrix.needsUpdate`. Pass `lateral(explode, 1)` for instanced parts marked `bank`, as the V-twin does, or they will not follow their cylinder.
 
 ### 6. Level of detail
@@ -208,7 +208,7 @@ Match the existing engines. They have 19 to 27 parts, at 350k to 450k triangles.
 
 | State                | Draw calls            | Triangles |
 | -------------------- | --------------------- | --------- |
-| At rest              | ≤ 160 (today 43–95)   | ≤ 450k    |
+| At rest              | ≤ 160 (today 42–95)   | ≤ 450k    |
 | Moving, with shadows | ≤ 260 (today 114–229) | –         |
 
 If you exceed it, merge more and cut hidden detail. Do not raise the limit.

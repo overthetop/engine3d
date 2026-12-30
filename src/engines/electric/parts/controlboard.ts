@@ -3,7 +3,6 @@ import * as Kit from '../../../modeling/kit';
 import type { Finish } from '../../../modeling/finishes';
 import type { Part } from '../../../modeling/part';
 import { PHASES } from '../layout';
-import { boltsUp } from '../shapes';
 
 const Y = 1.86;
 const TOP = Y + 0.011;
@@ -53,7 +52,7 @@ export function controlboard(p: Part): void {
   for (let i = 0; i < 16; i++) put('brass', Kit.box(0.01, 0.05, 0.15, 0.001), -0.77 + i * 0.03, -0.28, 0.1);
   put('filter', Kit.box(0.2, 0.08, 0.08, 0.008), 0.08, -0.3, 0.08);
   for (const x of [-0.86, 0.86])
-    for (const z of [-0.35, 0.43]) p.add('zinc', Kit.at(Kit.hex(0.03, 0.29), x, Y - 0.157, z), ...boltsUp([[x, z]], TOP, 0.018)); // prettier-ignore
+    for (const z of [-0.35, 0.43]) p.add('zinc', Kit.at(Kit.hex(0.03, 0.29), x, Y - 0.157, z), ...Kit.boltsUp([[x, z]], TOP, 0.018)); // prettier-ignore
   p.label('INV-3PH  REV C', 0.36, 0.05, [-0.62, TOP + 0.002, 0.03, -Math.PI / 2, 0, 0], {
     color: '#e8eee9',
     metalness: 0,

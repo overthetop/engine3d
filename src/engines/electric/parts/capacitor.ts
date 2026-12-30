@@ -1,7 +1,6 @@
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import { PHASES } from '../layout';
-import { boltsUp } from '../shapes';
 
 const Z = -0.72;
 
@@ -18,7 +17,7 @@ export function capacitor(p: Part): void {
   // Flat terminals, one pair for each module
   for (const x of PHASES) {
     for (const dx of [-0.12, 0.12]) p.add('copper', Kit.at(Kit.box(0.15, 0.016, 0.22, 0.003), x + dx, 1.67, -0.38));
-    p.add('zinc', boltsUp([[x - 0.12, -0.36], [x + 0.12, -0.36]], 1.678, 0.026)); // prettier-ignore
+    p.add('zinc', Kit.boltsUp([[x - 0.12, -0.36], [x + 0.12, -0.36]], 1.678, 0.026)); // prettier-ignore
   }
   // Input from the battery through two ferrite rings
   for (const [i, z] of [-0.9, -0.6].entries()) {
@@ -28,7 +27,7 @@ export function capacitor(p: Part): void {
   }
   for (const x of [-0.72, 0.48]) {
     p.add('black', Kit.at(Kit.cyl(0.06, 0.06, 'y', 24), x, 1.58, Z - 0.31));
-    p.add('zinc', boltsUp([[x, Z - 0.31]], 1.61, 0.024));
+    p.add('zinc', Kit.boltsUp([[x, Z - 0.31]], 1.61, 0.024));
   }
   p.anchors.push([-0.1, 1.9, Z], [0.78, 1.8, -0.75]);
 }

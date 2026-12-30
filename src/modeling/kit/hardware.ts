@@ -2,6 +2,7 @@
 import { type BufferGeometry, CatmullRomCurve3, Quaternion, TubeGeometry, Vector3 } from 'three';
 import type { Vec2, Vec3 } from '../../types';
 import { type Axis, crease } from './buffer';
+import { boltAt } from './extrude';
 import { cyl } from './solids';
 
 /** Plain hexagon for nuts and bolt heads that repeat often. bolt() has a flange, and costs more. */
@@ -68,3 +69,11 @@ export function along(outline: readonly Vec2[], gap: number): Vec2[] {
   }
   return points;
 }
+
+/** Bolts standing on the plane z, facing dir. */
+export const boltsOn = (points: readonly Vec2[], z: number, dir: 1 | -1, r = 0.034): BufferGeometry[] =>
+  points.flatMap(([x, y]) => boltAt(r, r * 1.3, x, y, z, (dir * Math.PI) / 2));
+
+/** Bolts standing on the height y, facing up. */
+export const boltsUp = (points: readonly Vec2[], y: number, r = 0.034): BufferGeometry[] =>
+  points.flatMap(([x, z]) => boltAt(r, r * 1.3, x, y, z));

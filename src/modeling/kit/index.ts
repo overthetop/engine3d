@@ -4,3 +4,6 @@ export * from './solids';
 export * from './extrude';
 export * from './gears';
 export * from './hardware';
+export * from './outlines';
+export * from './involute';
+export * from './bearings';

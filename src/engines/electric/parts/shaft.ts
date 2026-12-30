@@ -3,7 +3,6 @@ import type { Part } from '../../../modeling/part';
 import type { Vec2 } from '../../../types';
 import { dims } from '../dims';
 import type { ElectricMoving } from '../moving';
-import { helicalGear } from '../shapes';
 
 /** Hollow rotor shaft with its balancing discs, and the first gear cut into its end. */
 export function shaft(p: Part, moving: ElectricMoving): void {
@@ -35,7 +34,7 @@ export function shaft(p: Part, moving: ElectricMoving): void {
     [0.09, -2.02],
   ];
   p.mesh('satin', [Kit.lathe(outline, 56, 'z')], group);
-  p.mesh('steel', [Kit.at(helicalGear(gears.pinion, 0.34, -22, 0.19), 0, 0, gearZ[0])], group);
+  p.mesh('steel', [Kit.at(Kit.helicalGear(gears.pinion, 0.34, -22, 0.19), 0, 0, gearZ[0])], group);
   // Discs that hold the core together. Small holes are drilled into their rims until the rotor runs true
   for (const side of [-1, 1]) {
     const disc = Kit.hole(Kit.poly(Kit.circle(96, 0.725)), 0, 0, shaftR);

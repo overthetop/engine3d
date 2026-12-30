@@ -1,6 +1,5 @@
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
-import { boltsOn } from '../shapes';
 
 /** End cover: carries the rear bearing and closes the motor. */
 export function endcover(p: Part): void {
@@ -42,7 +41,7 @@ export function endcover(p: Part): void {
   for (const r of [0.74, 0.98]) p.add('case', Kit.at(Kit.ring(r, r + 0.03, 0.05, 'z', 80), 0, 0, 1.32));
   const rim = Kit.circle(12, 1.365, Math.PI / 12);
   for (const [x, y] of rim) p.add('case', Kit.at(Kit.cyl(0.075, 0.1, 'z', 20), x, y, 1.275));
-  p.add('zinc', boltsOn(rim, 1.325, 1, 0.034));
+  p.add('zinc', Kit.boltsOn(rim, 1.325, 1, 0.034));
   // Cap over the position sensor
   p.add(
     'black',
@@ -61,7 +60,7 @@ export function endcover(p: Part): void {
       'z',
     ),
   );
-  p.add('zinc', boltsOn(Kit.circle(6, 0.44), 1.556, 1, 0.02));
+  p.add('zinc', Kit.boltsOn(Kit.circle(6, 0.44), 1.556, 1, 0.02));
   p.label(['ROTOR', 'POSITION'], 0.36, 0.17, [0, 0, 1.604, 0, 0, 0], { color: '#9aa3ad', metalness: 0.2 });
   p.anchors.push([0.8, 0.8, 1.3], [0, 0, 1.6]);
 }

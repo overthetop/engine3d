@@ -2,6 +2,7 @@
 import { InstancedMesh, Matrix4, Mesh, type Object3D, Vector3 } from 'three';
 import type { EngineDefinition } from '../../src/engines/types';
 import { Assembly } from '../../src/modeling/assembly';
+import type { Vec2 } from '../../src/types';
 
 export const build = (engine: EngineDefinition): Assembly => new Assembly(engine);
 
@@ -33,6 +34,9 @@ export function cornersOf(assembly: Assembly, part: string): Vector3[] {
     );
   });
 }
+
+/** Distance of a point from an axis along Z. */
+export const fromAxis = ({ x, y }: Vector3, [cx, cy]: Vec2 = [0, 0]): number => Math.hypot(x - cx, y - cy);
 
 /** Groups that turn or travel on their own, in the order they were built. */
 export function movingGroups(assembly: Assembly, part: string): Object3D[] {
