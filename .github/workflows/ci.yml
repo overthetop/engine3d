@@ -97,7 +97,12 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: site
-      - run: npm run test:e2e -- --grep-invert @mobile --shard=${{ matrix.part }}/8
+      # Every eighth test. The slowest ones stand next to each other in the list, so --shard would give them all to one part
+      - name: Choose the tests of this part
+        run: |
+          npx playwright test --grep-invert @mobile --list | grep ' › ' | awk 'NR % 8 == ${{ matrix.part }} - 1' > part.txt
+          test -s part.txt
+      - run: npm run test:e2e -- --test-list part.txt
         env:
           PREBUILT: 1
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
