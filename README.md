@@ -127,6 +127,7 @@ Measured with `npm run bench` at 1440 × 860:
 | Diesel   | 200 KB                     | 21 KB                 | 83 draw calls, 343k triangles | 163 draw calls                  | 0.6–1.3 ms                    | 3.1 ms                           |
 | V-twin   | 196 KB                     | 17 KB                 | 71 draw calls, 362k triangles | 162 draw calls                  | 0.7–1.4 ms                    | 3.8 ms                           |
 | Tank V12 | 200 KB                     | 21 KB                 | 95 draw calls, 431k triangles | 229 draw calls                  | 0.9–1.4 ms                    | 3.4 ms                           |
+| Ship     | 202 KB                     | 23 KB                 | 68 draw calls, 447k triangles | 134 draw calls                  | 1.6–2.0 ms                    | 4.3 ms                           |
 
 **About 60 FPS:** these figures come from a machine with no GPU, where drawing in software ran at only 1–3 FPS. Median script time leaves most of the 16.7 ms frame budget free, but the frame rate on a real GPU has not been measured. To measure yours, open the page with `?bench=1`. It measures the open engine, takes about 25 seconds and shows the results on screen.
 

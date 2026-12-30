@@ -22,7 +22,7 @@ export function cages(p: Part): void {
       [0.08, 5.82],
       [0.08, 5.86],
     ],
-    30,
+    24,
   );
   const spring = Kit.lathe(
     [
@@ -39,13 +39,13 @@ export function cages(p: Part): void {
       [0.06, 6.27],
       [0, 6.27],
     ],
-    26,
+    22,
   );
   for (const z of dims.bores) {
     p.add('iron', Kit.at(lower.clone(), 0, 0, z));
-    p.add('iron', Kit.tube([[0.03, 5.6, z], [0.14, 5.63, z], [0.26, 5.7, z], [0.42, 5.72, z]], 0.112, 14, 20)); // prettier-ignore
+    p.add('iron', Kit.tube([[0.03, 5.6, z], [0.14, 5.63, z], [0.26, 5.7, z], [0.42, 5.72, z]], 0.112, 10, 16)); // prettier-ignore
     p.add('dark', Kit.at(Kit.cyl(0.107, 0.01, 'x', 20, 0), 0.436, 5.72, z)); // the way out
-    p.add('iron', Kit.at(Kit.ring(0.105, 0.165, 0.035, 'x', 32), 0.43, 5.72, z));
+    p.add('iron', Kit.at(Kit.ring(0.105, 0.165, 0.035, 'x', 24), 0.43, 5.72, z));
     p.add('bolt', nuts(0.015, Kit.circle(8, 0.142).map(([a, b]) => [0.413, 5.72 + a, z + b] as const), [-1, 0, 0])); // prettier-ignore
     p.add('enamel', Kit.at(spring.clone(), 0, 0, z));
     p.add('bolt', nuts(0.026, Kit.circle(4, 0.155, Math.PI / 4).map(([x, dz]) => [x, BASE + 0.055, z + dz] as const), [0, 1, 0], 0.05)); // prettier-ignore

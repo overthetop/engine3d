@@ -10,7 +10,7 @@ export function startair(p: Part): void {
   p.add('case', Kit.at(Kit.cyl(0.062, 4.3, 'z', 20), X, Y, 0.1));
   for (const z of [1.36, 0, -1.36, -2.05]) p.add('bolt', Kit.at(Kit.ring(0.055, 0.1, 0.035, 'z', 20), X, Y, z));
   dims.bores.forEach((z, i) => {
-    p.add('case', Kit.tube([[X, Y, z], [X + 0.01, 4.95, z], [X + 0.03, 5.2, z], [X + 0.09, 5.44, z], [-0.27, 5.53, z]], 0.036, 20, 12)); // prettier-ignore
+    p.add('case', Kit.tube([[X, Y, z], [X + 0.01, 4.95, z], [X + 0.03, 5.2, z], [X + 0.09, 5.44, z], [-0.27, 5.53, z]], 0.036, 14, 8)); // prettier-ignore
     p.add('bolt', Kit.at(Kit.ring(0.034, 0.066, 0.024, 'y', 16), X + 0.005, 4.86, z));
     const valve = Kit.lathe(
       [

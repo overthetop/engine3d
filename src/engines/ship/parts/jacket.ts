@@ -16,8 +16,8 @@ export function jacket(p: Part): void {
     for (const z of dims.bores) Kit.hole(s, 0, -z, r);
     return s;
   };
-  p.add(ENAMEL, Kit.plan(plate(0.252), TOP - 0.09, TOP, { bevel: 0.01, curve: 16 }));
-  p.add(ENAMEL, Kit.plan(plate(0.225), BOTTOM + 0.002, BOTTOM + 0.04, { bevel: 0.006, curve: 14 }));
+  p.add(ENAMEL, Kit.plan(plate(0.252), TOP - 0.09, TOP, { bevel: 0.01, curve: 12 }));
+  p.add(ENAMEL, Kit.plan(plate(0.225), BOTTOM + 0.002, BOTTOM + 0.04, { bevel: 0.006, curve: 8 }));
   for (const side of [1, -1]) wall(p, side);
   for (const end of [1, -1]) p.add(ENAMEL, Kit.at(Kit.box(2 * HALF - 0.04, TOP - BOTTOM - 0.05, 0.04, 0.006), 0, (TOP + BOTTOM) / 2, end * (LENGTH / 2 - 0.02))); // prettier-ignore
   for (const z of dims.mains.slice(1, -1)) {

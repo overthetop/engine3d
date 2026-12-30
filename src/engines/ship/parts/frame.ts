@@ -120,8 +120,7 @@ function crossWall(p: Part, z: number): void {
   const facing = SIDES.filter((s) => Math.abs(z + s * 0.1) < 2.06); // no cylinder beyond the ends
   for (const s of facing)
     for (const x of SIDES) {
-      p.add('deck', Kit.at(Kit.box(0.05, 2.2, 0.088, 0.008), x * 0.332, 1.62, z + s * 0.061));
-      p.add('enamel', Kit.at(Kit.box(0.05, 2.2, 0.075, 0.008), x * 0.382, 1.62, z + s * 0.054));
+      p.add('deck', Kit.at(Kit.box(0.1, 2.2, 0.088, 0.008), x * 0.357, 1.62, z + s * 0.061));
       for (let i = 0; i < 6; i++) {
         p.add('bolt', Kit.at(Kit.hex(0.016, 0.02, 'x'), x * 0.415, 0.72 + i * 0.36, z + s * 0.061));
       }

@@ -34,7 +34,7 @@ export function liners(p: Part): void {
     [R, portsY + portsH],
   ];
   for (const z of dims.bores) {
-    p.add('liner', Kit.at(Kit.lathe(lower, 40), 0, 0, z), Kit.at(Kit.lathe(upper, 48), 0, 0, z));
+    p.add('liner', Kit.at(Kit.lathe(lower, 28), 0, 0, z), Kit.at(Kit.lathe(upper, 40), 0, 0, z));
     p.add(
       'liner',
       bridges().map((g) => Kit.at(g, 0, portsY + portsH / 2, z)),
@@ -83,5 +83,5 @@ const coolingJacket = (): BufferGeometry =>
       [0.272, 5.06],
       [0.253, 5.06],
     ],
-    40,
+    32,
   );

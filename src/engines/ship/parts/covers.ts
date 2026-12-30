@@ -25,14 +25,14 @@ export function covers(p: Part): void {
       [0.1, 5.25],
       [0.119, 5.215],
     ],
-    36,
+    30,
   );
   for (const z of dims.bores) {
     p.add('satin', Kit.at(cover.clone(), 0, 0, z));
-    p.add('copper', Kit.at(Kit.ring(0.203, 0.25, 0.006, 'y', 36, 0), 0, BOTTOM - 0.002, z)); // sealing ring
+    p.add('copper', Kit.at(Kit.ring(0.203, 0.25, 0.006, 'y', 28, 0), 0, BOTTOM - 0.002, z)); // sealing ring
     p.add(
       'forged',
-      STUDS.map(([x, dz]) => Kit.at(Kit.cyl(0.0175, TOP - 4.12, 'y', 10), x, (TOP + 4.14) / 2, z + dz)),
+      STUDS.map(([x, dz]) => Kit.at(Kit.cyl(0.0175, TOP - 4.12, 'y', 8, 0), x, (TOP + 4.14) / 2, z + dz)),
     );
     p.add('bolt', nuts(0.033, STUDS.map(([x, dz]) => [x, TOP - 0.002, z + dz] as const), [0, 1, 0], 0.06)); // prettier-ignore
     p.add('bolt', nuts(0.026, STUDS.map(([x, dz]) => [x, 4.152, z + dz] as const), [0, 1, 0], 0.03)); // prettier-ignore

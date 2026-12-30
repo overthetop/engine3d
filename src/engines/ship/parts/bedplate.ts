@@ -79,7 +79,7 @@ function girder(p: Part, side: 1 | -1): void {
   p.add('bolt', nuts(0.034, places));
   p.add(
     'forged',
-    places.map(([x, , z]) => Kit.at(Kit.box(0.2, 0.07, 0.16, 0.008), x - side * 0.04, -1.095, z)),
+    places.map(([x, , z]) => Kit.at(Kit.box(0.2, 0.07, 0.16, 0), x - side * 0.04, -1.095, z)),
   );
 }
 
@@ -94,12 +94,12 @@ function seat(p: Part, z: number, width: number): void {
     [1.2, -0.06],
     [0.42, -0.06],
     [0.42, 0],
-    ...below(0.262, 20),
+    ...below(0.262, 16),
     [-0.42, 0],
     [-0.42, -0.06],
   ]);
   for (const x of SIDES) if (width < 0.25) Kit.hole(outline, x * 0.78, -0.3, 0.12);
   p.add('enamel', Kit.at(Kit.ext(outline, width, { bevel: 0.012, curve: 10, crease: 0.4 }), 0, 0, z));
-  const shell = Kit.poly([...below(0.264, 20), ...below(0.238, 20).reverse()]);
+  const shell = Kit.poly([...below(0.264, 16), ...below(0.238, 16).reverse()]);
   p.add('ringB', Kit.at(Kit.ext(shell, width + 0.01, { bevel: 0, crease: 0.4 }), 0, 0, z));
 }

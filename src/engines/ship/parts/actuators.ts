@@ -50,8 +50,8 @@ export function actuators(p: Part, moving: ShipMoving): void {
           [0, 6.24, top],
         ],
         0.024,
-        36,
-        8,
+        28,
+        7,
       ),
     );
     p.add('zinc', Kit.at(Kit.hex(0.045, 0.06), x, base + 0.48, z), Kit.at(Kit.hex(0.045, 0.06), 0, 6.3, top));

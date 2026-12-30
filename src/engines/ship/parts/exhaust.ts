@@ -30,7 +30,7 @@ export function exhaust(p: Part): void {
         [0.125, 0.265],
         [0.125, 0.46],
       ],
-      22,
+      18,
       'x',
     );
     p.add('heat', Kit.at(bellows, 0.449, Y, z));
