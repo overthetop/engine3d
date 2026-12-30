@@ -21,7 +21,7 @@ It is written in TypeScript with [Three.js](https://threejs.org). All geometry i
 
 ![Part inspector](docs/inspector.jpg)
 
-The diesel, the V-twin, the tank V12, the jet, the ship engine and the electric drive also have their **wiring harness**: every sensor and actuator in 3D, a harness layout and a wiring diagram.
+The diesel, the V-twin, the tank V12, the jet, the ship engine, the submarine diesel and the electric drive also have their **wiring harness**: every sensor and actuator in 3D, a harness layout and a wiring diagram.
 
 ![Harness layout of the diesel, with every sensor numbered](docs/wiring-layout.jpg)
 
@@ -34,6 +34,8 @@ The diesel, the V-twin, the tank V12, the jet, the ship engine and the electric 
 ![Harness layout of the jet turbofan](docs/jet-wiring.jpg)
 
 ![Harness layout of the ship engine](docs/ship-wiring.jpg)
+
+![Harness layout of the submarine diesel](docs/submarine-wiring.jpg)
 
 ![Harness layout of the electric drive](docs/electric-wiring.jpg)
 
@@ -90,7 +92,7 @@ All are representative designs, not copies of production engines. The Tesla rear
 | Motorcycle V-twin | 1,274 cc (96 × 88 mm)    | 52° V, 2 pushrod valves per cylinder, air-cooled                                                   | Uneven, 308° then 412°          | 20               |
 | Tank V12          | 44.9 L (165 × 175 mm)    | 90° V, 48 valves, four gear-driven cams, twin turbo, dry sump, water-cooled                        | Uneven, 30° and 90° in turn     | 28               |
 | Ship two-stroke   | 2,356 L (500 × 2,000 mm) | 6 in line, crossheads, scavenge ports, 1 hydraulic exhaust valve per cylinder, turbo               | 1-5-3-4-2-6, every 60°          | 27               |
-| Submarine diesel  | 157 L (200 × 2 × 250 mm) | Two-stroke, 10 cylinders with 2 pistons each, 2 crankshafts, ports instead of valves, water-cooled | 1-8-7-3-5-9-4-2-10-6, every 36° | 26               |
+| Submarine diesel  | 157 L (200 × 2 × 250 mm) | Two-stroke, 10 cylinders with 2 pistons each, 2 crankshafts, ports instead of valves, water-cooled | 1-8-7-3-5-9-4-2-10-6, every 36° | 27               |
 
 | Engine       | Thrust             | Air                                                       | Shafts                               | Selectable parts |
 | ------------ | ------------------ | --------------------------------------------------------- | ------------------------------------ | ---------------- |
@@ -108,12 +110,13 @@ All are representative designs, not copies of production engines. The Tesla rear
 - **Electric drive parts:** motor housing, cooling jacket, stator core, hairpin windings, rotor core, magnets, rotor shaft, bearings, position sensor, end cover, gear housing cover, counter shaft, final gear and differential, parking lock, wheel shafts, oil pump with filter and cooler, phase bars, inverter housing, power modules, capacitor, control board, inverter lid, high-voltage cables, coolant hoses, wiring harness.
 - **Tesla rear drive parts:** gear housing, motor housing, motor end cover, stator core, windings, oil spray rings, rotor core, magnets, rotor shaft, bearings, position sensor, gear housing cover, counter shaft, final gear and differential, oil shroud, half shafts, electric oil pump, heat exchanger and oil filter, phase bars with current sensors, inverter housing, 24 silicon carbide modules, busbars, capacitor, control board, inverter lid, high-voltage cables, coolant hoses.
 - **Ship engine parts:** frame box with crosshead guides, bedplate, crankshaft, main and thrust bearings, connecting rods, crossheads, pistons with rods, stuffing boxes, cylinder frame, tie rods, liners with ports, covers, exhaust valves and their housings, camshaft, hydraulic valve drive, fuel pumps, fuel valves, starting air, scavenge air receiver and cooler, exhaust receiver, turbocharger and its rotor, chain drive, turning gear, galleries, wiring harness.
-- **Submarine diesel parts:** frame, lower and upper crankshaft, lower and upper rods, lower and upper pistons, liners, vertical drive, coupling and turning gear, generator armature, generator housing, blower casing, blower rotors, air receivers, injectors, injection pumps, camshafts, exhaust manifolds, starting air, crankcase doors, top cover, oil pan, gear case with governor and gauges, water pumps, oil pump.
+- **Submarine diesel parts:** frame, lower and upper crankshaft, lower and upper rods, lower and upper pistons, liners, vertical drive, coupling and turning gear, generator armature, generator housing, blower casing, blower rotors, air receivers, injectors, injection pumps, camshafts, exhaust manifolds, starting air, crankcase doors, top cover, oil pan, gear case with governor and gauges, water pumps, oil pump, wiring harness.
 - **Diesel wiring:** 8 kinds of sensors, 6 kinds of actuators, engine computer, alternator and vehicle plug.
 - **V-twin wiring:** 9 kinds of sensors, 4 kinds of actuators, engine computer, voltage regulator and motorcycle plug.
 - **Tank V12 wiring:** 8 kinds of sensors, 3 kinds of actuators, junction box and two plugs to the hull. The engine has no computer: the sensors only feed the instruments of the driver.
 - **Jet wiring:** 12 kinds of sensors, 4 kinds of actuators, engine computer with its own generator, and the plug to the aircraft. Real engines have most circuits twice; here each is drawn once.
 - **Ship engine wiring:** 12 kinds of sensors, 6 kinds of actuators and motors, control cabinet, and two plugs for the ship's power and data. Real ships have a second, separate set of sensors that can only stop the engine; it is left out.
+- **Submarine diesel wiring:** 9 kinds of sensors, the alarm horn, an alarm panel and the plug to the boat. As on engines of the 1940s, the wires only measure and warn: governor, injection and starting work without current.
 - **Electric drive wiring:** 8 kinds of sensors, 3 of them inside the inverter, 3 kinds of actuators and motors, inverter control, and the plugs for the car and the high-voltage battery.
 - Every wire has its color, cross-section and pin. These are representative harnesses, not those of particular vehicles. The 3D harness, both drawings and the tables come from one description per engine, `wiring.ts`.
 - Pistons and rods follow exact slider-crank motion. Cams turn at half speed, or at full speed in the two-strokes, and the lobe shapes match the valve lift. V-twin pushrods and rockers move with the lobes, and the tank's gears mesh tooth by tooth. Every link of the ship's camshaft chain moves.
@@ -177,7 +180,7 @@ Measured with `npm run bench` at 1440 × 860:
 | Electric drive   | 246 KB                     | 26 KB                 | 46 draw calls, 261k triangles | 118 draw calls                  | 1.3–1.9 ms                    | 2.9 ms                           |
 | Tesla rear drive | 239 KB                     | 26 KB                 | 42 draw calls, 252k triangles | 125 draw calls                  | 1.1–2.1 ms                    | 2.8 ms                           |
 | Ship             | 252 KB                     | 29 KB                 | 71 draw calls, 429k triangles | 153 draw calls                  | 1.3–2.3 ms                    | 5.6 ms                           |
-| Submarine        | 240 KB                     | 24 KB                 | 79 draw calls, 426k triangles | 171 draw calls                  | 1.5–2.5 ms                    | 3.8 ms                           |
+| Submarine        | 249 KB                     | 28 KB                 | 82 draw calls, 445k triangles | 175 draw calls                  | 1.3–2.4 ms                    | 4.0 ms                           |
 
 **About 60 FPS:** these figures come from a machine with no GPU, where drawing in software ran at only 1–3 FPS. Median script time leaves most of the 16.7 ms frame budget free, but the frame rate on a real GPU has not been measured. To measure yours, open the page with `?bench=1`. It measures the open engine, takes about 25 seconds and shows the results on screen.
 

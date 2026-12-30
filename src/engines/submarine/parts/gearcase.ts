@@ -6,6 +6,7 @@ import { bolts, onBothSides, plate } from '../shapes';
 
 const OUTLINE = () => Kit.rect(1.26, 1.1, 0.26, 0, -0.12);
 const LEVER_Y = 1.82;
+const HORN = [-0.92, 1.67] as const;
 
 /** Front gear case with the governor on top, the linkage to the injection pumps, and the gauge board. */
 export function gearcase(p: Part): void {
@@ -48,6 +49,7 @@ export function gearcase(p: Part): void {
   for (const x of [-0.24, 0.24]) p.add('alu', Kit.at(Kit.box(0.02, 0.5, 0.025, 0.004), x, -0.2, 4.53));
   governor(p);
   gauges(p);
+  alarmPlate(p);
   p.anchors.push([0, 0.42, 4.33], [0, 0.95, 4.34]);
 }
 
@@ -88,6 +90,15 @@ function governor(p: Part): void {
     p.add('forged', Kit.aim(Kit.box(0.016, 0.47, 0.03, 0.004).translate(0, 0.22, 0), [s * 0.85, LEVER_Y, 4.21], [0, 0.45, -0.15])); // prettier-ignore
     p.add('satin', Kit.at(Kit.cyl(0.028, 0.03, 'x', 14), s * 0.85, LEVER_Y, 4.21), Kit.at(Kit.cyl(0.02, 0.04, 'x', 12), s * 0.852, 2.262, 4.06)); // prettier-ignore
   });
+}
+
+/** Plate beside the gauges that carries the alarm panel, the plug to the boat and the horn. */
+function alarmPlate(p: Part): void {
+  const z = 4.215;
+  p.add('gloss', Kit.at(Kit.ext(Kit.rect(0.68, 0.56, 0.04, -0.68, 1.5), 0.02, { bevel: 0.004 }), 0, 0, z));
+  p.add('aluDark', ...[1.34, 1.66].map((y) => Kit.at(Kit.box(0.16, 0.035, 0.02, 0.004), -0.33, y, z - 0.018)));
+  // Horn with its magnet case behind the bell
+  p.add('red', Kit.at(Kit.lathe([[0, 0], [0.055, 0], [0.055, 0.05], [0.022, 0.06], [0.02, 0.085], [0.032, 0.115], [0.07, 0.15], [0.074, 0.148], [0.034, 0.108], [0, 0.1]], 24, 'z'), HORN[0], HORN[1], z + 0.01)); // prettier-ignore
 }
 
 /** Board with the gauges for oil, water, air and exhaust. */

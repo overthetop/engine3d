@@ -53,7 +53,7 @@ function sideWall(x: number, y0: number, y1: number, holes: (wall: Shape) => voi
   const s = Kit.rect(LENGTH, y1 - y0, 0.01, 0, (y0 + y1) / 2);
   holes(s);
   // The shape's x runs along -z after the turn
-  return Kit.at(Kit.ext(s, 0.036, { bevel: 0.005, curve: 4 }).rotateY(Math.PI / 2), x, 0, MID);
+  return Kit.at(Kit.ext(s, 0.036, { bevel: 0.005, curve: 3 }).rotateY(Math.PI / 2), x, 0, MID);
 }
 
 /** Welded steel frame: walls, decks, bearing bulkheads, and the box around the vertical drive. */
@@ -110,8 +110,8 @@ export function block(p: Part): void {
     );
     for (const y of [0, top]) {
       const down = y ? 1 : -1;
-      p.add('bronze', Kit.at(Kit.ring(JOURNAL, JOURNAL + 0.016, 0.17, 'z', 22, 0), 0, y, z));
-      p.add('forged', Kit.at(Kit.ring(JOURNAL + 0.016, 0.215, 0.13, 'z', 22, 0), 0, y, z));
+      p.add('bronze', Kit.at(Kit.ring(JOURNAL, JOURNAL + 0.016, 0.17, 'z', 16, 0), 0, y, z));
+      p.add('forged', Kit.at(Kit.ring(JOURNAL + 0.016, 0.215, 0.13, 'z', 16, 0), 0, y, z));
       for (const x of [-0.2, 0.2]) {
         p.add('forged', Kit.at(Kit.box(0.1, 0.16, 0.13, 0), x, y + down * 0.06, z));
         p.add('bolt', ...bolts([[x + Math.sign(x) * 0.015, y + down * 0.14, z]], [0, down, 0], 0.026));

@@ -61,7 +61,8 @@ export const EXPECTED: Readonly<Record<string, Expected>> = {
     running: ['Power1 · 5', 'Exhaust6', 'Scavenging2 · 4', 'Compression3'],
   },
   submarine: {
-    parts: 26,
+    parts: 27,
+    devices: 12,
     title: 'Submarine Opposed-Piston Diesel',
     heroes: ['pistons', 'crank', 'verticaldrive', 'blower'],
     running: ['Power1 · 6 · 8', 'Exhaust10', 'Scavenging2 · 4', 'Compression3 · 5 · 7 · 9'],

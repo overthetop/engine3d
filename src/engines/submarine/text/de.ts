@@ -1,4 +1,5 @@
 import type { SubmarineText } from '../catalog';
+import { wiring } from './wiring/de';
 
 const text: SubmarineText = {
   name: 'U-Boot-Diesel mit Gegenkolben',
@@ -358,7 +359,20 @@ const text: SubmarineText = {
         ['Druckabfall am Filter', 'er ist verstopft. Vor dem Reinigen nach Metall darin suchen.'],
       ],
     },
+    harness: {
+      name: 'Motorkabelbaum',
+      material: 'Kupferleitungen, ölfeste Gummischläuche, verschraubte Metallstecker',
+      what: 'Die Kabel, die Fühler und Kontakte des Motors mit einer Alarmtafel neben den Anzeigen verbinden. Der Hauptstrang liegt auf dem Abgassammler und führt nach hinten bis zum Generator.',
+      purpose:
+        'Er bringt Temperaturen und Warnungen zur Tafel, dazu Drehzahl und Generatorstrom in den Fahrstand des Bootes. Gummischläuche halten Öl und salzige, feuchte Luft fern.',
+      note: 'Nichts hier steuert den Motor. Das Jet-Triebwerk steht ohne seinen Computer still, dieser Motor aber startet mit Druckluft, spritzt über Nocken ein und hält die Drehzahl mit Fliehgewichten. Ohne Strom fehlen nur die Warnungen.',
+      wear: [
+        ['Eine Temperatur bleibt auf null', 'ein gebrochener Draht oder eine lose Klemme.'],
+        ['Alarme, die bei Seegang kommen und gehen', 'Ein Schlauch ist durchgescheuert, und ein Draht berührt Metall.'],
+      ],
+    },
   },
+  wiring,
 };
 
 export default text;

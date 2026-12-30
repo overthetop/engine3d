@@ -193,3 +193,14 @@ it('the timing chain is closed, with equal links', () => {
   const steps = Array.from({ length: count }, (_, i) => at(i).distanceTo(at((i + 1) % count)));
   expect(Math.max(...steps) - Math.min(...steps)).toBeLessThan(0.0005);
 });
+
+it('has an exhaust probe at every cylinder, and drives the tachometer generator from the lower crankshaft', () => {
+  const spots = (id: string) => submarine.wiring?.devices.find((device) => device.id === id)?.spots ?? [];
+  const pistons = cylinders.map((c) => matrixAt(lowerPistons, c).elements[14]);
+  const probes = spots('exhaust').map(({ at }) => at[2]);
+  expect(probes).toHaveLength(pistons.length);
+  // The cylinders are 0.6 apart
+  probes.forEach((z, c) => expect(Math.abs(z - pistons[c])).toBeLessThan(0.3));
+  const [x, y] = spots('tacho')[0]?.at ?? [1, 1];
+  expect(Math.hypot(x - lowerCrank.position.x, y - lowerCrank.position.y)).toBeLessThan(0.001);
+});
