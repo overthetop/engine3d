@@ -60,6 +60,7 @@ export function gearbox(p: Part): void {
   }
   addPads(p);
   addGenerator(p, TRAIN[3]);
+  addAlternator(p, TRAIN[4]);
   addHydraulicPump(p, TRAIN[6]);
   addOilPumps(p, TRAIN[2]);
   p.add('steel', pipe([[940, 284, 905], [980, 286, 890], [1010, 282, 850], [1020, 276, 780]], 9, 10)); // prettier-ignore
@@ -79,16 +80,14 @@ function addPads(p: Part): void {
     const r = Math.min(58, wheel.r);
     p.add(
       'alu',
-      on(wheel, ring(FACE.front - 5, FACE.front + 4, 0, r, 40), ring(FACE.rear - 4, FACE.rear + 5, 0, r * 0.86, 40)),
+      on(wheel, ring(FACE.front - 5, FACE.front + 4, 0, r, 28), ring(FACE.rear - 4, FACE.rear + 5, 0, r * 0.86, 28)),
     );
   });
-  for (const i of [1, 4]) {
-    const { x, y } = TRAIN[i];
-    const bolts = Kit.circle(8, mm(44)).map(([bx, by]) =>
-      Kit.at(Kit.hex(mm(4), mm(6), 'z'), mm(x) + bx, mm(y) + by, zAt(FACE.front - 7)),
-    );
-    p.add('bolt', bolts);
-  }
+  const { x, y } = TRAIN[1];
+  const bolts = Kit.circle(8, mm(44)).map(([bx, by]) =>
+    Kit.at(Kit.hex(mm(4), mm(6), 'z'), mm(x) + bx, mm(y) + by, zAt(FACE.front - 7)),
+  );
+  p.add('bolt', bolts);
 }
 
 function addGenerator(p: Part, at: At): void {
@@ -100,7 +99,7 @@ function addGenerator(p: Part, at: At): void {
     ring(622, 640, 0, 60, 36),
     ring(612, 622, 0, 46, 36),
   );
-  put('case', ...Array.from({ length: 9 }, (_, i) => ring(655 + i * 11, 659 + i * 11, 66, 74, 36)));
+  put('case', ...Array.from({ length: 9 }, (_, i) => rib(655 + i * 11, 659 + i * 11, 66, 74, 36)));
   put('zinc', ring(800, 806, 60, 72, 36));
   p.add('plastic', Kit.at(Kit.box(mm(72), mm(30), mm(64), 0.006), mm(at.x + 34), mm(at.y - 62), zAt(772), 0, 0, 0.6));
   for (const k of [-1, 0, 1])
@@ -111,6 +110,16 @@ function addGenerator(p: Part, at: At): void {
   p.add(
     'bolt',
     Kit.circle(8, mm(62)).map(([x, y]) => Kit.at(Kit.hex(mm(5), mm(8), 'z'), mm(at.x) + x, mm(at.y) + y, zAt(795))),
+  );
+}
+
+/** Small generator that only feeds the engine computer. */
+function addAlternator(p: Part, at: At): void {
+  p.add('alu', on(at, ring(770, 806, 0, 42, 32), ring(762, 770, 0, 34, 32)));
+  p.add('zinc', on(at, ring(806, 817, 0, 52, 32)));
+  p.add(
+    'bolt',
+    Kit.circle(6, mm(47)).map(([x, y]) => Kit.at(Kit.hex(mm(4), mm(6), 'z'), mm(at.x) + x, mm(at.y) + y, zAt(803))),
   );
 }
 

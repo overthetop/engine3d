@@ -1,4 +1,5 @@
 import type { JetText } from '../catalog';
+import { wiring } from './wiring/de';
 
 const text: JetText = {
   name: 'Zweiwellen-Turbofan',
@@ -341,7 +342,21 @@ const text: JetText = {
         ['Fehler, die im Flug kommen und gehen', 'Feuchtigkeit in einem Stecker oder ein scheuerndes Kabel.'],
       ],
     },
+    harness: {
+      name: 'Triebwerkskabelbaum',
+      material: 'Vernickelte Kupferleitungen, hitzefeste Schläuche, verschraubte Metallstecker',
+      what: 'Das Leitungsbündel, das den Triebwerksrechner mit allen Sensoren, Motoren und Ventilen verbindet. Ein Arm läuft über das Fangehäuse, einer hinunter zum Getriebe und einer durch den Nebenstrom zum heißen Kern.',
+      purpose:
+        'Er führt winzige Signale von den Sensoren zum Rechner und Befehle zurück an Kraftstoff, Leitschaufeln und Ventile. Metallschellen halten ihn alle paar Zentimeter, denn eine Leitung, die vibriert, scheuert durch.',
+      note: 'Ein Kabel nahe der Turbine muss weit mehr Hitze aushalten als jedes im Auto. Echte Triebwerke haben die meisten Stromkreise außerdem doppelt, einen für jede Hälfte des Rechners. Hier ist jeder nur einmal gezeichnet.',
+      wear: [
+        ['Eine Meldung, die mit den Vibrationen kommt und geht', 'Leitung durchgescheuert oder Pin lose.'],
+        ['Mehrere Sensoren fallen zugleich aus', 'gemeinsamer Stecker beschädigt oder Schelle gebrochen.'],
+        ['Harte, rissige Schläuche', 'Hitze aus einem undichten Luftrohr in der Nähe.'],
+      ],
+    },
   },
+  wiring,
 };
 
 export default text;

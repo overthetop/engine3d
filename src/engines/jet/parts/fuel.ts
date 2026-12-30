@@ -14,7 +14,7 @@ export function fuel(p: Part): void {
   // The rail runs in front of the nozzles, in two halves with a gap at the top
   const rail = (from: number, to: number): Around[] =>
     Array.from({ length: 12 }, (_, i) => [1436, from + ((to - from) * i) / 11, RAIL]);
-  p.add('steel', pipe(rail(96, 264), 7, 10), pipe(rail(276, 444), 7, 10));
+  p.add('steel', pipe(rail(96, 264), 7, 8), pipe(rail(276, 444), 7, 8));
   p.add('steel', pipe([[1436, 264, RAIL], [1436, 270, RAIL + 4], [1436, 276, RAIL]], 7, 10)); // prettier-ignore
   p.add('steel', pipe([[1436, 270, RAIL + 2], [1420, 270, RAIL + 34], [1370, 270, RAIL + 40], [1300, 270, RAIL + 34]], 11, 12)); // prettier-ignore
   p.add('zinc', outward(Kit.at(Kit.hex(mm(16), mm(20), 'z'), 0, mm(RAIL + 34), 0), [1296, 270, 0]));
@@ -33,7 +33,7 @@ function addNozzle(p: Part, angle: number, inside: Group): void {
   put(
     'steel',
     Kit.at(block(42, 8, 34), 0, mm(PAD + 4), 0),
-    Kit.at(Kit.cyl(mm(12), mm(26), 'y', 14), 0, mm(PAD + 19), 0),
+    Kit.at(Kit.cyl(mm(12), mm(26), 'y', 10), 0, mm(PAD + 19), 0),
   );
   put('zinc', Kit.at(Kit.hex(mm(13), mm(9)), 0, mm(PAD + 30), 0));
   put('bolt', ...[-1, 1].map((x) => Kit.at(Kit.hex(mm(4.5), mm(6)), mm(x * 15.5), mm(PAD + 11), 0)));
@@ -42,7 +42,7 @@ function addNozzle(p: Part, angle: number, inside: Group): void {
   p.mesh('steel', [outward(stem, place)], inside);
   const tip = Kit.at(Kit.lathe([[0, 0], [mm(10), 0], [mm(12), mm(8)], [mm(12), mm(26)], [mm(7), mm(34)], [0, mm(34)]], 14, 'z'), 0, mm(336), mm(12), Math.PI); // prettier-ignore
   p.mesh('nickel', [outward(tip, place)], inside);
-  p.add('steel', pipe([[1476, angle, PAD + 36], [1470, angle, PAD + 44], [1450, angle, PAD + 46], [1436, angle, RAIL]], 4.5, 8)); // prettier-ignore
+  p.add('steel', pipe([[1476, angle, PAD + 36], [1470, angle, PAD + 44], [1450, angle, PAD + 46], [1436, angle, RAIL]], 4.5, 6)); // prettier-ignore
 }
 
 /** Spark plug of a jet engine, with its shielded lead. */

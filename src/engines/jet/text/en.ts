@@ -1,4 +1,5 @@
 import type { JetText } from '../catalog';
+import { wiring } from './wiring/en';
 
 const text: JetText = {
   name: 'High-Bypass Turbofan',
@@ -331,7 +332,21 @@ const text: JetText = {
         ['Errors that come and go in flight', 'moisture in a plug, or a cable that rubs.'],
       ],
     },
+    harness: {
+      name: 'Engine Wiring Harness',
+      material: 'Nickel-plated copper wires, heat-proof sleeves, screwed metal plugs',
+      what: 'The bundle of wires that joins the engine computer with every sensor, motor and valve. One arm runs over the fan case, one down to the gearbox, and one through the bypass air to the hot core.',
+      purpose:
+        'It carries tiny signals from the sensors to the computer and commands back to fuel, vanes and valves. Metal clamps hold it every few centimeters, because a wire that shakes will rub through.',
+      note: 'A cable near the turbine has to stand far more heat than any in a car. Real engines also have most circuits twice, one for each half of the computer. Here every circuit is drawn once.',
+      wear: [
+        ['A message that comes and goes with vibration', 'a chafed wire or a loose pin.'],
+        ['Several sensors failing at once', 'a damaged shared plug or a broken clamp.'],
+        ['Hard, cracked sleeves', 'heat from a leaking air duct nearby.'],
+      ],
+    },
   },
+  wiring,
 };
 
 export default text;

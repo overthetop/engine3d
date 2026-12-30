@@ -11,17 +11,22 @@ export function lpt(p: Part, moving: JetMoving): void {
   const fins: BufferGeometry[] = [];
   for (const [i, row] of LPT_BLADES.entries()) {
     const parent = i < 3 ? inside : group; // the last wheel shows from behind
+    const sides = i < 3 ? 64 : 88;
     const { from, to, hub, tip } = row;
     p.mesh(
       'nickel',
-      blades({ ...row, tip: tip - 9 }, { root: [-38, 54], tip: [-8, 60], thickness: 0.13 }, 0, 5),
+      blades({ ...row, tip: tip - 9 }, { root: [-38, 54], tip: [-8, 60], thickness: 0.13 }, 0, i < 3 ? 4 : 5),
       parent,
     );
     // The tips join into a ring with two sharp fins, which keeps gas from slipping past
-    p.mesh('nickel', [ring(from - 1, to + 1, tip - 11, tip - 6, 88), rib(from - 4, to + 4, hub - 6, hub, 88)], parent);
-    for (const at of [from + 10, to - 10]) fins.push(turned([[at - 2, tip - 7], [at, tip], [at + 2, tip - 7]], 88)); // prettier-ignore
+    p.mesh(
+      'nickel',
+      [ring(from - 1, to + 1, tip - 11, tip - 6, sides), rib(from - 4, to + 4, hub - 6, hub, sides)],
+      parent,
+    );
+    for (const at of [from + 10, to - 10]) fins.push(turned([[at - 2, tip - 7], [at, tip], [at + 2, tip - 7]], 64)); // prettier-ignore
     const middle = (from + to) / 2;
-    p.mesh('nickel', [turned([[from, hub - 5], [to, hub - 5], [to, hub - 24], [middle + 4, hub - 34], [middle + 4, 262], [middle + 14, 250], [middle + 14, 228], [middle - 14, 228], [middle - 14, 250], [middle - 4, 262], [middle - 4, hub - 34], [from, hub - 24], [from, hub - 5]], 56)], parent); // prettier-ignore
+    p.mesh('nickel', [turned([[from, hub - 5], [to, hub - 5], [to, hub - 24], [middle + 4, hub - 34], [middle + 4, 262], [middle + 14, 250], [middle + 14, 228], [middle - 14, 228], [middle - 14, 250], [middle - 4, 262], [middle - 4, hub - 34], [from, hub - 24], [from, hub - 5]], 48)], parent); // prettier-ignore
   }
   p.mesh('steel', fins, inside);
   // Arms that join the disks, with seals under the vanes
