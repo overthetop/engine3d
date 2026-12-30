@@ -1,10 +1,10 @@
-import { Group, Path, Shape, Vector2 } from 'three';
+import { Path, Shape } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import type { Vec2, Vec3 } from '../../../types';
 import { dims } from '../dims';
 import type { SubmarineMoving } from '../moving';
-import { boltRing, bolts, mesh, onBothSides, plate, rotorOutline } from '../shapes';
+import { boltRing, bolts, onBothSides, plate, rotorOutline } from '../shapes';
 
 const { rotorX: X, rotorY: Y, rotorZ, top } = dims;
 const [Z0, Z1] = rotorZ;
@@ -22,8 +22,6 @@ function bores(r: number): Vec2[] {
     });
   return [...arc(X, open - Math.PI), ...arc(-X, open)];
 }
-
-const reversed = (points: readonly Vec2[]) => new Path(points.map(([x, y]) => new Vector2(x, y)).toReversed());
 
 /** Outline of the case around the gears and the timing chain: wide at the camshafts, round over the crankshaft. */
 export function shoulders(grow = 0): Shape {
@@ -46,7 +44,7 @@ export function blower(p: Part): void {
   rim.holes.push(new Path(shoulders(-0.04).getPoints(10).toReversed()));
   p.add('aluDark', Kit.at(Kit.ext(rim, 0.34, { bevel: 0.008 }), 0, 0, 4.33));
   const face = shoulders();
-  face.holes.push(reversed(bores(BORE - 0.07)));
+  face.holes.push(Kit.holeOf(bores(BORE - 0.07)));
   p.add('aluDark', Kit.at(Kit.ext(face, 0.045, { bevel: 0.01 }), 0, 0, 4.515));
   const edge = shoulders(-0.03)
     .getPoints(4)
@@ -61,7 +59,7 @@ export function blower(p: Part): void {
   );
   // Rotor casing with ribs and its end plate
   const casing = Kit.rect(1.06, 0.62, 0.2, 0, Y);
-  casing.holes.push(reversed(bores(BORE)));
+  casing.holes.push(Kit.holeOf(bores(BORE)));
   p.add('aluDark', Kit.at(Kit.ext(casing, LENGTH, { bevel: 0.008, curve: 8 }), 0, 0, MID));
   for (let i = 0; i < 5; i++) {
     const rib = Kit.rect(1.13, 0.69, 0.22, 0, Y);
@@ -119,9 +117,7 @@ function ducts(p: Part): void {
 /** Rotors with their timing gears, driven by the upper crankshaft. */
 export function rotors(p: Part, moving: SubmarineMoving): void {
   const rotor = (x: number) => {
-    const spin = new Group();
-    spin.position.set(x, Y, 0);
-    p.content.add(spin);
+    const spin = p.addGroup(x, Y);
     p.mesh(
       'piston',
       [Kit.at(Kit.ext(Kit.poly(rotorOutline()), LENGTH - 0.012, { bevel: 0, crease: 0.5 }), 0, 0, MID)],
@@ -135,11 +131,10 @@ export function rotors(p: Part, moving: SubmarineMoving): void {
   const timing = (turn: number) =>
     Kit.at(Kit.gear(X + 0.006, 24, 0.07, { bore: 0.05, depth: 0.018 }), 0, 0, 4.45, 0, 0, turn);
   p.mesh('satin', [timing(0)], driven);
-  p.mesh('satin', [timing(mesh(24, 180, 24, 0))], idle);
+  p.mesh('satin', [timing(Kit.meshed({ teeth: 24 }, 24, Math.PI))], idle);
   const { teeth, drivenR, drivenTeeth } = dims.blowerGear;
   const [dx, dy] = [X, Y - top];
-  const down = (Math.atan2(dy, dx) * 180) / Math.PI;
-  const turn = mesh(teeth, down, drivenTeeth, down + 180);
+  const turn = Kit.meshed({ teeth }, drivenTeeth, Math.atan2(dy, dx));
   p.mesh('satin', [Kit.at(Kit.gear(drivenR, drivenTeeth, 0.08, { bore: 0.05, depth: 0.03, holes: 5, holeR: 0.035, holeAt: 0.14 }), 0, 0, 4.32, 0, 0, turn)], driven); // prettier-ignore
   p.anchors.push([X, Y, MID], [-X, Y, MID]);
 }

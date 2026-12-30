@@ -1,4 +1,4 @@
-import { Box3, type BufferGeometry, Vector3 } from 'three';
+import { Box3, BoxGeometry, type BufferGeometry, ShapeUtils, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { belt } from '../../src/modeling/belt';
 import * as Kit from '../../src/modeling/kit';
@@ -85,6 +85,56 @@ it('merge joins geometry, and boxUV covers it', () => {
   const merged = Kit.boxUV(Kit.merge([Kit.box(1, 1, 1, 0), Kit.at(Kit.box(1, 1, 1, 0), 2, 0, 0)]));
   expect(sizeOf(merged)).toEqual([3, 1, 1]);
   expect(merged.getAttribute('uv').count).toBe(merged.getAttribute('position').count);
+});
+
+describe('weld', () => {
+  it('gives corners in the same place the same number', () => {
+    const { ids, count } = Kit.weld([0, 0, 0, 1, 0, 0, 0, 0, 0, -8, 7.5, 3, 1, 0, 0]);
+    expect([...ids]).toEqual([0, 1, 0, 2, 1]);
+    expect(count).toBe(3);
+  });
+
+  it('finds the corners of a box', () => {
+    expect(Kit.weld(new BoxGeometry(1, 2, 3).toNonIndexed().getAttribute('position').array).count).toBe(8);
+  });
+});
+
+it('holeOf() runs the other way round, so that the hole is cut out', () => {
+  const shape = Kit.rect(2, 2, 0);
+  shape.holes.push(Kit.holeOf([[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]])); // prettier-ignore
+  expect(ShapeUtils.isClockWise(shape.holes[0].getPoints())).toBe(true);
+  expect(volume(Kit.ext(shape, 1, { bevel: 0 }))).toBeCloseTo(3);
+});
+
+it('boltAt() is a bolt in its place', () => {
+  const all = Kit.merge(Kit.boltAt(0.1, 0.2, 5, 0, 0, 0, 0, -Math.PI / 2));
+  all.computeBoundingBox();
+  expect(all.boundingBox?.min.x).toBeCloseTo(5);
+  expect(all.boundingBox?.max.x).toBeCloseTo(5.2);
+});
+
+describe('meshed', () => {
+  /** Whether a gear has a tooth in a direction, measured on its outline. */
+  const isTooth = (teeth: number, turn: number, direction: number) => {
+    const p = values(Kit.at(Kit.gear(1, teeth, 0.1, { bevel: 0 }), 0, 0, 0, 0, 0, turn), 'position');
+    let nearest = { apart: Infinity, r: 0 };
+    for (let i = 0; i < p.length; i += 3) {
+      const off = Math.atan2(p[i + 1], p[i]) - direction;
+      const apart = Math.abs(Math.atan2(Math.sin(off), Math.cos(off)));
+      if (Math.hypot(p[i], p[i + 1]) > 0.5 && apart < nearest.apart) nearest = { apart, r: Math.hypot(p[i], p[i + 1]) };
+    }
+    return nearest.r > 0.98;
+  };
+  const TOOTH = 0.36; // middle of the first tooth, in pitches
+
+  it.each([0, 0.7, 2.5, -1.9])('puts a gap of the driven gear at a tooth of the driver, in direction %f', (contact) => {
+    const turn = contact - (TOOTH / 20) * Math.PI * 2; // the driver's first tooth points at the driven gear
+    expect(isTooth(20, turn, contact)).toBe(true);
+    expect(isTooth(33, Kit.meshed({ teeth: 20, turn }, 33, contact), contact + Math.PI)).toBe(false);
+    const halfway = turn + Math.PI / 20;
+    expect(isTooth(20, halfway, contact)).toBe(false);
+    expect(isTooth(33, Kit.meshed({ teeth: 20, turn: halfway }, 33, contact), contact + Math.PI)).toBe(true);
+  });
 });
 
 describe('small hardware', () => {

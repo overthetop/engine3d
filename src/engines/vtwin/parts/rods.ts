@@ -1,5 +1,4 @@
 import type { Vec2 } from '../../../types';
-import { Group } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { VTwinMoving } from '../moving';
 import { dims } from '../dims';
@@ -31,11 +30,7 @@ export function rods(p: Part, moving: VTwinMoving): void {
     Kit.at(Kit.ring(0.13, 0.19, 0.24, 'z', 36), 0, L, 0),
   ];
   const eye = (w: number, z: number) => Kit.at(Kit.ring(0.185, 0.275, w, 'z', 44), 0, 0, z);
-  moving.rods = [0, 1].map(() => {
-    const g = new Group();
-    p.content.add(g);
-    return g;
-  });
+  moving.rods = [p.addGroup(), p.addGroup()];
   const yoke = [1, -1].flatMap((s) => [
     eye(0.085, s * 0.125),
     Kit.at(Kit.box(0.26, 0.3, 0.085, 0.012), 0, 0.36, s * 0.125),

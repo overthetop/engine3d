@@ -1,10 +1,10 @@
 // Checks a published site. Run: node tests/live.ts <address> <the index.html that was published>
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { setTimeout as wait } from 'node:timers/promises';
 import { chromium } from '@playwright/test';
+import { executablePath, SOFTWARE_GL } from './browser.ts';
 import { EXPECTED } from './engines/expected.ts';
 
-const INSTALLED = '/opt/pw-browsers/chromium';
 const TRIES = 20;
 const [address, file] = process.argv.slice(2);
 if (!address || !file) throw new Error('Usage: node tests/live.ts <address> <index.html>');
@@ -25,10 +25,7 @@ for (let i = 1; i < TRIES && !current; i++) {
 if (!current) throw new Error(`${address} does not serve the published page`);
 console.log(`ok  ${address} serves the published page`);
 
-const browser = await chromium.launch({
-  executablePath: existsSync(INSTALLED) ? INSTALLED : undefined,
-  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
-});
+const browser = await chromium.launch({ executablePath, args: SOFTWARE_GL });
 try {
   for (const [engine, { parts }] of Object.entries(EXPECTED)) {
     const page = await browser.newPage();

@@ -3,7 +3,6 @@ import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import type { Vec2 } from '../../../types';
 import { dims } from '../dims';
-import { hiddenGroup } from '../moving';
 import { around, blade, blades, bolts, boss, mm, outward, point, rib, ring, shell, turned } from '../shapes';
 
 const { coreCowlR, ductR } = dims;
@@ -92,7 +91,7 @@ function addStruts(p: Part): void {
 
 /** Cones that carry the bearings of both shafts. */
 function addBearings(p: Part): void {
-  const inside = hiddenGroup(p);
+  const inside = p.addHidden();
   const cones = [
     shell([[620, 330], [560, 226], [470, 132], [436, 112]], -7, 72), // prettier-ignore
     shell([[770, 250], [790, 160], [842, 112]], -7, 72), // prettier-ignore

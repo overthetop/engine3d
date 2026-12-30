@@ -25,10 +25,7 @@ export function caps(p: Part): void {
     sh.absarc(0, 0, 0.215, Math.PI * 2, Math.PI, true);
     p.add('bronze', Kit.at(Kit.ext(sh, 0.2, { bevel: 0, curve: 18 }), 0, -0.004, z));
     for (const x of [-0.345, 0.345]) {
-      p.add(
-        'bolt',
-        Kit.bolt(0.058, 0.085).map((g) => Kit.at(g, x, -0.264, z, Math.PI)),
-      );
+      p.add('bolt', Kit.boltAt(0.058, 0.085, x, -0.264, z, Math.PI));
       p.add('satin', Kit.at(Kit.cyl(0.042, 0.42, 'y', 14), x, 0.2, z));
     }
     p.anchors.push([0, -0.24, z]);

@@ -1,4 +1,4 @@
-import { type BufferGeometry, Group, Shape } from 'three';
+import { type BufferGeometry, Shape } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import type { Vec3 } from '../../../types';
@@ -140,8 +140,7 @@ function cooler(p: Part): void {
 
 /** Rotor of the generator: slotted core with windings, commutator, fan and shaft. */
 export function armature(p: Part, moving: SubmarineMoving): void {
-  const spin = (moving.armature = new Group());
-  p.content.add(spin);
+  const spin = (moving.armature = p.addGroup());
   const z = (FRONT + YOKE_END) / 2;
   p.mesh('satin', [Kit.at(Kit.gear(0.51, 56, 0.86, { bore: 0.3, depth: 0.04, bevel: 0 }), 0, 0, z)], spin);
   const bars: BufferGeometry[] = [];

@@ -30,11 +30,7 @@ export function oilpump(p: Part): void {
   p.add('steel', Kit.at(Kit.gear(0.16, 9, 0.05, { bore: 0.03, depth: 0.045 }), 0, y, z + 0.06));
   p.add('forged', Kit.at(Kit.ring(0.165, 0.2, 0.05, 'z', 36), 0, y, z + 0.06));
   p.add('satin', Kit.at(Kit.gear(0.11, 18, 0.05, { bore: 0.02, depth: 0.025 }), 0, y, z - 0.13));
-  for (const x of [-0.2, 0.2])
-    p.add(
-      'zinc',
-      Kit.bolt(0.03, 0.045).map((g) => Kit.at(g, x, y + 0.1, z, Math.PI)),
-    );
+  for (const x of [-0.2, 0.2]) p.add('zinc', Kit.boltAt(0.03, 0.045, x, y + 0.1, z, Math.PI));
   p.add(
     'satin',
     Kit.tube(

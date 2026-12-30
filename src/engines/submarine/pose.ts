@@ -1,7 +1,7 @@
 import { type InstancedMesh, Matrix4 } from 'three';
 import { RAD } from '../../math';
 import type { Part, PartInstances } from '../../modeling/part';
-import { crankAt } from '../../motion/four-stroke';
+import { crankAt } from '../../motion/crank';
 import type { Pose } from '../types';
 import { dims, lower, upper } from './dims';
 import type { SubmarineMoving } from './moving';

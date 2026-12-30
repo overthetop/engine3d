@@ -85,10 +85,7 @@ function connections(p: Part): void {
       flat([[1.02, a, 0.78 + i * 0.055], [1.04, a, 0.86], [1.04, a, LEAD_Z - 0.03]], 0.07, 0.04), // prettier-ignore
     );
     p.add('copper', Kit.at(Kit.box(0.2, 0.2, 0.035, 0.006), x, 1.1, LEAD_Z - 0.03));
-    p.add(
-      'zinc',
-      Kit.bolt(0.034, 0.045).map((g) => Kit.at(g, x, 1.1, LEAD_Z + 0.035, Math.PI / 2)),
-    );
+    p.add('zinc', Kit.boltAt(0.034, 0.045, x, 1.1, LEAD_Z + 0.035, Math.PI / 2));
   });
   p.add('copperwire', arc(1.03, Math.PI * 1.15, Math.PI * 1.85, 0.82));
   for (const t of [1.15, 1.5, 1.85])

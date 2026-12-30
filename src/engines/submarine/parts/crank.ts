@@ -1,4 +1,4 @@
-import { type BufferGeometry, Group, Shape } from 'three';
+import { type BufferGeometry, type Group, Shape } from 'three';
 import { RAD } from '../../../math';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
@@ -47,8 +47,7 @@ function throws(p: Part, spin: Group, directions: readonly number[]): void {
 
 /** Lower crankshaft, with the bevel gear of the vertical drive and the gear of the pumps. */
 export function crank(p: Part, moving: SubmarineMoving): void {
-  const spin = (moving.crank = new Group());
-  p.content.add(spin);
+  const spin = (moving.crank = p.addGroup());
   throws(
     p,
     spin,
@@ -83,9 +82,7 @@ export function crank(p: Part, moving: SubmarineMoving): void {
 
 /** Upper crankshaft, with its bevel gear, the sprocket of the camshafts and the gear of the blower. */
 export function uppercrank(p: Part, moving: SubmarineMoving): void {
-  const spin = (moving.upperCrank = new Group());
-  spin.position.y = dims.top;
-  p.content.add(spin);
+  const spin = (moving.upperCrank = p.addGroup(0, dims.top));
   throws(
     p,
     spin,

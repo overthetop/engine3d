@@ -1,21 +1,12 @@
 /* Outlines, gears and bearings that several parts of the drive unit share. */
-import { type BufferGeometry, Group, Path, Vector2, Vector3 } from 'three';
+import { type BufferGeometry, Vector3 } from 'three';
 import { RAD } from '../../math';
 import * as Kit from '../../modeling/kit';
-import type { Part } from '../../modeling/part';
 import type { Vec2, Vec3 } from '../../types';
 
 /** Pressure angle of the gear teeth: how steeply they push on each other. */
 const PRESSURE = 20 * RAD;
 const BACKLASH = 0.0012;
-
-/** A group that turns around an axis parallel to Z. */
-export function spinner(p: Part, [x, y]: Vec2 = [0, 0]): Group {
-  const group = new Group();
-  group.position.set(x, y, 0);
-  p.content.add(group);
-  return group;
-}
 
 /** Tight outline around circles given as x, y and radius, counterclockwise. */
 export function hull(circles: readonly Vec3[], grow = 0): Vec2[] {
@@ -35,13 +26,10 @@ export function hull(circles: readonly Vec3[], grow = 0): Vec2[] {
 
 const turnsLeft = (a: Vec2, b: Vec2, c: Vec2) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) > 1e-9;
 
-export const holeOf = (outline: readonly Vec2[]): Path =>
-  new Path(outline.toReversed().map(([x, y]) => new Vector2(x, y)));
-
 /** A wall that follows an outline, from z0 to z1. */
 export function wall(outer: readonly Vec2[], inner: readonly Vec2[], z0: number, z1: number, bevel = 0.008) {
   const shape = Kit.poly(outer);
-  shape.holes.push(holeOf(inner));
+  shape.holes.push(Kit.holeOf(inner));
   return Kit.at(Kit.ext(shape, Math.abs(z1 - z0), { bevel }), 0, 0, (z0 + z1) / 2);
 }
 
@@ -164,11 +152,11 @@ export function bevelGear(gear: GearSpec, z: number, bore: number, turn = 0): Bu
 
 /** Bolts standing on the plane z, facing dir. */
 export const boltsOn = (points: readonly Vec2[], z: number, dir: 1 | -1, r = 0.034): BufferGeometry[] =>
-  points.flatMap(([x, y]) => Kit.bolt(r, r * 1.3).map((g) => Kit.at(g, x, y, z, (dir * Math.PI) / 2)));
+  points.flatMap(([x, y]) => Kit.boltAt(r, r * 1.3, x, y, z, (dir * Math.PI) / 2));
 
 /** Bolts standing on the height y, facing up. */
 export const boltsUp = (points: readonly Vec2[], y: number, r = 0.034): BufferGeometry[] =>
-  points.flatMap(([x, z]) => Kit.bolt(r, r * 1.3).map((g) => Kit.at(g, x, y, z)));
+  points.flatMap(([x, z]) => Kit.boltAt(r, r * 1.3, x, y, z));
 
 /** Ball bearing around Z: its races, its balls and the cage that spaces them. */
 export function ballBearing(inner: number, outer: number, width: number, z: number) {

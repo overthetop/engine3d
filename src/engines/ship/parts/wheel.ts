@@ -1,4 +1,3 @@
-import { Group } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import type { ShipMoving } from '../moving';
@@ -12,8 +11,7 @@ const PINION_R = (R * PINION_TEETH) / TEETH;
 
 /** Turning wheel on the rear flange, the first piece of the propeller shaft, and the turning gear. */
 export function wheel(p: Part, moving: ShipMoving): void {
-  const spin = (moving.wheel = new Group());
-  p.content.add(spin);
+  const spin = (moving.wheel = p.addGroup());
   const holes = { bore: 0.2, holes: 8, holeR: 0.17, holeAt: 0.64, depth: 0.045, bevel: 0.006 };
   p.mesh('forged', [Kit.at(Kit.gear(R, TEETH, 0.1, holes), 0, 0, Z)], spin);
   p.mesh('satin', [Kit.at(Kit.cyl(0.4, 0.08, 'z', 44), 0, 0, Z - 0.1), Kit.at(Kit.cyl(0.19, 0.5, 'z', 36), 0, 0, Z - 0.36)], spin); // prettier-ignore

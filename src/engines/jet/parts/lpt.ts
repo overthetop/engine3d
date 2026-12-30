@@ -1,13 +1,13 @@
 import type { BufferGeometry } from 'three';
 import type { Part } from '../../../modeling/part';
 import { LPT_BLADES, LPT_VANES } from '../dims';
-import { hiddenGroup, type JetMoving, movingGroup } from '../moving';
+import type { JetMoving } from '../moving';
 import { blades, bolts, point, rib, ring, turned } from '../shapes';
 
 /** Four turbine wheels that drive the fan. */
 export function lpt(p: Part, moving: JetMoving): void {
-  const group = (moving.lpt = movingGroup(p));
-  const inside = hiddenGroup(p, group);
+  const group = (moving.lpt = p.addGroup());
+  const inside = p.addHidden(group);
   const fins: BufferGeometry[] = [];
   for (const [i, row] of LPT_BLADES.entries()) {
     const parent = i < 3 ? inside : group; // the last wheel shows from behind

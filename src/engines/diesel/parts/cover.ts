@@ -29,10 +29,7 @@ export function cover(p: Part): void {
     for (let i = 0; i < 7; i++) {
       const z = -2.1 + i * 0.7;
       p.add('alu', Kit.at(Kit.cyl(0.052, 0.07, 'y', 16), x * 0.985, y0 + 0.035, z));
-      p.add(
-        'zinc',
-        Kit.bolt(0.03, 0.04).map((g) => Kit.at(g, x * 0.985, y0 + 0.07, z)),
-      );
+      p.add('zinc', Kit.boltAt(0.03, 0.04, x * 0.985, y0 + 0.07, z));
     }
   // Cam gear bulge
   p.add('alu', Kit.at(Kit.ext(gearCase(true), 0.2, { bevel: 0.02 }), 0, 0, 2.295));

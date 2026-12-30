@@ -1,4 +1,4 @@
-import { crankAt } from '../../motion/four-stroke';
+import { crankAt } from '../../motion/crank';
 import { twoStroke } from '../../motion/two-stroke-motion';
 import { defineEngine } from '../define';
 import { catalog } from './catalog';

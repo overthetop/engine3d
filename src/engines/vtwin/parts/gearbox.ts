@@ -1,5 +1,5 @@
 import type { Vec3 } from '../../../types';
-import { Group, Shape } from 'three';
+import { Shape } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { VTwinMoving } from '../moving';
 import { dims } from '../dims';
@@ -9,14 +9,8 @@ import type { Part } from '../../../modeling/part';
 export function gearbox(p: Part, moving: VTwinMoving): void {
   const [mx, my] = dims.clutch;
   const [cx, cy] = dims.counter;
-  const G = (x: number, y: number) => {
-    const g = new Group();
-    g.position.set(x, y, 0);
-    p.content.add(g);
-    return g;
-  };
-  const m = (moving.main = G(mx, my));
-  const k = (moving.counter = G(cx, cy));
+  const m = (moving.main = p.addGroup(mx, my));
+  const k = (moving.counter = p.addGroup(cx, cy));
   const d = my - cy;
   const set = [
     [-0.42, 0.3],
@@ -62,7 +56,7 @@ export function gearbox(p: Part, moving: VTwinMoving): void {
     ]),
   );
   // Final drive pulley on the right-hand end
-  const pulley = (moving.pulley = G(mx, my));
+  const pulley = (moving.pulley = p.addGroup(mx, my));
   p.mesh(
     'gloss',
     [

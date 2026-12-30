@@ -1,7 +1,6 @@
 import * as Kit from '../../../modeling/kit';
 import type { Group } from 'three';
 import type { Part } from '../../../modeling/part';
-import { hiddenGroup } from '../moving';
 import { type Around, block, boss, mm, outward, pipe, point } from '../shapes';
 import { CASE_R, NOZZLE_ANGLES } from './combcase';
 
@@ -10,7 +9,7 @@ const RAIL = CASE_R + 46;
 
 /** Twenty fuel nozzles with the rail that feeds them, and the two igniters. */
 export function fuel(p: Part): void {
-  const inside = hiddenGroup(p);
+  const inside = p.addHidden();
   for (const angle of NOZZLE_ANGLES) addNozzle(p, angle, inside);
   // The rail runs in front of the nozzles, in two halves with a gap at the top
   const rail = (from: number, to: number): Around[] =>

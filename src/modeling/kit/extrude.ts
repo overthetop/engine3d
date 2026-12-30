@@ -1,7 +1,7 @@
 /* Flat outlines and the solids raised from them. */
 import { type BufferGeometry, ExtrudeGeometry, Path, Shape, Vector2 } from 'three';
 import type { Vec2 } from '../../types';
-import { at, crease } from './buffer';
+import { at, crease, type Place } from './buffer';
 import { lathe } from './solids';
 
 export interface ExtrudeOptions {
@@ -12,17 +12,6 @@ export interface ExtrudeOptions {
   crease?: number;
   /** Segments across the bevel. */
   round?: number;
-}
-
-export interface GearOptions {
-  bore?: number;
-  /** Lightening holes: how many, their radius, and their distance from the center. */
-  holes?: number;
-  holeR?: number;
-  holeAt?: number;
-  /** Tooth depth. */
-  depth?: number;
-  bevel?: number;
 }
 
 /** Bevelled extrusion centerd on z = 0; outline and hole sizes stay true. */
@@ -41,13 +30,12 @@ export function ext(
     bevelOffset: -bevel,
     bevelSegments: round,
   });
-  g.translate(0, 0, bevel - depth / 2);
-  return crease(g, angle);
+  return crease(at(g, 0, 0, bevel - depth / 2), angle);
 }
 
 /** Plan-view shape (x, z) raised from y0 to y1. */
 export function plan(shape: Shape, y0: number, y1: number, opt?: ExtrudeOptions): BufferGeometry {
-  return at(ext(shape, y1 - y0, opt).rotateX(-Math.PI / 2), 0, (y0 + y1) / 2, 0);
+  return at(ext(shape, y1 - y0, opt), 0, (y0 + y1) / 2, 0, -Math.PI / 2);
 }
 
 /** Box with rounded, bevelled edges. */
@@ -92,6 +80,10 @@ export function hole(shape: Shape, x: number, y: number, r: number): Shape {
   return shape;
 }
 
+/** An outline as a hole to push onto shape.holes. */
+export const holeOf = (outline: readonly Vec2[]): Path =>
+  new Path(outline.map(([x, y]) => new Vector2(x, y)).reverse());
+
 /** Hex-flange bolt head standing on y = 0. */
 export function bolt(r = 0.05, h = 0.06): BufferGeometry[] {
   const hex = lathe(
@@ -119,29 +111,6 @@ export function bolt(r = 0.05, h = 0.06): BufferGeometry[] {
   ];
 }
 
-/** Gear with straight-sided teeth, lying in the XY plane. */
-export function gear(
-  r: number,
-  teeth: number,
-  th: number,
-  { bore = 0, holes = 0, holeR = 0, holeAt = 0, depth = 0.04, bevel = 0.006 }: GearOptions = {},
-): BufferGeometry {
-  const p: Vec2[] = [];
-  for (let i = 0; i < teeth; i++)
-    for (const [f, rr] of [
-      [0, r - depth],
-      [0.22, r],
-      [0.5, r],
-      [0.72, r - depth],
-    ] as const) {
-      const a = ((i + f) / teeth) * Math.PI * 2;
-      p.push([Math.cos(a) * rr, Math.sin(a) * rr]);
-    }
-  const s = poly(p);
-  if (bore) hole(s, 0, 0, bore);
-  for (let i = 0; i < holes; i++) {
-    const a = (i / holes) * Math.PI * 2;
-    hole(s, Math.cos(a) * holeAt, Math.sin(a) * holeAt, holeR);
-  }
-  return ext(s, th, { bevel, curve: 8, crease: 0.35 });
-}
+/** The same bolt, turned and moved as with at(). */
+export const boltAt = (r: number, h: number, ...place: Place): BufferGeometry[] =>
+  bolt(r, h).map((g) => at(g, ...place));

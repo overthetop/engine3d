@@ -4,24 +4,20 @@
  *   npm run bench -- vtwin           one engine
  *   HEADED=1 npm run bench           a real window and graphics card: compare frames per second too
  */
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { chromium, type Page } from '@playwright/test';
 import { build, preview } from 'vite';
+import { executablePath, SOFTWARE_GL } from '../browser.ts';
 import { EXPECTED } from '../engines/expected.ts';
 
-const INSTALLED = '/opt/pw-browsers/chromium';
 const headless = !process.env.HEADED;
 
 await build({ logLevel: 'warn' });
 showSizes();
 const server = await preview({ preview: { port: 4175, strictPort: true } });
-const browser = await chromium.launch({
-  headless,
-  executablePath: existsSync(INSTALLED) ? INSTALLED : undefined,
-  args: headless ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : [],
-});
+const browser = await chromium.launch({ headless, executablePath, args: headless ? SOFTWARE_GL : [] });
 const chosen = process.argv.slice(2);
 for (const engine of chosen.length ? chosen : Object.keys(EXPECTED)) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 860 } });

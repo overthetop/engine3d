@@ -1,5 +1,5 @@
 /* Frames and outlines that several parts of the tank engine share. */
-import { type BufferGeometry, Matrix4, Path, type Shape, Vector2 } from 'three';
+import { type BufferGeometry, Matrix4, type Shape } from 'three';
 import { RAD } from '../../math';
 import * as Kit from '../../modeling/kit';
 import type { Vec2 } from '../../types';
@@ -43,7 +43,7 @@ export const mirrored = (right: readonly Vec2[]): Vec2[] => [
 /** A frame between an outline and the same outline moved inward. */
 export function frame(outline: readonly Vec2[], wall: number): Shape {
   const shape = Kit.poly(outline);
-  shape.holes.push(new Path(Kit.inset(outline, wall).map(([x, y]) => new Vector2(x, y)).reverse())); // prettier-ignore
+  shape.holes.push(Kit.holeOf(Kit.inset(outline, wall)));
   return shape;
 }
 
@@ -79,16 +79,6 @@ export function coverOutline(grow = 0): Vec2[] {
   return [[half, foot], ...dome(dims.valveX, 0, 180 - dip), ...dome(-dims.valveX, dip, 180).slice(1), [-half, foot]];
 }
 
-/** Angle by which to turn a gear at the end of a train, so that its teeth fall into the gaps of the one before. */
-export function mesh(before: { teeth: number; turn: number }, teeth: number, direction: number): number {
-  const CREST = 0.36; // middle of a tooth of Kit.gear, in pitches
-  const pitch = (n: number) => (Math.PI * 2) / n;
-  // Where the point of contact lies between two teeth of the driving gear, 0 to 1
-  const passed = (direction - before.turn) / pitch(before.teeth) - CREST;
-  // The driven gear sees the same place from the other side, and turns the other way
-  return direction + Math.PI - (CREST + 0.5 - passed) * pitch(teeth);
-}
-
 /** Kit.gear with the pitch circle and tooth form of the timing gears. */
 export const timingGear = (r: number, teeth: number, width: number, shaft: number, holes = 0): BufferGeometry =>
   Kit.gear(r + 0.018, teeth, width, { bore: shaft, depth: 0.04, holes, holeR: r * 0.17, holeAt: r * 0.58 });
@@ -97,13 +87,13 @@ export const timingGear = (r: number, teeth: number, width: number, shaft: numbe
 export function gearTurns(bank: number): Record<'large' | 'small' | 'lower' | 'upper' | 'intake' | 'exhaust', number> {
   const side = sideOf(bank);
   const up = Math.PI / 2 - side * TILT; // direction of the bore
-  const large = mesh({ teeth: GEARS.crank.teeth, turn: 0 }, GEARS.large.teeth, up);
+  const large = Kit.meshed({ teeth: GEARS.crank.teeth }, GEARS.large.teeth, up);
   const small = 0;
-  const lower = mesh({ teeth: GEARS.small.teeth, turn: small }, GEARS.lower.teeth, up);
-  const upper = mesh({ teeth: GEARS.lower.teeth, turn: lower }, GEARS.upper.teeth, up);
+  const lower = Kit.meshed({ teeth: GEARS.small.teeth, turn: small }, GEARS.lower.teeth, up);
+  const upper = Kit.meshed({ teeth: GEARS.lower.teeth, turn: lower }, GEARS.upper.teeth, up);
   const toCam = Math.atan2(GEARS.cam.up - GEARS.upper.up, dims.valveX) - side * TILT; // to the cam at +x
   const fromLeft = Math.PI - Math.atan2(GEARS.cam.up - GEARS.upper.up, dims.valveX) - side * TILT;
-  const cam = (direction: number) => mesh({ teeth: GEARS.upper.teeth, turn: upper }, GEARS.cam.teeth, direction);
+  const cam = (direction: number) => Kit.meshed({ teeth: GEARS.upper.teeth, turn: upper }, GEARS.cam.teeth, direction);
   const [plus, minus] = [cam(toCam), cam(fromLeft)];
   return { large, small, lower, upper, intake: side > 0 ? minus : plus, exhaust: side > 0 ? plus : minus };
 }

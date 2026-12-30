@@ -7,8 +7,6 @@ import { mm } from './shapes';
 
 /** Height of a tooth above and below the pitch circle, per millimeter of module. */
 const TOOTH = 1;
-/** Where the outline has the middle of a tooth, as a share of the pitch. Kit.gear does the same. */
-const TOOTH_MIDDLE = 0.36;
 
 /** Two pairs of bevel gears: core to radial shaft, and radial shaft to gearbox. "r" is the pitch radius. */
 export const BEVEL = {
@@ -33,24 +31,9 @@ export interface Wheel {
   phase: number;
 }
 
-/** Angle at rest of a gear that meshes with another. "contact" is where each of them touches the other. */
-function meshed(
-  driver: { teeth: number; phase: number; contact: number },
-  driven: { teeth: number; contact: number },
-): number {
-  const pitch = 360 / driven.teeth;
-  const along = ((driver.contact - driver.phase) * driver.teeth) / 360 - TOOTH_MIDDLE;
-  return driven.contact - pitch * (TOOTH_MIDDLE + 0.5 - along);
-}
-
-export const TOP_PHASE = meshed(
-  { teeth: BEVEL.core.teeth, phase: 0, contact: -90 },
-  { teeth: BEVEL.top.teeth, contact: 90 },
-);
-export const BOX_PHASE = meshed(
-  { teeth: BEVEL.bottom.teeth, phase: 0, contact: 90 },
-  { teeth: BEVEL.box.teeth, contact: 90 },
-);
+/** Turns at rest of the bevel gears at both ends of the radial shaft, in radians. */
+export const TOP_TURN = Kit.meshed(BEVEL.core, BEVEL.top.teeth, -Math.PI / 2);
+export const BOX_TURN = Kit.meshed(BEVEL.bottom, BEVEL.box.teeth, Math.PI / 2, Math.PI / 2);
 
 const MODULE = 3;
 const TRAIN_R = 900;
@@ -65,8 +48,8 @@ function chain(side: 1 | -1, teeth: readonly number[]): Wheel[] {
     const step = 2 * Math.asin((last.r + r + 0.8) / 2 / TRAIN_R);
     const angle = Math.atan2(last.y, last.x) + side * step;
     const [x, y] = [Math.cos(angle) * TRAIN_R, Math.sin(angle) * TRAIN_R];
-    const contact = Math.atan2(y - last.y, x - last.x) / RAD;
-    const phase = meshed({ ...last, contact }, { teeth: count, contact: contact + 180 });
+    const contact = Math.atan2(y - last.y, x - last.x);
+    const phase = Kit.meshed({ teeth: last.teeth, turn: last.phase * RAD }, count, contact) / RAD;
     wheels.push({ teeth: count, r, x, y, ratio: (-last.ratio * last.teeth) / count, phase });
   }
   return wheels.slice(1);

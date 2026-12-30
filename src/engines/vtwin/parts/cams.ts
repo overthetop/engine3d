@@ -1,5 +1,5 @@
 import type { Vec2 } from '../../../types';
-import { Group, type BufferGeometry } from 'three';
+import type { BufferGeometry } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { VTwinMoving } from '../moving';
 import { dims } from '../dims';
@@ -8,9 +8,7 @@ import { pushrod } from '../shapes';
 
 /** Camshaft, lifters, pushrods. */
 export function cams(p: Part, moving: VTwinMoving): void {
-  const spin = (moving.cam = new Group());
-  spin.position.set(0, dims.camY, 0);
-  p.content.add(spin);
+  const spin = (moving.cam = p.addGroup(0, dims.camY));
   const lobes: BufferGeometry[] = [];
   for (const c of [0, 1])
     for (const ex of [false, true]) {

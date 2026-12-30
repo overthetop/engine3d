@@ -1,5 +1,5 @@
 import type { Shape } from 'three';
-import { type BufferGeometry } from 'three';
+import type { BufferGeometry } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import type { Vec2, Vec3 } from '../../../types';

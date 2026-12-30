@@ -1,5 +1,5 @@
 import type { Finish } from '../../../modeling/finishes';
-import { Group, type BufferGeometry } from 'three';
+import type { BufferGeometry } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { DieselMoving } from '../moving';
 import { dims } from '../dims';
@@ -24,11 +24,7 @@ export function intake(p: Part, moving: DieselMoving): void {
         22,
       ),
     );
-    for (const s of [-0.21, 0.21])
-      p.add(
-        'bolt',
-        Kit.bolt(0.033, 0.045).map((g) => Kit.at(g, 0.707, 2.97, z + s, 0, 0, -Math.PI / 2)),
-      );
+    for (const s of [-0.21, 0.21]) p.add('bolt', Kit.boltAt(0.033, 0.045, 0.707, 2.97, z + s, 0, 0, -Math.PI / 2));
   }
   // Plenum: loft built upright, laid along Z
   const pl = (y: number, w: number, d: number) => ({ y, w, d, r: Math.min(w, d) * 0.36 });
@@ -162,9 +158,7 @@ export function intake(p: Part, moving: DieselMoving): void {
     const a = (i * Math.PI) / 4 + 0.2;
     p.add(
       'bolt',
-      Kit.bolt(0.022, 0.035).map((g) =>
-        Kit.at(g, 0.332, T.y + Math.cos(a) * 0.375, T.z + Math.sin(a) * 0.375, 0, 0, Math.PI / 2),
-      ),
+      Kit.boltAt(0.022, 0.035, 0.332, T.y + Math.cos(a) * 0.375, T.z + Math.sin(a) * 0.375, 0, 0, Math.PI / 2),
     );
   }
   // Hose clamps, V-band, coolant feed, compressor nut plate, electronic throttle
@@ -265,9 +259,7 @@ export function intake(p: Part, moving: DieselMoving): void {
   );
   // Compressor and turbine wheels spin with the cycle animation
   const wheel = (key: Finish, r: number, len: number, dir: 1 | -1, x: number) => {
-    const spin = new Group();
-    spin.position.set(x, T.y, T.z);
-    p.content.add(spin);
+    const spin = p.addGroup(x, T.y, T.z);
     const g = [
       Kit.lathe(
         [

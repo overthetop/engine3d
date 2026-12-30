@@ -3,7 +3,7 @@ import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import type { Vec2 } from '../../../types';
 import { HPC_BLADES, HPC_TIP, HPC_VANES, radiusAlong } from '../dims';
-import { hiddenGroup, type JetMoving, movingGroup } from '../moving';
+import type { JetMoving } from '../moving';
 import {
   around,
   type Bend,
@@ -29,9 +29,9 @@ const RIBS = [1190, 1228, 1272, 1312, 1350];
 
 /** Compressor case, split along the middle, with the fixed and the variable vanes. */
 export function hpccase(p: Part, moving: JetMoving): void {
-  const sides = (moving.cases = [movingGroup(p), movingGroup(p)]);
+  const sides = (moving.cases = [p.addGroup(), p.addGroup()]);
   const add: Add = (finish, ...pieces) => halves(pieces.flat()).forEach((half, i) => p.mesh(finish, half, sides[i]));
-  const hidden = sides.map((side) => hiddenGroup(p, side));
+  const hidden = sides.map((side) => p.addHidden(side));
   const addInside: Add = (finish, ...pieces) =>
     halves(pieces.flat()).forEach((half, i) => p.mesh(finish, half, hidden[i]));
 

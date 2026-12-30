@@ -97,10 +97,7 @@ export function head(p: Part): void {
     const e = Kit.rect(0.2, 0.42, 0.09);
     Kit.hole(e, 0, 0.12, 0.055);
     p.add('zinc', Kit.at(Kit.ext(e, 0.04, { curve: 14 }).rotateY(Math.PI / 2), x + f * 0.035, 3.3, z));
-    p.add(
-      'bolt',
-      Kit.bolt(0.035, 0.05).map((g) => Kit.at(g, x + f * 0.055, 3.16, z, 0, 0, (-f * Math.PI) / 2)),
-    );
+    p.add('bolt', Kit.boltAt(0.035, 0.05, x + f * 0.055, 3.16, z, 0, 0, (-f * Math.PI) / 2));
   }
   // Thermostat housing and coolant outlet at the front
   p.add(
@@ -127,9 +124,6 @@ export function head(p: Part): void {
   p.add('brass', Kit.at(Kit.cyl(0.04, 0.05, 'y', 6), -0.72, 2.89, 1.98));
   p.add('plastic', Kit.at(Kit.cyl(0.036, 0.1), -0.72, 2.95, 1.98));
   for (const s of [-1, 1])
-    p.add(
-      'zinc',
-      Kit.bolt(0.028, 0.04).map((g) => Kit.at(g, -0.76, 2.74 + s * 0.1, 1.98 - s * 0.05, 0, 0, Math.PI / 2)),
-    );
+    p.add('zinc', Kit.boltAt(0.028, 0.04, -0.76, 2.74 + s * 0.1, 1.98 - s * 0.05, 0, 0, Math.PI / 2));
   p.anchors.push([0, y0, 1.5], [0, y0, 0.5], [0, y0, -0.5], [0, y0, -1.5]);
 }

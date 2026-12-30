@@ -1,4 +1,3 @@
-import { Group } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import type { TankMoving } from '../moving';
@@ -7,8 +6,7 @@ const Z = -3.62;
 
 /** Flywheel with ring gear, and the splined coupling to the gearbox. */
 export function flywheel(p: Part, moving: TankMoving): void {
-  const spin = (moving.flywheel = new Group());
-  p.content.add(spin);
+  const spin = (moving.flywheel = p.addGroup());
   p.mesh(
     'forged',
     [

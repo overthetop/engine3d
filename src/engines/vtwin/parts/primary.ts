@@ -1,4 +1,4 @@
-import { Group, Shape } from 'three';
+import { Shape } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { VTwinMoving } from '../moving';
 import { dims } from '../dims';
@@ -10,12 +10,6 @@ export function primary(p: Part, moving: VTwinMoving): void {
   const z = -1.08;
   const A = { x: 0, y: 0, r: 0.3 };
   const B = { x: cx, y: cy, r: 0.6 };
-  const G = (x: number, y: number) => {
-    const g = new Group();
-    g.position.set(x, y, 0);
-    p.content.add(g);
-    return g;
-  };
   // Alternator: fixed coils inside a spinning magnet cup
   const fins = [];
   const wire = [];
@@ -26,8 +20,8 @@ export function primary(p: Part, moving: VTwinMoving): void {
   }
   p.add('satin', ...fins, Kit.at(Kit.ring(0.13, 0.19, 0.12, 'z', 36), 0, 0, -0.8));
   p.add('copperwire', ...wire);
-  const c0 = (moving.sprocket = G(0, 0));
-  const c1 = (moving.clutch = G(cx, cy));
+  const c0 = (moving.sprocket = p.addGroup(0, 0));
+  const c1 = (moving.clutch = p.addGroup(cx, cy));
   p.mesh(
     'forged',
     [

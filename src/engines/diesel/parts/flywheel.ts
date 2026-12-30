@@ -1,13 +1,10 @@
-import { Group } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { DieselMoving } from '../moving';
 import type { Part } from '../../../modeling/part';
 
 /** Flywheel. */
 export function flywheel(p: Part, moving: DieselMoving): void {
-  const spin = (moving.flywheel = new Group());
-  spin.position.z = -2.45;
-  p.content.add(spin);
+  const spin = (moving.flywheel = p.addGroup(0, 0, -2.45));
   p.mesh(
     'satin',
     [
@@ -38,7 +35,7 @@ export function flywheel(p: Part, moving: DieselMoving): void {
   const b = [];
   for (let i = 0; i < 6; i++) {
     const a = (i * Math.PI) / 3;
-    b.push(...Kit.bolt(0.045, 0.06).map((g) => Kit.at(g, Math.cos(a) * 0.19, Math.sin(a) * 0.19, -0.09, -Math.PI / 2)));
+    b.push(...Kit.boltAt(0.045, 0.06, Math.cos(a) * 0.19, Math.sin(a) * 0.19, -0.09, -Math.PI / 2));
   }
   for (let i = 0; i < 9; i++) {
     const a = (i * Math.PI * 2) / 9;

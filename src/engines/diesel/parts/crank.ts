@@ -1,4 +1,4 @@
-import { Group, Shape, type BufferGeometry } from 'three';
+import { Shape, type BufferGeometry } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { DieselMoving } from '../moving';
 import { dims } from '../dims';
@@ -7,8 +7,7 @@ import type { Part } from '../../../modeling/part';
 /** Crankshaft. */
 export function crank(p: Part, moving: DieselMoving): void {
   const r = dims.crankR;
-  const spin = (moving.crank = new Group());
-  p.content.add(spin);
+  const spin = (moving.crank = p.addGroup());
   const web = () => {
     // pin eye, waist, then a counterweight fan
     const s = new Shape();

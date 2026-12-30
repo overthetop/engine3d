@@ -1,4 +1,4 @@
-import { Vector3 } from 'three';
+import { Group, Vector3 } from 'three';
 import { expect, it } from 'vitest';
 import type { PartDefinition } from '../../src/modeling/definition';
 import * as Kit from '../../src/modeling/kit';
@@ -32,4 +32,17 @@ it('a part without banks or sides stays in one piece', () => {
   expect(part.splits).toBe(false);
   expect(part.side(3)).toBe(0);
   expect(part.banks).toEqual([]);
+});
+
+it('groups sit at their place, and only hidden ones are left out of a closed engine', () => {
+  const part = new Part(definition, { accent: 0xffffff });
+  const spin = part.addGroup(1, 2, 3);
+  expect(spin.position.toArray()).toEqual([1, 2, 3]);
+  expect(spin.parent).toBe(part.content);
+  expect(part.hidden).toEqual([]);
+  const holder = new Group();
+  expect(part.addGroup(0, 0, 0, holder).parent).toBe(holder);
+  const inside = part.addHidden(spin);
+  expect(inside.parent).toBe(spin);
+  expect(part.hidden).toEqual([inside]);
 });

@@ -1,4 +1,4 @@
-import { Group, Shape } from 'three';
+import { Shape } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import { chainDims, dims } from '../dims';
@@ -13,9 +13,7 @@ export function chain(p: Part, moving: ShipMoving): void {
     [0, 0, 0.36],
     [dims.camX, dims.camY, 0.1],
   ].map(([x, y, bore]) => {
-    const spin = new Group();
-    spin.position.set(x, y, 0);
-    p.content.add(spin);
+    const spin = p.addGroup(x, y);
     const rows = [-0.045, 0.045].map((dz) => Kit.at(sprocket(bore + 0.002, bore < 0.2), 0, 0, z + dz));
     p.mesh('forged', rows, spin);
     p.mesh('satin', [Kit.at(Kit.ring(bore + 0.002, bore + (bore < 0.2 ? 0.07 : 0.005), 0.15, 'z', 32), 0, 0, z)], spin);

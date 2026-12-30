@@ -12,12 +12,7 @@ export function egr(p: Part): void {
   for (const z of [1.0, -0.8])
     for (const a of [-1, 1])
       for (const b of [-1, 1])
-        p.add(
-          'zinc',
-          Kit.bolt(0.024, 0.034).map((g) =>
-            Kit.at(g, x + a * 0.165, y + b * 0.165, z, z > 0 ? Math.PI / 2 : -Math.PI / 2),
-          ),
-        );
+        p.add('zinc', Kit.boltAt(0.024, 0.034, x + a * 0.165, y + b * 0.165, z, z > 0 ? Math.PI / 2 : -Math.PI / 2));
   // Hot feed from the front of the manifold, with expansion bellows
   p.add(
     'blued',

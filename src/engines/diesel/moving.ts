@@ -1,5 +1,6 @@
 import type { Group, Texture } from 'three';
 import type { PartInstances } from '../../modeling/part';
+import type { PistonRings } from '../../motion/piston';
 
 /** A wheel and how fast it turns compared with the phase. */
 export interface Wheel {
@@ -20,6 +21,6 @@ export interface DieselMoving {
   belt: { texture: Texture; scale: number };
   piston: PartInstances;
   rods: PartInstances;
-  rings: { compression: PartInstances; oil: PartInstances };
+  rings: PistonRings;
   valves: Record<'intake' | 'exhaust' | 'spring' | 'arm' | 'roller' | 'lash', PartInstances>;
 }

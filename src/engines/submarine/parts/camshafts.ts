@@ -1,4 +1,4 @@
-import { type BufferGeometry, Group, Shape } from 'three';
+import { type BufferGeometry, Shape } from 'three';
 import { RAD, wrap } from '../../../math';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
@@ -45,13 +45,7 @@ export function sprocket(wheel: 0 | 1 | 2, boreR: number): BufferGeometry {
 
 /** One camshaft on each side, driven at crankshaft speed, and the tappets of the injection pumps. */
 export function camshafts(p: Part, moving: SubmarineMoving): void {
-  const spin = (bank: 0 | 1, x: number) => {
-    const g = new Group();
-    g.position.set(x, camY, 0);
-    p.banks[bank].add(g);
-    return g;
-  };
-  moving.camshafts = [spin(0, camX), spin(1, -camX)];
+  moving.camshafts = [p.addGroup(camX, camY, 0, p.banks[0]), p.addGroup(-camX, camY, 0, p.banks[1])];
   onBothSides((side, bank) => {
     const g = moving.camshafts[bank];
     const lobes = dims.cylinders.map((z, i) => {

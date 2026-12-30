@@ -1,4 +1,4 @@
-import { type BufferGeometry, Group } from 'three';
+import type { BufferGeometry } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import type { ShipMoving } from '../moving';
@@ -9,9 +9,7 @@ const COMPRESSOR_BLADES = 14;
 
 /** Rotor of the turbocharger: an axial turbine wheel and a radial compressor wheel on one shaft. */
 export function rotor(p: Part, moving: ShipMoving): void {
-  const spin = (moving.rotor = new Group());
-  spin.position.set(TURBO.x, TURBO.y, 0);
-  p.content.add(spin);
+  const spin = (moving.rotor = p.addGroup(TURBO.x, TURBO.y));
   const shaft = Kit.lathe([[0, -0.6], [0.05, -0.6], [0.06, -0.5], [0.06, -0.1], [0.045, -0.08], [0.045, 0.3], [0.03, 0.32], [0.03, 0.66], [0.02, 0.68], [0, 0.68]], 24, 'z'); // prettier-ignore
   const disc = Kit.at(Kit.lathe([[0.05, -0.05], [0.1, -0.04], [0.2, -0.028], [0.215, -0.028], [0.215, 0.028], [0.2, 0.028], [0.1, 0.04], [0.05, 0.05]], 40, 'z'), 0, 0, -0.5); // prettier-ignore
   const turbineBlades = Array.from({ length: TURBINE_BLADES }, (_, i) =>

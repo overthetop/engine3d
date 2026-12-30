@@ -1,4 +1,3 @@
-import { Group } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { VTwinMoving } from '../moving';
 import type { Part } from '../../../modeling/part';
@@ -77,9 +76,7 @@ export function starter(p: Part, moving: VTwinMoving): void {
   );
   for (const a of [0.5, 2.6])
     p.add('bolt', Kit.at(Kit.cyl(0.018, 1.06, 'z', 8), x + Math.cos(a) * 0.205, y + Math.sin(a) * 0.205, 0.0));
-  const spin = (moving.pinion = new Group());
-  spin.position.set(x, y, 0);
-  p.content.add(spin);
+  const spin = (moving.pinion = p.addGroup(x, y));
   p.mesh(
     'steel',
     [

@@ -74,30 +74,35 @@ function boundsOfCopies(mesh: InstancedMesh, margin: number): Sphere {
   return all;
 }
 
+/** Unit vectors spread evenly in all directions. */
+const DIRECTIONS = Array.from({ length: HULL_DIRECTIONS }, (_, i) => {
+  const y = 1 - (i + 0.5) / (HULL_DIRECTIONS / 2);
+  const r = Math.sqrt(1 - y * y);
+  const a = i * 2.39996; // golden angle
+  return [Math.cos(a) * r, y, Math.sin(a) * r];
+}).flat();
+
 /** Extreme surface points in many directions: a tight, cheap stand-in for framing. */
 function hullPoints(part: Part): Vector3[] {
-  const extremes = Array.from({ length: HULL_DIRECTIONS }, (_, i) => {
-    const y = 1 - (i + 0.5) / (HULL_DIRECTIONS / 2);
-    const r = Math.sqrt(1 - y * y);
-    const a = i * 2.39996; // golden angle: evenly spread
-    return { x: Math.cos(a) * r, y, z: Math.sin(a) * r, reach: -Infinity, point: new Vector3() };
-  });
-  const v = new Vector3();
+  const points = Array.from({ length: HULL_DIRECTIONS }, () => new Vector3());
+  const reaches = new Float64Array(HULL_DIRECTIONS).fill(-Infinity);
   for (const mesh of part.meshes) {
-    const position = mesh.geometry.getAttribute('position');
-    for (const matrix of placements(mesh)) {
-      for (let j = 0; j < position.count; j += HULL_STEP) {
-        v.fromBufferAttribute(position, j).applyMatrix4(matrix);
-        for (const extreme of extremes) {
-          const reach = v.x * extreme.x + v.y * extreme.y + v.z * extreme.z;
-          if (reach <= extreme.reach) continue;
-          extreme.reach = reach;
-          extreme.point.copy(v);
+    const p = mesh.geometry.getAttribute('position').array;
+    for (const { elements: m } of placements(mesh)) {
+      for (let j = 0; j < p.length; j += HULL_STEP * 3) {
+        const x = m[0] * p[j] + m[4] * p[j + 1] + m[8] * p[j + 2] + m[12];
+        const y = m[1] * p[j] + m[5] * p[j + 1] + m[9] * p[j + 2] + m[13];
+        const z = m[2] * p[j] + m[6] * p[j + 1] + m[10] * p[j + 2] + m[14];
+        for (let i = 0; i < HULL_DIRECTIONS; i++) {
+          const reach = x * DIRECTIONS[i * 3] + y * DIRECTIONS[i * 3 + 1] + z * DIRECTIONS[i * 3 + 2];
+          if (reach <= reaches[i]) continue;
+          reaches[i] = reach;
+          points[i].set(x, y, z);
         }
       }
     }
   }
-  return extremes.map(({ point }) => point);
+  return points;
 }
 
 /** Where a mesh, or each of its copies, is drawn. */

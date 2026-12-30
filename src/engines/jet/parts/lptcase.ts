@@ -2,7 +2,6 @@ import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import type { Vec2 } from '../../../types';
 import { LPT_BLADES, LPT_TIP, LPT_VANES, radiusAlong } from '../dims';
-import { hiddenGroup } from '../moving';
 import { type Around, blades, block, bolts, boss, mm, outward, pipe, point, rib, ring, turned, zAt } from '../shapes';
 
 const WALL = 16;
@@ -18,7 +17,7 @@ export function lptcase(p: Part): void {
   p.add('nickel', turned([[1754, 430], [1765, 430], ...line, [2241, 596], [2253, 596], [2253, 566], ...inner, [1754, 408], [1754, 430]], 112)); // prettier-ignore
   // Duct from the front turbine out to the larger rear one
   p.add('coating', turned([[1755, 366], [1800, 436], [1800, 432], [1755, 362], [1755, 366]], 88), turned([[1755, 312], [1800, 345], [1800, 340], [1755, 306], [1755, 312]], 88)); // prettier-ignore
-  const inside = hiddenGroup(p);
+  const inside = p.addHidden();
   LPT_VANES.forEach((row, i) => {
     p.mesh(
       i ? 'nickel' : 'coating',

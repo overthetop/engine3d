@@ -3,12 +3,12 @@ import type { Part } from '../../../modeling/part';
 import type { Vec2 } from '../../../types';
 import { dims } from '../dims';
 import type { ElectricMoving } from '../moving';
-import { helicalGear, spinner } from '../shapes';
+import { helicalGear } from '../shapes';
 
 /** Hollow rotor shaft with its balancing discs, and the first gear cut into its end. */
 export function shaft(p: Part, moving: ElectricMoving): void {
   const { shaftR, stackZ, gears, gearZ } = dims;
-  const group = (moving.shaft = spinner(p));
+  const group = (moving.shaft = p.addGroup());
   const outline: Vec2[] = [
     [0.09, -2.02],
     [0.12, -2.02],

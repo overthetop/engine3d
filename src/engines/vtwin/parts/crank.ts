@@ -1,4 +1,4 @@
-import { Group, Shape } from 'three';
+import { Shape } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { VTwinMoving } from '../moving';
 import { dims } from '../dims';
@@ -7,8 +7,7 @@ import type { Part } from '../../../modeling/part';
 /** Crankshaft and flywheels. */
 export function crank(p: Part, moving: VTwinMoving): void {
   const r = dims.crankR;
-  const spin = (moving.crank = new Group());
-  p.content.add(spin);
+  const spin = (moving.crank = p.addGroup());
   const fw = [];
   const steel = [];
   const dark = [];

@@ -1,12 +1,12 @@
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import { HPT_BLADES } from '../dims';
-import { type JetMoving, movingGroup } from '../moving';
+import type { JetMoving } from '../moving';
 import { around, blades, bolts, mm, point, rib, ring, turned, zAt } from '../shapes';
 
 /** Turbine that drives the compressor: one disk with cooled blades. */
 export function hpt(p: Part, moving: JetMoving): void {
-  const group = (moving.hpt = movingGroup(p));
+  const group = (moving.hpt = p.addGroup());
   const { count, from, to, hub } = HPT_BLADES;
   p.mesh('coating', blades(HPT_BLADES, { root: [-46, 62], tip: [-22, 66], thickness: 0.2 }, 0, 7), group);
   p.mesh('nickel', [rib(from - 4, to + 4, hub - 5, hub, 124)], group);

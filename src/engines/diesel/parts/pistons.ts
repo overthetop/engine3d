@@ -4,6 +4,7 @@ import * as Kit from '../../../modeling/kit';
 import type { DieselMoving } from '../moving';
 import { dims } from '../dims';
 import type { Part } from '../../../modeling/part';
+import { slipper } from '../../../motion/piston';
 
 /** Pistons and wrist pins (instanced, origin at the pin). */
 export function pistons(p: Part, moving: DieselMoving): void {
@@ -41,26 +42,9 @@ export function pistons(p: Part, moving: DieselMoving): void {
     ],
     56,
   );
-  const plan = new Shape();
-  const a0 = 0.86; // slipper skirt: thrust faces on +/-X, relieved at the pin ends
-  const P = (a: number, r: number): Vec2 => [Math.cos(a) * r, Math.sin(a) * r];
-  plan.moveTo(...P(-a0, R));
-  plan.absarc(0, 0, R - 0.002, -a0, a0, false);
-  plan.lineTo(0.17, 0.245);
-  plan.lineTo(-0.17, 0.245);
-  plan.absarc(0, 0, R - 0.002, Math.PI - a0, Math.PI + a0, false);
-  plan.lineTo(-0.17, -0.245);
-  plan.lineTo(0.17, -0.245);
-  const inner = new Path();
-  const a1 = 0.68;
-  const Ri = 0.35;
-  inner.absarc(0, 0, Ri, -a1, a1, false);
-  inner.lineTo(0.13, 0.16);
-  inner.lineTo(-0.13, 0.16);
-  inner.absarc(0, 0, Ri, Math.PI - a1, Math.PI + a1, false);
-  inner.lineTo(-0.13, -0.16);
-  inner.lineTo(0.13, -0.16);
-  plan.holes.push(inner);
+  // Slipper skirt: thrust faces on +/-X, relieved at the pin ends
+  const plan = slipper(new Shape(), R - 0.002, 0.86, [0.17, 0.245]);
+  plan.holes.push(slipper(new Path(), 0.35, 0.68, [0.13, 0.16]));
   const skirt = Kit.plan(plan, -0.25, c - 0.325, { bevel: 0.008, curve: 18 });
   const under = Kit.at(Kit.cyl(0.33, 0.02, 'y', 32), 0, c - 0.32, 0);
   const boss = [-1, 1].map((s) => Kit.at(Kit.ring(0.12, 0.185, 0.13, 'z', 28), 0, 0, s * 0.23));

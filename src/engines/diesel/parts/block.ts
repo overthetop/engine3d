@@ -1,5 +1,5 @@
 import type { Vec2 } from '../../../types';
-import { Group, Shape } from 'three';
+import { Shape } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { DieselMoving } from '../moving';
 import { dims } from '../dims';
@@ -162,10 +162,7 @@ export function block(p: Part, moving: DieselMoving): void {
       [-0.72, 0.02],
       [0.72, 0.02],
     ])
-      p.add(
-        'zinc',
-        Kit.bolt(0.03, 0.042).map((g) => Kit.at(g, x, y, f * 2.27, (f * Math.PI) / 2)),
-      );
+      p.add('zinc', Kit.boltAt(0.03, 0.042, x, y, f * 2.27, (f * Math.PI) / 2));
     for (const x of [-0.42, -0.21, 0, 0.21, 0.42])
       p.add('alu', Kit.at(Kit.box(0.03, 0.34, 0.03, 0.008), x, 0.56, f * 2.275));
   }
@@ -222,8 +219,7 @@ export function block(p: Part, moving: DieselMoving): void {
   );
   p.add('zinc', Kit.at(Kit.cyl(0.04, 0.05, 'x', 6), -0.7, 1.72, 0));
   // Liners sit in their own group so they can rise slightly when exploded
-  moving.liners = new Group();
-  p.content.add(moving.liners);
+  moving.liners = p.addGroup();
   const lin = B.map((z) =>
     Kit.at(
       Kit.lathe(

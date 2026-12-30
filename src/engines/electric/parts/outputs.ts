@@ -3,14 +3,14 @@ import type { Part } from '../../../modeling/part';
 import type { Vec2 } from '../../../types';
 import { dims } from '../dims';
 import type { ElectricMoving } from '../moving';
-import { ballBearing, boltsOn, hull, holeOf, spinner } from '../shapes';
+import { ballBearing, boltsOn, hull } from '../shapes';
 
 const [X, Y] = dims.axle;
 const HANGER_Z = 0.98;
 
 /** Shafts to the two wheels, each ending in the cup of a joint. */
 export function outputs(p: Part, moving: ElectricMoving): void {
-  const group = (moving.outputs = spinner(p, dims.axle));
+  const group = (moving.outputs = p.addGroup(...dims.axle));
   const shaft = (points: Vec2[]) => Kit.lathe(points, 44, 'z');
   // Long shaft past the motor, short one on the gear side
   p.mesh('satin', [
@@ -39,7 +39,7 @@ function joint(p: Part, moving: ElectricMoving, z: number, side: 1 | -1): void {
   const cup = Kit.poly(outline(1));
   const pocket = Kit.circle(3, 0.2).map(([x, y]) => hull([[0, 0, 0.12], [x, y, 0.105]])); // prettier-ignore
   const inner = pocketOutline(pocket);
-  cup.holes.push(holeOf(inner));
+  cup.holes.push(Kit.holeOf(inner));
   p.mesh('forged', [
     Kit.at(Kit.ext(cup, 0.5, { bevel: 0.016, curve: 8 }), 0, 0, z + side * 0.31),
     Kit.at(Kit.ext(Kit.poly(outline(0.98)), 0.1, { bevel: 0.03, round: 2 }), 0, 0, z + side * 0.05),

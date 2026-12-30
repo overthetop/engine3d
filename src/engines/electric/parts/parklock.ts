@@ -57,10 +57,6 @@ function actuator(p: Part, x: number, y: number): void {
   p.add('plastic', Kit.at(Kit.box(0.16, 0.13, 0.2, 0.014), x + 0.1, top + 0.15, -1.85));
   p.add('dark', Kit.at(Kit.box(0.12, 0.09, 0.02, 0.004), x + 0.1, top + 0.15, -1.955));
   const corners = [-0.16, 0.36].flatMap((dx) => [-1.72, -1.4].map((z): Vec2 => [x + dx, z]));
-  for (const [cx, z] of corners)
-    p.add(
-      'zinc',
-      Kit.bolt(0.024, 0.03).map((g) => Kit.at(g, cx, top + 0.245, z)),
-    );
+  for (const [cx, z] of corners) p.add('zinc', Kit.boltAt(0.024, 0.03, cx, top + 0.245, z));
   p.add('alu', boltsOn([PIVOT], -1.62, 1, 0.03));
 }

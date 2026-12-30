@@ -51,7 +51,7 @@ export function rods(p: Part, moving: DieselMoving): void {
     ),
   ];
   const bolts = [-1, 1].flatMap((s) => [
-    ...Kit.bolt(0.042, 0.06).map((g) => Kit.at(g, s * 0.285, -0.135, 0, Math.PI)),
+    ...Kit.boltAt(0.042, 0.06, s * 0.285, -0.135, 0, Math.PI),
     Kit.at(Kit.cyl(0.032, 0.08, 'y', 12), s * 0.285, 0.15, 0),
   ]);
   bolts.push(...[-1, 1].map((s) => Kit.at(Kit.box(0.14, 0.006, 0.304, 0), s * 0.27, 0, 0)));

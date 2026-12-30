@@ -1,4 +1,4 @@
-import { type BufferGeometry, Group, Shape } from 'three';
+import { type BufferGeometry, Shape } from 'three';
 import { RAD } from '../../../math';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
@@ -17,9 +17,7 @@ export function cams(p: Part, moving: TankMoving): void {
     const turns = gearTurns(bank);
     for (const exhaust of [false, true]) {
       const x = (exhaust ? side : -side) * dims.valveX;
-      const spin = new Group();
-      spin.position.set(x, dims.camY, 0);
-      p.banks[bank].add(spin);
+      const spin = p.addGroup(x, dims.camY, 0, p.banks[bank]);
       p.mesh('lobe', lobes(bank, exhaust, zs), spin);
       p.mesh(
         'satin',

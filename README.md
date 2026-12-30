@@ -104,7 +104,7 @@ The page starts in your browser's language if it is one of the six, and in Engli
 - Only system fonts are used, so nothing extra is downloaded.
 - The translations were written with AI and have not been reviewed by native speakers. Corrections are welcome: see `src/engines/<engine>/text/` and `src/i18n/ui/`.
 
-## How the code is organised
+## How the code is organized
 
 | Folder          | Role                                                                                         |
 | --------------- | -------------------------------------------------------------------------------------------- |
@@ -141,13 +141,13 @@ Measured with `npm run bench` at 1440 × 860:
 
 | Engine         | First download, compressed | Switching to it later | Parts at rest                 | Peak while moving, with shadows | Script time per frame, median | Hover detection, 95th percentile |
 | -------------- | -------------------------- | --------------------- | ----------------------------- | ------------------------------- | ----------------------------- | -------------------------------- |
-| Diesel         | 200 KB                     | 21 KB                 | 83 draw calls, 343k triangles | 163 draw calls                  | 0.6–1.3 ms                    | 3.1 ms                           |
-| V-twin         | 196 KB                     | 17 KB                 | 71 draw calls, 362k triangles | 162 draw calls                  | 0.7–1.4 ms                    | 3.8 ms                           |
-| Tank V12       | 200 KB                     | 21 KB                 | 95 draw calls, 431k triangles | 229 draw calls                  | 0.9–1.4 ms                    | 3.4 ms                           |
-| Jet turbofan   | 202 KB                     | 24 KB                 | 67 draw calls, 437k triangles | 167 draw calls                  | 1.2–2.6 ms                    | 3.3 ms                           |
-| Electric drive | 200 KB                     | 22 KB                 | 43 draw calls, 235k triangles | 114 draw calls                  | 1.0–1.6 ms                    | 2.3 ms                           |
-| Ship           | 202 KB                     | 23 KB                 | 68 draw calls, 447k triangles | 134 draw calls                  | 1.6–2.0 ms                    | 4.3 ms                           |
-| Submarine      | 202 KB                     | 23 KB                 | 79 draw calls, 426k triangles | 171 draw calls                  | 1.1–2.1 ms                    | 3.7 ms                           |
+| Diesel         | 205 KB                     | 21 KB                 | 83 draw calls, 343k triangles | 163 draw calls                  | 1.2–2.0 ms                    | 3.5 ms                           |
+| V-twin         | 201 KB                     | 17 KB                 | 71 draw calls, 362k triangles | 162 draw calls                  | 1.1–2.2 ms                    | 4.4 ms                           |
+| Tank V12       | 204 KB                     | 21 KB                 | 95 draw calls, 431k triangles | 229 draw calls                  | 1.3–2.6 ms                    | 3.7 ms                           |
+| Jet turbofan   | 205 KB                     | 24 KB                 | 67 draw calls, 437k triangles | 167 draw calls                  | 1.2–2.4 ms                    | 4.3 ms                           |
+| Electric drive | 202 KB                     | 22 KB                 | 43 draw calls, 235k triangles | 114 draw calls                  | 1.2–1.7 ms                    | 2.5 ms                           |
+| Ship           | 206 KB                     | 23 KB                 | 68 draw calls, 447k triangles | 134 draw calls                  | 1.4–2.1 ms                    | 4.5 ms                           |
+| Submarine      | 206 KB                     | 23 KB                 | 79 draw calls, 426k triangles | 171 draw calls                  | 1.2–2.2 ms                    | 3.7 ms                           |
 
 **About 60 FPS:** these figures come from a machine with no GPU, where drawing in software ran at only 1–3 FPS. Median script time leaves most of the 16.7 ms frame budget free, but the frame rate on a real GPU has not been measured. To measure yours, open the page with `?bench=1`. It measures the open engine, takes about 25 seconds and shows the results on screen.
 

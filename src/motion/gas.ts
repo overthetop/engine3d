@@ -1,6 +1,7 @@
 import { Color, CylinderGeometry, InstancedMesh, Matrix4, MeshBasicMaterial } from 'three';
 import type { Assembly } from '../modeling/assembly';
 import type { MotionEffect, MotionState } from './types';
+import { shinesThrough } from './xray';
 
 /** Frame of a cylinder: y runs up its bore, from the center of the crankshaft. */
 export type BoreFrame = (cylinder: number) => Matrix4;
@@ -33,11 +34,11 @@ export function createGas(
   gas.visible = false;
   gas.renderOrder = 2;
 
-  const update = ({ phase, explode, running }: MotionState) => {
-    gas.visible = running && explode < 0.02 && housing !== undefined && housing.ghost > 0.4;
+  const update = (state: MotionState) => {
+    gas.visible = shinesThrough(housing, state);
     if (!gas.visible) return;
     frames.forEach((frame, i) => {
-      const { bottom, top, color, glow } = column(phase, i);
+      const { bottom, top, color, glow } = column(state.phase, i);
       const height = Math.max(0.01, top - bottom);
       gas.setMatrixAt(
         i,

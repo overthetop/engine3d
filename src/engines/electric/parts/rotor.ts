@@ -5,11 +5,10 @@ import type { Vec2 } from '../../../types';
 import { dims } from '../dims';
 import type { ElectricMoving } from '../moving';
 import { magnetSeats, SEGMENTS } from '../poles';
-import { spinner } from '../shapes';
 
 /** Rotor core: short stacks of steel sheets, each turned a little further, with slots for the magnets. */
 export function rotor(p: Part, moving: ElectricMoving): void {
-  moving.rotor = spinner(p);
+  moving.rotor = p.addGroup();
   const stacks = SEGMENTS.map(({ z, length, skew }) =>
     Kit.at(Kit.ext(sheet(), length - 0.004, { bevel: 0.003, curve: 20 }), 0, 0, z, 0, 0, skew),
   );
