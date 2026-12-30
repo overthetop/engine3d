@@ -3,10 +3,10 @@
 # Needs Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests".
 name: Approve
 
-# Runs the version of this file on main, so a pull request cannot change it for itself.
-# Never check out or run code of the pull request here.
+# From a fork, GitHub gives this event a token that can only read. So nobody outside can approve themselves,
+# not even by changing this file. Somebody with write access to the repository could.
 on:
-  pull_request_target:
+  pull_request:
     branches: [main]
     types: [opened, reopened, synchronize, ready_for_review]
 
