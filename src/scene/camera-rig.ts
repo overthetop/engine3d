@@ -4,6 +4,7 @@ import { CONFIG } from '../config';
 import { damp, RAD, wrap } from '../math';
 import type { Assembly } from '../modeling/assembly';
 import type { Part } from '../modeling/part';
+import type { DeviceSpot } from './devices';
 
 /** Space taken by panels at each edge of the window, in pixels. */
 export interface Inset {
@@ -28,6 +29,8 @@ type Angles = readonly [azimuth: number, elevation: number];
 
 const UP = new Vector3(0, 1, 0);
 const TABLE_STEPS = 10;
+/** The camera does not go nearer by itself. */
+const CLOSEST = 4;
 const TURN = Math.PI * 2;
 
 /** Frames the engine or one part in the space between the panels, and moves the camera there. */
@@ -35,6 +38,8 @@ export class CameraRig {
   goal: Goal | null = null;
   /** The part being framed, if any. */
   follow: Part | null = null;
+  /** The spot of that part being looked at closely, if any. */
+  private spot: DeviceSpot | null = null;
   /** True once the user or a selection moved the camera, so that layout changes leave it alone. */
   userMoved = false;
   inset: Inset = { left: 0, right: 0, top: 0, bottom: 0 };
@@ -88,10 +93,33 @@ export class CameraRig {
     this.go(this.frame(explode), this.assembly.engine.view, instant);
   }
 
+  /** Aim again at the same target, because the panels have moved. */
+  refocus(explode: number): void {
+    if (!this.follow || !this.goal) return;
+    if (this.spot) this.approach(this.follow, explode, this.spot);
+    else this.focus(this.follow, explode);
+  }
+
   focus(part: Part, explode: number): void {
     this.follow = part;
+    this.spot = null;
     this.userMoved = true;
     this.go(this.framePart(part, explode), part.definition.view);
+  }
+
+  /** Look closely at one spot of a part, from the side it faces. */
+  approach(part: Part, explode: number, spot: DeviceSpot): void {
+    const { middle: at, out } = spot;
+    const [azimuth, elevation] = part.definition.view;
+    const level = Math.hypot(out[0], out[2]);
+    const isUpright = level < 0.3 * Math.abs(out[1]);
+    this.follow = part;
+    this.spot = spot;
+    this.userMoved = true;
+    this.go({ center: part.offset(explode, new Vector3()).add(new Vector3(...at)), distance: CLOSEST }, [
+      isUpright ? azimuth : Math.atan2(out[0], out[2]) / RAD,
+      Math.max(elevation, Math.min(50, Math.atan2(out[1], level) / RAD)),
+    ]);
   }
 
   go({ center, distance }: Frame, view: Angles, instant = false): void {
@@ -139,7 +167,7 @@ export class CameraRig {
 
   private framePart(part: Part, explode: number): Frame {
     const frame = this.fit([part], explode, toward(part.definition.view), 1.4);
-    return { center: frame.center, distance: Math.max(frame.distance, 4) };
+    return { center: frame.center, distance: Math.max(frame.distance, CLOSEST) };
   }
 
   /** Where the middle of the free area is, compared with the middle of the window. */
@@ -230,7 +258,7 @@ export class CameraRig {
 }
 
 /** Unit vector from the engine toward the camera. */
-function toward([azimuth, elevation]: Angles): Vector3 {
+export function toward([azimuth, elevation]: Angles): Vector3 {
   return new Vector3().setFromSphericalCoords(1, (90 - elevation) * RAD, azimuth * RAD);
 }
 

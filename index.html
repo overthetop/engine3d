@@ -28,6 +28,11 @@
           <path d="M12 7v10" stroke-dasharray="2.5 2.5" />
           <path d="M6 4h12M6 20h12" />
         </symbol>
+        <symbol id="i-wiring" viewBox="0 0 24 24">
+          <path d="M3 5h5a4 4 0 0 1 4 4v6a4 4 0 0 0 4 4h5M12 12h9" />
+          <circle cx="3.500" cy="5" r="1.5" />
+          <path d="M19 10v4M19 17v4" />
+        </symbol>
         <symbol id="i-reset" viewBox="0 0 24 24">
           <path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4" />
         </symbol>
@@ -129,6 +134,16 @@
           >
             <svg class="i"><use href="#i-guides" /></svg><span data-text="guides"></span>
           </button>
+          <button
+            class="tool"
+            id="btnWiring"
+            data-label="wiringFull"
+            data-tip="wiringFull"
+            data-key="W"
+            aria-haspopup="dialog"
+          >
+            <svg class="i"><use href="#i-wiring" /></svg><span data-text="wiring"></span>
+          </button>
           <button class="tool" id="btnReset" data-label="reset" data-tip="reset" data-key="R">
             <svg class="i"><use href="#i-reset" /></svg>
           </button>
@@ -165,6 +180,29 @@
         </button>
       </header>
       <dl id="keys"></dl>
+    </dialog>
+    <dialog id="wiring" aria-labelledby="wiringTitle">
+      <header>
+        <h2 id="wiringTitle"></h2>
+        <div role="tablist" data-label="wiring">
+          <button class="tool" role="tab" id="tabLayout" aria-controls="wiringSheet" data-text="harnessLayout"></button
+          ><button
+            class="tool"
+            role="tab"
+            id="tabDiagram"
+            aria-controls="wiringSheet"
+            data-text="wiringDiagram"
+          ></button>
+        </div>
+        <button class="iconbtn" id="closeWiring" data-label="closeWiring">
+          <svg class="i"><use href="#i-x" /></svg>
+        </button>
+      </header>
+      <div id="wiringSheet" role="tabpanel" tabindex="0"></div>
+      <div id="wiringInfo" role="region" data-label="devices" tabindex="0">
+        <button class="tool" id="wiringShow" data-text="showOnEngine"></button>
+        <p data-text="wiringNote"></p>
+      </div>
     </dialog>
     <div id="tip" aria-hidden="true"></div>
     <pre id="stats" hidden></pre>

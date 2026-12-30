@@ -106,8 +106,9 @@ export function touchFaults(): string[] {
     while (far < FINGER && hits(far + 0.5)) far += 0.5;
     return far;
   };
-  // An open menu lies over the rest
-  const controls = document.querySelector('#engines:popover-open') ? '#engines button' : 'button, select, input';
+  // An open menu or window lies over the rest
+  const over = document.querySelector('#engines:popover-open, dialog[open]');
+  const controls = over ? `#${over.id} button` : 'button, select, input';
   const tooSmall = [...document.querySelectorAll<HTMLElement>(controls)].filter(seen).flatMap((control) => {
     control.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     const box = control.getBoundingClientRect();
@@ -123,4 +124,31 @@ export function touchFaults(): string[] {
     .filter((element) => seen(element) && Number.parseFloat(getComputedStyle(element).fontSize) < SMALLEST_TEXT)
     .map((element) => `${name(element)} is too small to read`);
   return [...tooSmall, ...tiny];
+}
+
+/** Text of the wiring window that does not fit its box, and boxes that cover each other. */
+export function sheetFaults(): string[] {
+  const sheet = document.querySelector('#wiring');
+  if (!sheet) return ['there is no wiring window'];
+  const { left, right, top, bottom } = sheet.getBoundingClientRect();
+  const faults =
+    left < 0 || right > innerWidth || top < 0 || bottom > innerHeight ? ['the window is off the screen'] : [];
+  const describe = (element: Element) => element.textContent.trim().slice(0, 30);
+  for (const element of sheet.querySelectorAll('h2, [role=tab], button, #wiringInfo, .devices table')) {
+    const isCut = element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1;
+    if (isCut && element.id !== 'wiringInfo') faults.push(`${describe(element)} is cut off`);
+    if (element.id === 'wiringInfo' && element.scrollWidth > element.clientWidth + 1)
+      faults.push('details are cut off');
+  }
+  const boxes = [...sheet.querySelectorAll('.paper button')].map((element) => ({
+    name: describe(element),
+    box: element.getBoundingClientRect(),
+  }));
+  boxes.forEach(({ name, box: a }, i) => {
+    for (const { name: other, box: b } of boxes.slice(i + 1)) {
+      const apart = a.right <= b.left || b.right <= a.left || a.bottom <= b.top + 1 || b.bottom <= a.top + 1;
+      if (!apart) faults.push(`${name} covers ${other}`);
+    }
+  });
+  return faults;
 }

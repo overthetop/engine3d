@@ -70,6 +70,13 @@ export const FINISHES = {
   coating: { color: 0xd8cdb4, metalness: 0.0, roughness: 0.72, grain: 0.3, wear: 0.9 },
   // Paint of the ship and submarine engines
   enamel: { color: 0x587c72, metalness: 0.08, roughness: 0.4, grain: 0.35, wear: 0.7 },
+  // Insulation of wires. Black, red, orange, yellow and white ones use the finishes above
+  wireBrown: { color: 0x6b3d1c, metalness: 0.0, roughness: 0.45 },
+  wireGreen: { color: 0x237a3c, metalness: 0.0, roughness: 0.45 },
+  wireBlue: { color: 0x1f54ad, metalness: 0.0, roughness: 0.45 },
+  wireViolet: { color: 0x6c3a9c, metalness: 0.0, roughness: 0.45 },
+  wireGray: { color: 0x7d858d, metalness: 0.0, roughness: 0.45 },
+  wirePink: { color: 0xd9799b, metalness: 0.0, roughness: 0.45 },
 } as const satisfies Record<string, FinishDefinition>;
 
 export type Finish = keyof typeof FINISHES;
@@ -95,6 +102,12 @@ export const NO_SHADOW: ReadonlySet<Finish> = new Set<Finish>([
   'liner',
   'friction',
   'copperwire',
+  'wireBrown',
+  'wireGreen',
+  'wireBlue',
+  'wireViolet',
+  'wireGray',
+  'wirePink',
 ]);
 
 /** Finishes that need a mesh of their own: glow, and the cam lobes that the tests measure. */

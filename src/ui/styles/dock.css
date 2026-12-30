@@ -5,7 +5,7 @@
   left: var(--mid, 50%);
   bottom: calc(var(--gap) + env(safe-area-inset-bottom));
   transform: translateX(-50%);
-  width: min(880px, calc(var(--free, 100vw) - 2 * var(--edge)));
+  width: min(970px, calc(var(--free, 100vw) - 2 * var(--edge)));
   container-type: inline-size;
   transition:
     left 0.45s var(--ease),
@@ -167,24 +167,35 @@
   background: color-mix(in srgb, var(--accent) 20%, transparent);
   color: color-mix(in srgb, var(--accent) 72%, white);
 }
-@container (max-width:800px) {
+@container (max-width:900px) {
   .tool span {
     display: none;
   }
 }
-@container (max-width:860px) {
+@container (max-width:960px) {
   html:not(:lang(en)) .tool span {
     display: none;
   }
 }
-@container (max-width:680px) {
+@container (max-width:770px) {
   .presets {
     display: none;
+  }
+}
+@container (max-width:560px) {
+  .group.tools {
+    gap: 0;
+  }
+  #explode {
+    min-width: 48px;
   }
 }
 @container (max-width:480px) {
   #dock .in {
     flex-wrap: wrap;
+  }
+  .group.tools {
+    gap: 4px;
   }
   .group.main {
     flex: 1 0 100%;

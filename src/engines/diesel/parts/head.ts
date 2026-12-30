@@ -121,8 +121,6 @@ export function head(p: Part): void {
     ),
   );
   p.add('black', Kit.at(Kit.ring(0.06, 0.088, 0.09), -0.98, 3.05, 2.1, 0.15));
-  p.add('brass', Kit.at(Kit.cyl(0.04, 0.05, 'y', 6), -0.72, 2.89, 1.98));
-  p.add('plastic', Kit.at(Kit.cyl(0.036, 0.1), -0.72, 2.95, 1.98));
   for (const s of [-1, 1])
     p.add('zinc', Kit.boltAt(0.028, 0.04, -0.76, 2.74 + s * 0.1, 1.98 - s * 0.05, 0, 0, Math.PI / 2));
   p.anchors.push([0, y0, 1.5], [0, y0, 0.5], [0, y0, -0.5], [0, y0, -1.5]);

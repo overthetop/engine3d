@@ -49,15 +49,15 @@ export class Explosion {
   }
 
   /** Absolute placement from the stored seats: nothing accumulates, so nothing can drift. */
-  apply(): void {
+  apply(value = this.value): void {
     for (const part of this.assembly.parts) {
-      part.group.position.copy(part.assembledPos).add(part.offset(this.value, this.offset));
+      part.group.position.copy(part.assembledPos).add(part.offset(value, this.offset));
       part.group.quaternion.copy(part.assembledQuat);
       part.banks.forEach((bank, i) => {
-        bank.position.x = part.lateral(this.value, i ? -1 : 1);
+        bank.position.x = part.lateral(value, i ? -1 : 1);
       });
     }
-    this.guides.update(this.value);
+    this.guides.update(value);
   }
 
   /** Cosine sweep from 0 to 1 and back, resting at both ends. */

@@ -78,20 +78,6 @@ export function starter(p: Part, moving: DieselMoving): void {
     ),
   );
   p.add('red', Kit.at(Kit.ring(0.026, 0.045, 0.04, 'z', 16), x - 0.1, y + 0.35, -1.49));
-  p.add(
-    'rubber',
-    Kit.tube(
-      [
-        [x - 0.1, y + 0.35, -1.47],
-        [x - 0.12, y + 0.42, -1.3],
-        [x - 0.04, y + 0.46, -1.0],
-        [x + 0.02, y + 0.4, -0.6],
-      ],
-      0.034,
-      26,
-      12,
-    ),
-  );
   p.label(['12 V', '2.0 kW'], 0.22, 0.14, [x - 0.1915, y, -1.6, 0, -Math.PI / 2, 0], {
     background: '#c9ced4',
     color: '#14171c',

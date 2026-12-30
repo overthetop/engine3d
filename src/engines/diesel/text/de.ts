@@ -1,4 +1,5 @@
 import type { DieselText } from '../catalog';
+import { wiring } from './wiring/de';
 
 const text: DieselText = {
   name: 'Vierzylinder-Turbodiesel',
@@ -349,7 +350,21 @@ const text: DieselText = {
         ['Surren, ohne dass der Motor dreht', 'verschlissener Freilauf im Ritzel.'],
       ],
     },
+    harness: {
+      name: 'Motorkabelbaum',
+      material: 'Kupferleitungen, Wellrohr aus Kunststoff, abgedichtete Stecker',
+      what: 'Das Leitungsbündel, das das Motorsteuergerät mit allen Sensoren und Aktoren verbindet. Ein Arm läuft über die Injektoren, einer an der Auslassseite entlang und einer nach vorn.',
+      purpose:
+        'Er führt Signale von wenigen Volt in die eine Richtung und Befehle in die andere. Dicke Kabel daneben führen Anlasser- und Ladestrom. Wellrohr und Schellen halten die Leitungen von heißem, scharfem und bewegtem Metall fern.',
+      note: 'Ein Common-Rail-Diesel braucht mehr Leitungen als ein gleich großer Benziner: Glühkerzen, Raildruckregelung und Abgasrückführung haben eigene Stromkreise. Der V2 kommt mit weniger aus.',
+      wear: [
+        ['Ein Fehler, der auf Bodenwellen kommt und geht', 'durchgescheuerte Leitung oder loser Pin im Stecker.'],
+        ['Mehrere Sensoren fallen zugleich aus', 'gemeinsame Versorgung oder Masse unterbrochen.'],
+        ['Grüner Belag auf den Pins', 'Wasser ist durch eine beschädigte Steckerdichtung gelangt.'],
+      ],
+    },
   },
+  wiring,
 };
 
 export default text;

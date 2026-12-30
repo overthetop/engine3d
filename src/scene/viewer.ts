@@ -12,12 +12,15 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CONFIG } from '../config';
 import type { Assembly } from '../modeling/assembly';
 import { type Part, partOf } from '../modeling/part';
+import { HARNESS } from '../modeling/wiring';
 import type { MotionEffect, MotionState } from '../motion/types';
+import type { Vec3 } from '../types';
 import { CameraRig, type Inset } from './camera-rig';
 import { ContactShading } from './contact-shading';
 import { Cutaway } from './cutaway';
 import { Explosion } from './explosion';
 import type { Quality } from './governor';
+import { drawHarness, type DrawingSize, type HarnessDrawing } from './harness-drawing';
 import { Outline } from './outline';
 import { Studio } from './studio';
 
@@ -119,18 +122,31 @@ export class Viewer {
   }
 
   /** Where a part's label should point to on the screen, or null if it is outside the free area. */
-  labelPoint(part: Part, minX: number): { x: number; y: number } | null {
-    const [ax, ay, az] = part.anchors[0];
-    const { point, width, height } = this;
+  labelPoint(part: Part, minX: number, anchor: Vec3 = part.anchors[0]): { x: number; y: number } | null {
+    const { width, height, point } = this;
     const { right, top, bottom } = this.rig.inset;
-    point
-      .set(ax, ay, az)
-      .add(part.offset(this.explosion.value, this.offset, part.side(ax)))
-      .project(this.camera);
-    const x = ((point.x + 1) / 2) * width;
-    const y = ((1 - point.y) / 2) * height;
+    const { x, y } = this.project(part, anchor);
     const free = x > minX && x < width - right && y > top && y < height - bottom;
     return point.z < 1 && free ? { x, y } : null;
+  }
+
+  /** Where a point of a part is in the window, wherever the part has gone. Leaves the depth in this.point. */
+  project(part: Part, [x, y, z]: Vec3): { x: number; y: number } {
+    const offset = part.offset(this.explosion.value, this.offset, part.side(x));
+    const point = this.point.set(x, y, z).add(offset).project(this.camera);
+    return { x: ((point.x + 1) / 2) * this.width, y: ((1 - point.y) / 2) * this.height };
+  }
+
+  /** The harness on a line drawing of the engine. Call draw() next, because this uses the canvas for it. */
+  drawHarness(size: DrawingSize): HarnessDrawing | null {
+    const harness = this.assembly.part(HARNESS);
+    if (!harness) return null;
+    this.explosion.apply(0);
+    const drawing = drawHarness(this, this.assembly, harness, size);
+    this.explosion.apply();
+    this.renderer.setPixelRatio(this.pixelRatio);
+    this.applySize();
+    return drawing;
   }
 
   draw(state: MotionState): void {

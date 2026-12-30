@@ -2,22 +2,25 @@ import { CONFIG } from '../config';
 import type { EngineEntry } from '../engines/types';
 import type { I18n } from '../i18n/i18n';
 import { isLanguage, type LanguageId, saveLanguage } from '../i18n/languages';
-import { damp } from '../math';
 import type { Assembly } from '../modeling/assembly';
 import type { Filter } from '../modeling/definition';
 import type { Part } from '../modeling/part';
+import { HARNESS } from '../modeling/wiring';
+import { deviceAt, spotOf } from '../scene/devices';
 import { Governor } from '../scene/governor';
+import { updateHighlights } from '../scene/highlight';
+import type { DrawingSize, HarnessDrawing } from '../scene/harness-drawing';
 import { Viewer } from '../scene/viewer';
 import { errorText, hideCover, type Problem, showDiagnostic } from '../ui/diagnostic';
 import { byId } from '../ui/dom';
 import type { AppState, Commands } from '../ui/types';
 import { Ui } from '../ui/ui';
 import { EngineLibrary } from './library';
+import { setAddress } from './address';
 import { bindPointer } from './pointer';
 import { Stats } from './stats';
 
 const FADE_MS = 280;
-const HIGHLIGHT = { selected: 0.5, hovered: 0.38 };
 
 export interface AppOptions {
   engines: readonly EngineEntry[];
@@ -38,6 +41,7 @@ export class App implements AppState, Commands {
   readonly library: EngineLibrary;
   readonly i18n: I18n;
   selected: Part | null = null;
+  device: string | null = null;
   hovered: Part | null = null;
   running = false;
   /** Angle of the motion, in degrees. */
@@ -140,7 +144,7 @@ export class App implements AppState, Commands {
       await wait(matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : FADE_MS);
       while (this.wantedEngine !== this.assembly.engine.id) await this.swap(this.wantedEngine);
     } catch (error) {
-      setAddress(new URL(`#${this.wantedEngine}`, location.href)); // so that a reload opens it
+      setAddress({ engine: this.wantedEngine }); // so that a reload opens it
       this.fail('lib', error);
     } finally {
       stage.classList.remove('swap');
@@ -157,7 +161,8 @@ export class App implements AppState, Commands {
     if (!isLanguage(id)) return;
     this.wantedLanguage = id;
     if (id === this.i18n.language) return;
-    this.rememberLanguage(id);
+    saveLanguage(id);
+    if (this.query.has('lang')) setAddress({ lang: id }); // or a reload would undo the choice
     try {
       // The engine may change while its text loads
       while (!this.i18n.has(this.assembly.engine.id, id)) await this.i18n.load(this.assembly.engine.id, id);
@@ -175,6 +180,7 @@ export class App implements AppState, Commands {
   select(id: string | null): void {
     const part = (id && this.assembly.part(id)) || null;
     if (part && !this.viewer.cutaway.matches(part)) this.setFilter('all');
+    this.device = null;
     this.selected = this.viewer.cutaway.selected = part;
     this.viewer.outline.show(part, this.assembly.engine.accent);
     this.ui.updateSelection();
@@ -184,6 +190,15 @@ export class App implements AppState, Commands {
       this.viewer.rig.focus(part, this.explode);
     } else this.viewer.rig.follow = null;
     this.invalidate();
+  }
+
+  selectDevice(id: string | null): void {
+    if (this.selected?.id !== HARNESS || !id) this.select(HARNESS);
+    const spot = spotOf(this.assembly, id);
+    if (!this.selected || !spot) return;
+    this.device = id;
+    this.ui.updateSelection();
+    this.viewer.rig.approach(this.selected, this.explode, spot);
   }
 
   step(direction: 1 | -1): void {
@@ -238,6 +253,14 @@ export class App implements AppState, Commands {
     this.updateSwitches();
   }
 
+  drawHarness(size: DrawingSize): HarnessDrawing | null {
+    this.assembly.pose(this.phase, 0);
+    const drawing = this.viewer.drawHarness(size);
+    this.assembly.pose(this.phase, this.explode);
+    this.draw(); // now, or the canvas would stay empty until the next frame
+    return drawing;
+  }
+
   resetView(): void {
     this.viewer.rig.home(this.explode);
     this.invalidate();
@@ -247,7 +270,7 @@ export class App implements AppState, Commands {
     const { rig } = this.viewer;
     this.viewer.resize(innerWidth, innerHeight, this.ui.measure());
     if (!rig.userMoved) rig.home(this.explode);
-    else if (rig.follow && rig.goal) rig.focus(rig.follow, this.explode);
+    else rig.refocus(this.explode);
     this.invalidate();
   }
 
@@ -306,26 +329,16 @@ export class App implements AppState, Commands {
     if (moved || this.running || fading) viewer.shadowsDue = true;
     const turning = viewer.rig.update(dt);
     const orbiting = viewer.controls.update();
-    const glowing = this.updateHighlights(dt);
+    const glowing = updateHighlights(this.assembly.parts, this, dt);
     return exploding || this.running || fading || turning || orbiting || glowing;
-  }
-
-  private updateHighlights(dt: number): boolean {
-    let changed = false;
-    for (const part of this.assembly.parts) {
-      const goal = part === this.selected ? HIGHLIGHT.selected : part === this.hovered ? HIGHLIGHT.hovered : 0;
-      if (part.highlight === goal) continue;
-      part.setHighlight(damp(part.highlight, goal, CONFIG.damping.highlight, dt, 3e-3));
-      changed = true;
-    }
-    return changed;
   }
 
   private draw(): void {
     const { viewer, selected } = this;
     viewer.draw({ phase: this.phase, explode: this.explode, running: this.running });
     const { inset } = viewer.rig;
-    const point = selected && viewer.labelPoint(selected, this.i18n.rtl ? inset.left : 0);
+    const anchor = spotOf(this.assembly, this.device)?.middle;
+    const point = selected && viewer.labelPoint(selected, this.i18n.rtl ? inset.left : 0, anchor);
     this.ui.setLeader(selected, point, inset);
   }
 
@@ -368,7 +381,12 @@ export class App implements AppState, Commands {
         this.pointer = null;
         this.setHover(null);
       },
-      click: (x, y) => this.select(this.viewer.pick(x, y)?.id ?? null),
+      click: (x, y) => {
+        const id = this.viewer.pick(x, y)?.id ?? null;
+        const device = id === HARNESS ? deviceAt(this.viewer, x, y) : null;
+        if (device) this.selectDevice(device);
+        else this.select(id);
+      },
     });
     canvas.addEventListener('webglcontextlost', (event) => {
       event.preventDefault(); // allows it to come back
@@ -401,18 +419,10 @@ export class App implements AppState, Commands {
     this.ui.setExplode(0, 0);
     if (this.running) this.ui.readout.update(0);
     this.updateSwitches();
-    setAddress(new URL(`#${id}`, location.href));
+    setAddress({ engine: id });
     this.layout();
     this.viewer.rig.home(0, true);
     await wait(30);
-  }
-
-  private rememberLanguage(id: LanguageId): void {
-    saveLanguage(id);
-    if (!this.query.has('lang')) return;
-    const url = new URL(location.href);
-    url.searchParams.set('lang', id); // or a reload would undo the choice
-    setAddress(url);
   }
 
   private updateCanvasLabel(): void {
@@ -431,4 +441,3 @@ export class App implements AppState, Commands {
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-const setAddress = (url: URL) => history.replaceState(null, '', url);

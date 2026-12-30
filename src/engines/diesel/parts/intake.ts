@@ -50,7 +50,6 @@ export function intake(p: Part, moving: DieselMoving): void {
   );
   for (const z of [-1.0, 0, 1.0])
     p.add('anod', Kit.at(Kit.ext(Kit.rect(0.43, 0.45, 0.14), 0.035, { bevel: 0.008 }), 1.22, 2.72, z));
-  p.add('black', Kit.at(Kit.box(0.11, 0.09, 0.16), 1.3, 2.95, 1.3)); // boost sensor
   // Charge pipe: compressor outlet to plenum
   const cy = T.y + 0.3 + 0.16 * 0.85;
   const oz = T.z + 0.5;

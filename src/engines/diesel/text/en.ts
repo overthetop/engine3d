@@ -1,4 +1,5 @@
 import type { DieselText } from '../catalog';
+import { wiring } from './wiring/en';
 
 const text: DieselText = {
   name: 'Inline-4 Turbo Diesel',
@@ -316,7 +317,21 @@ const text: DieselText = {
         ['Whirring without turning the engine', 'worn pinion clutch.'],
       ],
     },
+    harness: {
+      name: 'Engine Wiring Harness',
+      material: 'Copper wires, ribbed plastic conduit, sealed plugs',
+      what: 'The bundle of wires that joins the engine computer with every sensor and actuator. One arm runs over the injectors, one along the exhaust side, and one to the front.',
+      purpose:
+        'It carries signals of a few volts one way and commands the other way. Thick cables beside it carry starter and charging current. Conduit and clamps hold the wires clear of hot, sharp and moving metal.',
+      note: 'A common-rail diesel needs more wiring than a gasoline engine of the same size: glow plugs, rail pressure control and exhaust recirculation all have their own circuits. The V-twin manages with fewer.',
+      wear: [
+        ['A fault that comes and goes over bumps', 'a chafed wire or a loose pin in a plug.'],
+        ['Several sensors failing at once', 'a broken shared supply or ground wire.'],
+        ['Green crust on the pins', 'water has passed a damaged plug seal.'],
+      ],
+    },
   },
+  wiring,
 };
 
 export default text;
