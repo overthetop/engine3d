@@ -84,7 +84,6 @@ function blower(p: Part, z: number): void {
     Kit.at(Kit.cyl(0.115, 0.05, 'x', 28), 1.99, Y, z),
     Kit.at(Kit.box(0.12, 0.07, 0.1, 0.01), 1.78, Y + 0.17, z),
   );
-  p.add('rubber', Kit.tube([[1.8, Y + 0.18, z + 0.04], [1.8, Y + 0.19, z + 0.14], [1.7, Y + 0.05, z + 0.24], [1.45, Y - 0.24, z + 0.26], [1.35, 3.02, z + 0.26]], 0.014, 24, 6)); // prettier-ignore
   p.add(
     'bolt',
     nuts(

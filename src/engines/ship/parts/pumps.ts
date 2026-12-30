@@ -57,7 +57,20 @@ export function pumps(p: Part, moving: ShipMoving): void {
     Kit.at(Kit.cyl(0.04, 4.2, 'z', 18), x + 0.25, base + 0.5, 0),
   );
   for (const z of [2, 0.7, -0.7, -2]) p.add('case', Kit.at(Kit.ring(0.048, 0.056, 0.03, 'z', 18), x + 0.25, base + 0.36, z), Kit.at(Kit.ring(0.038, 0.046, 0.03, 'z', 18), x + 0.25, base + 0.5, z)); // prettier-ignore
-  p.add('satin', Kit.at(Kit.cyl(0.02, 4.2, 'z', 12), x - 0.2, base + 0.06, 0)); // regulating shaft
+  p.add('satin', Kit.at(Kit.cyl(0.02, 4.32, 'z', 12), x - 0.2, base + 0.06, 0.06)); // regulating shaft
   for (const z of [2.02, 0, -2.02]) p.add('forged', Kit.at(Kit.box(0.06, 0.1, 0.04, 0.008), x - 0.2, base + 0.03, z));
+  governor(p);
   moving.rollers = { ...moving.rollers, fuelCam: roller(p) };
+}
+
+/** Electric governor on the front end of the regulating shaft. The valve on top sends air to all puncture valves. */
+function governor(p: Part): void {
+  const [x, y, z] = [-1.2, 3.88, 2.31];
+  p.add('case', Kit.at(Kit.box(0.24, 0.32, 0.2, 0.02), x, y, z), Kit.at(Kit.box(0.27, 0.03, 0.23, 0.008), x, y + 0.08, z)); // prettier-ignore
+  p.add('enamel', Kit.at(Kit.box(0.2, 0.2, 0.03, 0.006), x + 0.05, y - 0.2, 2.215)); // bracket on the camshaft's case
+  p.add('forged', Kit.at(Kit.cyl(0.036, 0.05, 'z', 14), x + 0.02, y - 0.08, 2.18)); // coupling
+  p.add('bolt', nuts(0.014, [-1, 1].flatMap((a) => [-1, 1].map((b) => [x + a * 0.095, y + b * 0.135, z + 0.1] as const)), [0, 0, 1])); // prettier-ignore
+  p.add('brass', Kit.at(Kit.box(0.09, 0.1, 0.09, 0.01), x, y + 0.21, z - 0.015));
+  const rear = dims.bores[5] + dims.fuelCam.z;
+  p.add('copper', Kit.at(Kit.cyl(0.009, 2.27 - rear, 'z', 6, 0), x, y + 0.31, (2.27 + rear) / 2), Kit.at(Kit.cyl(0.009, 0.06, 'y', 6, 0), x, y + 0.285, 2.265)); // prettier-ignore
 }

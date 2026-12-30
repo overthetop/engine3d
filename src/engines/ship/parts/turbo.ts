@@ -33,6 +33,7 @@ export function turbo(p: Part): void {
   p.add('enamel', at(Kit.lathe([[0.3, -0.04], [0.42, -0.04], [0.42, 0.0], [0.3, 0.03], [0.27, 0.1], [0.3, 0.17], [0.44, 0.2], [0.44, 0.24], [0.3, 0.24]], 40, 'z'))); // prettier-ignore
   p.add('enamel', Kit.at(Kit.box(0.3, 0.16, 0.14, 0.02), x, y + 0.42, 0.1), Kit.at(Kit.cyl(0.03, 0.2, 'y', 12), x, y + 0.32, 0.1)); // prettier-ignore
   p.add('copper', Kit.tube([[x + 0.12, y + 0.44, 0.17], [x + 0.35, y + 0.4, 0.2], [x + 0.48, y + 0.1, 0.14], [x + 0.4, y - 0.4, 0.1], [x + 0.2, y - 0.6, 0.1]], 0.018, 28, 8)); // prettier-ignore
+  p.add('satin', Kit.at(Kit.cyl(0.018, 0.19, 'x', 8, 0), x - 0.18, y, 0.1)); // tip of the speed pickup, inside
   // Compressor scroll, with its outlet down into the cooler
   p.add(
     'alu',
@@ -77,10 +78,9 @@ export function turbo(p: Part): void {
       [0, 0, 1],
     ),
   );
-  // Feet on the cooler, and speed pickup
+  // Feet on the cooler
   for (const z of [-0.3, 0.12]) p.add('enamel', Kit.at(Kit.box(0.42, 0.36, 0.1, 0.015), x + 0.05, y - 0.55, z));
   p.add('enamel', Kit.at(Kit.box(0.6, 0.05, 0.62, 0.012), x + 0.02, y - 0.7, -0.06));
-  p.add('black', Kit.at(Kit.cyl(0.02, 0.12, 'x', 10), x + 0.32, y + 0.05, 0.1));
   p.label('TURBOCHARGER', 0.5, 0.08, [x, y + 0.16, 1.0485, 0, 0, 0], {
     color: '#1c2a30',
     metalness: 0.2,

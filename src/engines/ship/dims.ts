@@ -33,6 +33,10 @@ export const dims = {
   fuelCam: { z: 0.14, lift: 0.04 },
 } satisfies TwoStrokeCycle & Record<string, unknown>;
 
+/** Teeth of the turning wheel, and the two pickups that count them, 3¼ teeth apart so that they also tell the direction. */
+export const WHEEL_TEETH = 120;
+export const PICKUPS = { r: 1.02, angle: 22, apart: 0.0869, z: -3.05 };
+
 /** Roller chain between two wheels of the same size, so that the camshaft turns as fast as the crankshaft. */
 const TEETH = 28;
 const STRAND = 39; // links in each straight run; a whole number, so that both wheels mesh alike

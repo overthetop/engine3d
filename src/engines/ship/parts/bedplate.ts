@@ -1,3 +1,4 @@
+import type { Group } from 'three';
 import type { Vec2 } from '../../../types';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
@@ -21,8 +22,9 @@ export function bedplate(p: Part): void {
   const pan = Kit.poly([...below(1.235), ...below(1.215).reverse()]);
   p.add('enamel', Kit.at(Kit.ext(pan, LENGTH - 0.02, { bevel: 0, crease: 0.4 }), 0, 0, MIDDLE));
   for (const side of SIDES) girder(p, side);
-  for (const z of dims.mains) seat(p, z, 0.2);
-  seat(p, -2.64, 0.3);
+  const inside = p.addHidden();
+  for (const z of dims.mains) seat(p, inside, z, 0.2);
+  seat(p, inside, -2.64, 0.3);
   for (const [z, r] of [
     [FRONT, 0.33],
     [REAR, 0.3],
@@ -84,7 +86,7 @@ function girder(p: Part, side: 1 | -1): void {
 }
 
 /** Cross girder with the lower half of a main bearing. */
-function seat(p: Part, z: number, width: number): void {
+function seat(p: Part, inside: Group, z: number, width: number): void {
   const outline = Kit.poly([
     [-1.2, -0.06],
     [-1.13, -0.42],
@@ -99,7 +101,7 @@ function seat(p: Part, z: number, width: number): void {
     [-0.42, -0.06],
   ]);
   for (const x of SIDES) if (width < 0.25) Kit.hole(outline, x * 0.78, -0.3, 0.12);
-  p.add('enamel', Kit.at(Kit.ext(outline, width, { bevel: 0.012, curve: 10, crease: 0.4 }), 0, 0, z));
+  p.mesh('enamel', [Kit.at(Kit.ext(outline, width, { bevel: 0.012, curve: 10, crease: 0.4 }), 0, 0, z)], inside);
   const shell = Kit.poly([...below(0.264, 16), ...below(0.238, 16).reverse()]);
-  p.add('ringB', Kit.at(Kit.ext(shell, width + 0.01, { bevel: 0, crease: 0.4 }), 0, 0, z));
+  p.mesh('ringB', [Kit.at(Kit.ext(shell, width + 0.01, { bevel: 0, crease: 0.4 }), 0, 0, z)], inside);
 }

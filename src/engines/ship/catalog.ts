@@ -1,4 +1,5 @@
-import type { EngineText, PartDefinition } from '../types';
+import type { PartDefinition, WiredText } from '../types';
+import type { ShipDevice } from './wiring';
 
 /** Every part of the ship engine, in the order of the parts list. PartDefinition explains the fields. */
 export const catalog = [
@@ -27,7 +28,7 @@ export const catalog = [
     explode: { direction: [0, -1, 0], distance: 1.95, stage: 0.05 },
     pivot: [0, 0, 0],
     view: [58, 8],
-    hiddenBy: ['bedplate', 'frame', 'mains', 'chain', 'gallery', 'tierods', 'rods'],
+    hiddenBy: ['bedplate', 'frame', 'mains', 'chain', 'gallery', 'tierods', 'rods', 'harness'],
   },
   {
     id: 'mains',
@@ -36,7 +37,7 @@ export const catalog = [
     explode: { direction: [0, -1, 0], distance: 0.6, stage: 0.05 },
     pivot: [0, 0.2, 0],
     view: [50, 26],
-    hiddenBy: ['bedplate', 'frame', 'rods', 'gallery', 'tierods', 'crossheads'],
+    hiddenBy: ['bedplate', 'frame', 'rods', 'gallery', 'tierods', 'crossheads', 'harness'],
   },
   {
     id: 'rods',
@@ -45,7 +46,7 @@ export const catalog = [
     explode: { direction: [0, 1, 0], distance: 0.36, stage: 0.1 },
     pivot: [0, 1, 0],
     view: [52, 6],
-    hiddenBy: ['bedplate', 'frame', 'gallery', 'tierods', 'mains', 'scavenge'],
+    hiddenBy: ['bedplate', 'frame', 'gallery', 'tierods', 'mains', 'scavenge', 'harness'],
   },
   {
     id: 'crossheads',
@@ -54,7 +55,7 @@ export const catalog = [
     explode: { direction: [0, 1, 0], distance: 1.02, stage: 0.1 },
     pivot: [0, 1.64, 0],
     view: [54, 14],
-    hiddenBy: ['frame', 'gallery', 'tierods', 'scavenge', 'bedplate'],
+    hiddenBy: ['frame', 'gallery', 'tierods', 'scavenge', 'bedplate', 'harness'],
   },
   {
     id: 'pistons',
@@ -85,7 +86,7 @@ export const catalog = [
     explode: { direction: [0, 1, 0], distance: 1.06, stage: 0.08 },
     pivot: [0, 2.9, 0],
     view: [46, 24],
-    hiddenBy: ['frame', 'jacket', 'liners', 'scavenge', 'tierods', 'exhaust', 'turbo', 'rotor', 'gallery'],
+    hiddenBy: ['frame', 'jacket', 'liners', 'scavenge', 'tierods', 'exhaust', 'turbo', 'rotor', 'gallery', 'harness'],
   },
   {
     id: 'jacket',
@@ -113,7 +114,7 @@ export const catalog = [
     explode: { direction: [0, 1, 0], distance: 3.6, stage: 0.05 },
     pivot: [0, 4.1, 0],
     view: [48, 14],
-    hiddenBy: ['jacket', 'exhaust', 'scavenge', 'turbo', 'rotor', 'covers', 'tierods', 'gallery'],
+    hiddenBy: ['jacket', 'exhaust', 'scavenge', 'turbo', 'rotor', 'covers', 'tierods', 'gallery', 'harness'],
   },
   {
     id: 'covers',
@@ -122,7 +123,7 @@ export const catalog = [
     explode: { direction: [0, 1, 0], distance: 4.6, stage: 0.03 },
     pivot: [0, 5.2, 0],
     view: [46, 26],
-    hiddenBy: ['exhaust', 'turbo', 'rotor', 'cages', 'injectors', 'gallery'],
+    hiddenBy: ['exhaust', 'turbo', 'rotor', 'cages', 'injectors', 'gallery', 'harness'],
   },
   {
     id: 'valves',
@@ -254,7 +255,15 @@ export const catalog = [
     view: [-20, 16],
     hiddenBy: [],
   },
+  {
+    id: 'harness',
+    subsystem: 'fuel',
+    explode: { direction: [0.72, -0.2, -0.66], distance: 7.3, stage: 0 },
+    pivot: [0, 1, 0],
+    view: [40, 20],
+    hiddenBy: [],
+  },
 ] as const satisfies readonly PartDefinition[];
 
 export type ShipPart = (typeof catalog)[number]['id'];
-export type ShipText = EngineText<ShipPart>;
+export type ShipText = WiredText<ShipPart, ShipDevice>;

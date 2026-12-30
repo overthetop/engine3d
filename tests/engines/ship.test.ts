@@ -166,3 +166,33 @@ it('the chain is a closed loop of equal links that sit in the gaps of both wheel
     }
   });
 });
+
+it('sets the speed pickups over teeth that pass them, a quarter of a tooth apart', () => {
+  const spots = (id: string) => ship.wiring?.devices.find((device) => device.id === id)?.spots ?? [];
+  const wheel = { teeth: 120, z: -3.05 };
+  assembly.pose(0, 0);
+  const tips = extreme(meshes('wheel'), (p) => (Math.abs(p.z - wheel.z) < 0.06 && p.x < 0 ? Math.hypot(p.x, p.y) : 0));
+  const angles = spots('speed').map(({ at: [x, y, z] }) => {
+    const gap = Math.hypot(x, y) - tips;
+    expect(z).toBe(wheel.z);
+    expect(gap).toBeGreaterThan(0.005);
+    expect(gap).toBeLessThan(0.04);
+    return (Math.atan2(y, x) / (Math.PI * 2)) * wheel.teeth;
+  });
+  expect(angles).toHaveLength(2);
+  expect(Math.abs(angles[1] - angles[0]) % 1).toBeCloseTo(0.25, 1);
+
+  // The turbocharger's pickup reaches in to a toothed ring that is thicker than the shaft beside it
+  const at = spots('turbo')[0]?.at ?? [0, 0, 0];
+  const radius = (z: number) => extreme(meshes('rotor'), (p) => (Math.abs(p.z - z) < 0.03 ? Math.hypot(p.x, p.y) : 0));
+  expect(radius(at[2])).toBeGreaterThan(0.07);
+  expect(at[1]).toBe(4.95);
+});
+
+it('joins governor and fuel index sensor to the regulating shaft of the fuel pumps', () => {
+  const rack = ship.wiring?.devices.find(({ id }) => id === 'rack')?.spots[0].at ?? [0, 0, 0];
+  const lever = { x: -1.18, y: 3.8 };
+  expect(rack.slice(0, 2)).toEqual([lever.x, lever.y]);
+  const shaft = extreme(meshes('pumps'), (p) => (Math.hypot(p.x - lever.x, p.y - lever.y) < 0.021 ? p.z : -Infinity));
+  expect(shaft).toBeGreaterThan(2.2);
+});
