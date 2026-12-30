@@ -60,6 +60,7 @@ function endPlate(p: Part, end: Side): void {
   });
   const plate = Kit.poly([[-wallX(0), 0], ...opening, [wallX(0), 0], [wallX(top), top], [-wallX(top), top]]);
   p.add('enamel', Kit.at(Kit.ext(plate, 0.045, { bevel: 0.006 }), 0, 0, end * 2.2));
+  if (end < 0) return; // the chain runs close behind the rear wall
   for (const x of [-0.72, 0.72]) p.add('enamel', Kit.at(Kit.box(0.035, 2.6, 0.05, 0.008), x, 1.36, end * 2.245));
   for (const y of [1.25, 2.3]) p.add('enamel', Kit.at(Kit.box(1.8, 0.035, 0.05, 0.008), 0, y, end * 2.245));
 }
@@ -139,8 +140,9 @@ function chainCase(p: Part): void {
     return [camX + Math.cos(a) * r, camY + Math.sin(a) * r];
   });
   const outline: Vec2[] = [[-reach, 0.01], [reach, 0.01], ...arc];
-  const skin = Kit.poly(outline);
-  skin.holes.push(Kit.poly(Kit.inset(outline, 0.03).reverse()));
+  // Open at the bottom, where the chain runs down into the bedplate
+  const [[left], [right], ...inner] = Kit.inset(outline, 0.03);
+  const skin = Kit.poly([[-reach, 0.01], [left, 0.01], ...inner.reverse(), [right, 0.01], ...outline.slice(1)]);
   p.add('enamel', Kit.at(Kit.ext(skin, 0.24, { bevel: 0.005, crease: 0.4 }), 0, 0, z));
   const lid = Kit.poly(Kit.inset(outline, -0.035));
   p.add('enamel', Kit.at(Kit.ext(lid, 0.03, { bevel: 0.008, crease: 0.4 }), 0, 0, z - 0.135));

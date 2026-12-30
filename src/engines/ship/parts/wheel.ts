@@ -29,8 +29,8 @@ export function wheel(p: Part, moving: ShipMoving): void {
 /** Electric motor and gearbox that turn the engine slowly for maintenance. They stand on the engine's foot. */
 function turningGear(p: Part): void {
   const [x, y] = [1.13, -0.32];
-  p.add('forged', Kit.at(Kit.gear(PINION_R, PINION_TEETH, 0.1, { depth: 0.045 }), x, y, Z + 0.13));
-  p.add('steel', Kit.at(Kit.cyl(0.035, 0.36, 'z', 16), x, y, Z + 0.1));
+  p.add('forged', Kit.at(Kit.gear(PINION_R, PINION_TEETH, 0.1, { depth: 0.045 }), x, y, Z + 0.11));
+  p.add('steel', Kit.at(Kit.cyl(0.035, 0.3, 'z', 16), x, y, Z));
   p.add('enamel', Kit.at(Kit.box(0.3, 0.34, 0.22, 0.03), x + 0.1, y, Z - 0.16));
   p.add('enamel', Kit.at(Kit.box(0.34, 0.05, 0.4, 0.01), x + 0.12, y - 0.2, Z - 0.1), Kit.at(Kit.box(0.26, 0.44, 0.3, 0.02), x + 0.14, y - 0.44, Z - 0.1)); // prettier-ignore
   p.add('anod', Kit.at(Kit.cyl(0.12, 0.34, 'y', 28), x + 0.12, y + 0.36, Z - 0.16));

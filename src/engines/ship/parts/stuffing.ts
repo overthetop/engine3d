@@ -9,9 +9,9 @@ export function stuffing(p: Part): void {
   for (const z of dims.bores) {
     const body = Kit.lathe(
       [
-        [0.081, y - 0.075],
-        [0.135, y - 0.075],
-        [0.145, y - 0.065],
+        [0.081, y - 0.068],
+        [0.135, y - 0.068],
+        [0.145, y - 0.058],
         [0.145, y + 0.005],
         [0.215, y + 0.005],
         [0.22, y + 0.01],

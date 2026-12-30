@@ -1,6 +1,7 @@
 import { type BufferGeometry, Shape } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import type { Vec2 } from '../../../types';
 import { dims } from '../dims';
 import type { ShipMoving } from '../moving';
 import { nut } from '../shapes';
@@ -10,19 +11,7 @@ const L = dims.rodL;
 /** Connecting rods (instanced, origin at the crankpin). */
 export function rods(p: Part, moving: ShipMoving): void {
   const forged: BufferGeometry[] = [
-    // Shaft, flaring into the seats of both bearings
-    Kit.lathe(
-      [
-        [0.13, 0.27],
-        [0.112, 0.42],
-        [0.1, 0.56],
-        [0.094, L - 0.56],
-        [0.104, L - 0.42],
-        [0.13, L - 0.3],
-        [0.13, L - 0.24],
-      ],
-      28,
-    ),
+    shaft(),
     bearing(0.227, 0.3, 0.17, 0.31), // lower half of the crankpin bearing
     Kit.at(bearing(0.227, 0.3, 0.17, 0.31), 0, 0, 0, 0, 0, Math.PI),
     Kit.at(bearing(0.202, 0.268, 0.42, 0.29), 0, L, 0, 0, 0, Math.PI), // seat of the crosshead pin, open on top
@@ -41,6 +30,18 @@ export function rods(p: Part, moving: ShipMoving): void {
     for (const z of [-0.15, 0.15]) bolts.push(...nut(0.026, 0.045).map((g) => Kit.at(g, x, L + 0.095, z)));
   moving.rods = p.instanced({ forged, ringB: metal, bolt: bolts, satin }, dims.bores.length);
   dims.bores.forEach((z) => p.anchors.push([0, 1.1, z]));
+}
+
+/** Shaft that flares into the seats of both bearings, but stays thin enough along Z to swing between the crank webs. */
+function shaft(): BufferGeometry {
+  const profile: Vec2[] = [[0.14, 0.27], [0.115, 0.42], [0.1, 0.56], [0.09, L - 0.56], [0.104, L - 0.42], [0.13, L - 0.3], [0.13, L - 0.24]]; // prettier-ignore
+  const g = Kit.lathe(profile, 28);
+  const { position } = g.attributes;
+  for (let i = 0; i < position.count; i++) {
+    const r = Math.hypot(position.getX(i), position.getZ(i));
+    if (r > 0.09) position.setZ(i, (position.getZ(i) * 0.09) / r);
+  }
+  return Kit.crease(g, 0.6);
 }
 
 /** Upper half of a bearing housing, with a shoulder for the studs on each side. */

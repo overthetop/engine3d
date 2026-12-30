@@ -16,6 +16,7 @@ export function turbo(p: Part): void {
   outlet.lineTo(-0.33, 0.78);
   outlet.lineTo(-0.4, 0);
   outlet.absarc(0, 0, 0.4, Math.PI, Math.PI * 2, false);
+  Kit.hole(outlet, 0, 0, 0.32);
   p.add('iron', at(Kit.ext(outlet, 0.46, { bevel: 0.03, curve: 24, round: 2 }), -0.26));
   p.add('iron', at(Kit.box(0.78, 0.045, 0.6, 0.01), -0.26).translate(0, 0.8, 0));
   p.add('dark', Kit.at(Kit.box(0.58, 0.006, 0.4, 0), x, y + 0.824, -0.26));
