@@ -23,7 +23,7 @@ export function oilpump(p: Part): void {
     p.add('black', at(Kit.at(Kit.box(0.02, 0.016, 0.12, 0.003), 0.188, 0, 0).rotateZ(a), 0.7));
   }
   p.add('plastic', at(Kit.at(Kit.box(0.16, 0.13, 0.13, 0.012), 0.12, -0.13, 0), 0.72));
-  p.add('dark', at(Kit.at(Kit.box(0.12, 0.09, 0.02, 0.004), 0.12, -0.13, 0.065), 0.72));
+  p.add('dark', at(Kit.at(Kit.box(0.02, 0.09, 0.1, 0.004), 0.2, -0.13, 0), 0.72));
   p.label('OIL PUMP 12 V', 0.34, 0.075, [X - 0.1695, Y, z + 0.41, 0, -Math.PI / 2, 0], { color: '#23272c' });
   p.anchors.push([X, Y - 0.15, z + 0.4], [X, Y, z + 0.76]);
 }

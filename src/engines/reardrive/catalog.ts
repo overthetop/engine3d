@@ -1,5 +1,6 @@
 import type { Vec3 } from '../../types';
-import type { EngineText, PartDefinition } from '../types';
+import type { PartDefinition, WiredText } from '../types';
+import type { RearDriveDevice } from './wiring';
 
 /** Travel to a place given as x, y and z from the assembled seat. */
 const to = (x: number, y: number, z: number, stage = 0) => ({
@@ -303,7 +304,15 @@ export const catalog = [
     view: [-62, 14],
     hiddenBy: [],
   },
+  {
+    id: 'harness',
+    subsystem: 'fuel',
+    explode: to(0, 5.4, 4.2, 0.05),
+    pivot: [0, 1, 0],
+    view: [-40, 25],
+    hiddenBy: [],
+  },
 ] as const satisfies readonly PartDefinition[];
 
 export type RearDrivePart = (typeof catalog)[number]['id'];
-export type RearDriveText = EngineText<RearDrivePart>;
+export type RearDriveText = WiredText<RearDrivePart, RearDriveDevice>;

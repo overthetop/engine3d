@@ -21,7 +21,7 @@ It is written in TypeScript with [Three.js](https://threejs.org). All geometry i
 
 ![Part inspector](docs/inspector.jpg)
 
-The diesel, the V-twin, the tank V12, the jet, the ship engine, the submarine diesel and the electric drive also have their **wiring harness**: every sensor and actuator in 3D, a harness layout and a wiring diagram.
+Every engine also has its **wiring harness**: every sensor and actuator in 3D, a harness layout and a wiring diagram.
 
 ![Harness layout of the diesel, with every sensor numbered](docs/wiring-layout.jpg)
 
@@ -38,6 +38,8 @@ The diesel, the V-twin, the tank V12, the jet, the ship engine, the submarine di
 ![Harness layout of the submarine diesel](docs/submarine-wiring.jpg)
 
 ![Harness layout of the electric drive](docs/electric-wiring.jpg)
+
+![Harness layout of the Tesla rear drive](docs/reardrive-wiring.jpg)
 
 ![The same page in Arabic, laid out right to left, and in Japanese](docs/languages.jpg)
 
@@ -101,14 +103,14 @@ All are representative designs, not copies of production engines. The Tesla rear
 | Engine           | Output                           | Motor                                                                                              | Gears                                                          | Selectable parts |
 | ---------------- | -------------------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ---------------- |
 | Electric drive   | 150 kW, 310 Nm, up to 16,000 rpm | 8 magnet poles, 48 slots, hairpin windings, 0.8 mm air gap, stator 220 mm across                   | 23 / 67 and 21 / 73 teeth, 10.13 : 1 in all, with differential | 25               |
-| Tesla rear drive | 200 kW, 400 Nm, up to 18,000 rpm | 6 magnet poles, 54 slots, round-wire windings, 0.7 mm air gap, stator 225 mm across, cooled by oil | 31 / 81 and 24 / 83 teeth, 9.04 : 1 in all, with differential  | 27               |
+| Tesla rear drive | 200 kW, 400 Nm, up to 18,000 rpm | 6 magnet poles, 54 slots, round-wire windings, 0.7 mm air gap, stator 225 mm across, cooled by oil | 31 / 81 and 24 / 83 teeth, 9.04 : 1 in all, with differential  | 28               |
 
 - **Diesel parts:** block, crankshaft, bearing caps, pistons, rings, rods, head, valves, camshafts, injectors and rail, glow plugs, intake and turbo, exhaust manifold, timing drive and water pump, flywheel, oil pan, valve cover, head gasket, accessory drive, high-pressure pump, EGR, oil pump, starter, wiring harness.
 - **V-twin parts:** cases, crankshaft and flywheels, fork-and-blade rods, pistons, rings, finned cylinders, heads, valves and rockers, rocker covers, camshaft and pushrods, cam cover, oil pump and filter, throttle body and air cleaner, spark plugs and coil, exhaust, primary drive with clutch and alternator, primary cover, gearbox, starter, wiring harness.
 - **Tank V12 parts:** crankcase and cylinder banks, crankshaft, bearing caps, rods, pistons, rings, wet liners, twelve separate heads, valves and buckets, camshafts, camshaft covers, timing gears and case, vibration damper, coolant pumps, intake manifolds and air horn, charge-air cooler, in-line injection pump, injectors and fuel lines, turbochargers, exhaust manifolds, flywheel and its housing, oil pan, oil pumps, oil filters, starter, wiring harness.
 - **Jet parts:** fan case, nose cone, fan, booster, its vanes and splitter, fan frame, low-pressure shaft, high-pressure compressor, its case with variable vanes, bleed air pipes, combustion case, fuel nozzles and igniters, combustor, turbine inlet vanes, high-pressure turbine, turbine case, low-pressure turbine, turbine rear frame, exhaust nozzle, radial shaft and gears, accessory gearbox, starter, fuel pump, oil tank, engine computer, wiring harness.
 - **Electric drive parts:** motor housing, cooling jacket, stator core, hairpin windings, rotor core, magnets, rotor shaft, bearings, position sensor, end cover, gear housing cover, counter shaft, final gear and differential, parking lock, wheel shafts, oil pump with filter and cooler, phase bars, inverter housing, power modules, capacitor, control board, inverter lid, high-voltage cables, coolant hoses, wiring harness.
-- **Tesla rear drive parts:** gear housing, motor housing, motor end cover, stator core, windings, oil spray rings, rotor core, magnets, rotor shaft, bearings, position sensor, gear housing cover, counter shaft, final gear and differential, oil shroud, half shafts, electric oil pump, heat exchanger and oil filter, phase bars with current sensors, inverter housing, 24 silicon carbide modules, busbars, capacitor, control board, inverter lid, high-voltage cables, coolant hoses.
+- **Tesla rear drive parts:** gear housing, motor housing, motor end cover, stator core, windings, oil spray rings, rotor core, magnets, rotor shaft, bearings, position sensor, gear housing cover, counter shaft, final gear and differential, oil shroud, half shafts, electric oil pump, heat exchanger and oil filter, phase bars with current sensors, inverter housing, 24 silicon carbide modules, busbars, capacitor, control board, inverter lid, high-voltage cables, coolant hoses, wiring harness.
 - **Ship engine parts:** frame box with crosshead guides, bedplate, crankshaft, main and thrust bearings, connecting rods, crossheads, pistons with rods, stuffing boxes, cylinder frame, tie rods, liners with ports, covers, exhaust valves and their housings, camshaft, hydraulic valve drive, fuel pumps, fuel valves, starting air, scavenge air receiver and cooler, exhaust receiver, turbocharger and its rotor, chain drive, turning gear, galleries, wiring harness.
 - **Submarine diesel parts:** frame, lower and upper crankshaft, lower and upper rods, lower and upper pistons, liners, vertical drive, coupling and turning gear, generator armature, generator housing, blower casing, blower rotors, air receivers, injectors, injection pumps, camshafts, exhaust manifolds, starting air, crankcase doors, top cover, oil pan, gear case with governor and gauges, water pumps, oil pump, wiring harness.
 - **Diesel wiring:** 8 kinds of sensors, 6 kinds of actuators, engine computer, alternator and vehicle plug.
@@ -118,6 +120,7 @@ All are representative designs, not copies of production engines. The Tesla rear
 - **Ship engine wiring:** 12 kinds of sensors, 6 kinds of actuators and motors, control cabinet, and two plugs for the ship's power and data. Real ships have a second, separate set of sensors that can only stop the engine; it is left out.
 - **Submarine diesel wiring:** 9 kinds of sensors, the alarm horn, an alarm panel and the plug to the boat. As on engines of the 1940s, the wires only measure and warn: governor, injection and starting work without current.
 - **Electric drive wiring:** 8 kinds of sensors, 3 of them inside the inverter, 3 kinds of actuators and motors, inverter control, and the plugs for the car and the high-voltage battery.
+- **Tesla rear drive wiring:** 8 kinds of sensors, 3 of them inside the inverter, the motor of the oil pump and the motor phases, inverter control, and the plugs for the car and the high-voltage battery.
 - Every wire has its color, cross-section and pin. These are representative harnesses, not those of particular vehicles. The 3D harness, both drawings and the tables come from one description per engine, `wiring.ts`.
 - Pistons and rods follow exact slider-crank motion. Cams turn at half speed, or at full speed in the two-strokes, and the lobe shapes match the valve lift. V-twin pushrods and rockers move with the lobes, and the tank's gears mesh tooth by tooth. Every link of the ship's camshaft chain moves.
 - The jet's core turns 2.8 times as fast as its fan, and the gears of its accessory drive mesh at their true ratios.
@@ -178,7 +181,7 @@ Measured with `npm run bench` at 1440 × 860:
 | Tank V12         | 248 KB                     | 26 KB                 | 98 draw calls, 447k triangles | 233 draw calls                  | 1.3–2.7 ms                    | 4.5 ms                           |
 | Jet turbofan     | 249 KB                     | 30 KB                 | 70 draw calls, 448k triangles | 171 draw calls                  | 1.2–2.4 ms                    | 5.1 ms                           |
 | Electric drive   | 246 KB                     | 26 KB                 | 46 draw calls, 261k triangles | 118 draw calls                  | 1.3–1.9 ms                    | 2.9 ms                           |
-| Tesla rear drive | 239 KB                     | 26 KB                 | 42 draw calls, 252k triangles | 125 draw calls                  | 1.1–2.1 ms                    | 2.8 ms                           |
+| Tesla rear drive | 244 KB                     | 28 KB                 | 45 draw calls, 285k triangles | 129 draw calls                  | 1.1–2.1 ms                    | 3.6 ms                           |
 | Ship             | 252 KB                     | 29 KB                 | 71 draw calls, 429k triangles | 153 draw calls                  | 1.3–2.3 ms                    | 5.6 ms                           |
 | Submarine        | 249 KB                     | 28 KB                 | 82 draw calls, 445k triangles | 175 draw calls                  | 1.3–2.4 ms                    | 4.0 ms                           |
 

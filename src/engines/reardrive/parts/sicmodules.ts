@@ -21,5 +21,7 @@ export function sicmodules(p: Part): void {
         }
         p.add('dark', put(Kit.cyl(0.009, 0.003, 'y', 10, 0), -0.055, 0.0545, 0.03));
       }
+  // One temperature sensor for each phase, on the floor between its two groups
+  for (const row of ROWS) p.add('bronze', inTray(Kit.at(Kit.box(0.05, 0.02, 0.05, 0.003), 0.2, y + 0.01, row)));
   p.anchors.push([TRAY.x + COLUMNS.low, TRAY.y, TRAY.z - 0.2], [TRAY.x + COLUMNS.high, TRAY.y + ROWS[2], TRAY.z - 0.2]);
 }

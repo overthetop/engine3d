@@ -24,6 +24,10 @@ export function capacitor(p: Part): void {
     p.add('copper', inTray(Kit.at(Kit.box(0.1, 0.02, 0.2, 0.003), x, 0.4, 0.84)));
     p.add(i ? 'red' : 'plastic', inTray(Kit.at(Kit.box(0.12, 0.06, 0.05, 0.006), x, 0.4, 0.775)));
   }
+  // Chain of resistors across both terminals, which measures the voltage
+  p.add('pcb', inTray(Kit.at(Kit.box(0.34, 0.014, 0.048, 0.002), 1.03, 0.437, 0.776)));
+  for (let i = 0; i < 6; i++)
+    p.add('dark', inTray(Kit.at(Kit.box(0.036, 0.016, 0.03, 0.002), 0.905 + i * 0.05, 0.451, 0.776)));
   const core = Kit.rect(0.4, 0.16, 0.05, 1.03, 0.4);
   core.holes.push(Kit.rectPath(0.34, 0.09, 0.03, 1.03, 0.4));
   p.add('dark', inTray(Kit.at(Kit.ext(core, 0.06), 0, 0, 0.87)));
