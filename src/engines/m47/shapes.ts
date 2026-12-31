@@ -61,18 +61,31 @@ export function lobeOutline(side: Side, cylinder: number, points: number): Vec2[
   });
 }
 
-/** Height of the ports on both sides of the head, and half the distance between the two of one cylinder. */
+/** Height of the ports on both sides of the head, and half the distance between the two intake ducts of a cylinder. */
 export const PORT_Y = 2.67;
 export const PORT_Z = 0.14;
 
+/** Joint of the crankcase with the oil pan. */
+export const SKIRT_Y = -0.55;
+
 /** Middle of the plenum of the intake manifold, which runs along the engine. */
 export const PLENUM = { x: 1.26, y: 3.0, from: -1.62, to: 1.6 } as const;
-/** The way of the air from the plenum into one port. The second port of a cylinder has a flap that can shut it. */
+/** The way of the air from the plenum into the lower port of a cylinder. A flap can shut it. */
 export const runnerPath = (z: number): Vec3[] => [
   [HEAD_W + 0.05, PORT_Y, z],
   [0.92, PORT_Y + 0.01, z],
   [1.06, PORT_Y + 0.07, z],
   [1.18, PORT_Y + 0.2, z],
+];
+
+/** The upper duct of a cylinder leads from the top of the plenum into the cover. It is always open and makes swirl. */
+export const SWIRL_PORT = { x: 0.77, y: 3.67, r: 0.1 } as const;
+export const swirlPath = (z: number): Vec3[] => [
+  [PLENUM.x - 0.02, PLENUM.y + 0.14, z],
+  [1.2, 3.38, z],
+  [1.08, 3.57, z],
+  [0.93, 3.655, z],
+  [SWIRL_PORT.x + 0.03, SWIRL_PORT.y, z],
 ];
 
 /** Collecting pipe of the exhaust manifold, and where it leads down into the turbocharger. */

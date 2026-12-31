@@ -1,9 +1,9 @@
-import { Shape } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import type { Vec2 } from '../../../types';
 import { dims } from '../dims';
-import { HALF } from '../shapes';
+import { type M47Moving, turning } from '../moving';
+import { HALF, SKIRT_Y } from '../shapes';
 
 const CAST = { color: '#7f8891', metalness: 0.6, roughness: 0.6 };
 /** Between the bores, front to rear. */
@@ -13,18 +13,18 @@ export const BOLT_X = 0.5;
 export const BOLT_Z = dims.mains.map((z) => z * 0.99);
 /** Holes for the coolant on its way from the block to the head. */
 export const PASSAGES: readonly Vec2[] = dims.bores.flatMap((z) => [-0.57, 0.57].flatMap((x) => [-0.17, 0.17].map((dz): Vec2 => [x, z + dz]))); // prettier-ignore
-/** Joint with the oil pan. */
-export const SKIRT_Y = -0.55;
 /** Outer half width of the crankcase, and of the wall around the cylinders. */
 export const SKIRT_W = 0.94;
 const WALL_W = 0.6;
+/** Ring of the speed sensor, and the plate in front of the gearbox. */
+export const RELUCTOR = { r: 0.435, z: -HALF - 0.09 };
+export const PLATE_Z = -HALF - 0.035;
 
 /** Cast iron block: four bores, five bulkheads for the crankshaft and a skirt that reaches far below it. */
 export function block(p: Part): void {
   barrels(p);
   crankcase(p);
   outside(p);
-  rear(p);
   p.anchors.push(...dims.bores.map((z) => [0, dims.deckY, z] as const));
 }
 
@@ -63,13 +63,7 @@ function crankcase(p: Part): void {
     for (const [x, y] of [[0.88, 0], [0.88, 0.6], [0.53, 1.0], [-0.53, 1.0]]) s.lineTo(x, y); // prettier-ignore
     // The front and rear walls are thicker, and are seen from outside
     p.mesh('iron', [Kit.at(Kit.ext(s, end ? 0.26 : 0.2, { curve: 14 }), 0, 0, end ? Math.sign(z) * (HALF - 0.13) : z)], end ? undefined : inside); // prettier-ignore
-    const shell = new Shape();
-    shell.absarc(0, 0, 0.337, 0, Math.PI, false);
-    shell.absarc(0, 0, 0.303, Math.PI, 0, true);
-    p.mesh('bronze', [Kit.at(Kit.ext(shell, 0.18, { bevel: 0, curve: 14 }), 0, 0, z)], inside);
   }
-  // One jet for each piston, which sprays oil at it from below
-  for (const z of dims.bores) p.mesh('zinc', [Kit.at(Kit.cyl(0.04, 0.05, 'y', 10), 0.47, 0.78, z + 0.32), Kit.tube([[0.47, 0.76, z + 0.32], [0.42, 0.74, z + 0.24], [0.33, 0.8, z + 0.12]], 0.014, 8, 6)], inside); // prettier-ignore
 }
 
 function outside(p: Part): void {
@@ -104,11 +98,50 @@ function outside(p: Part): void {
   p.label('2.0 · 84 × 90', 0.8, 0.11, [0.9415, 0.2, -0.68, 0, Math.PI / 2, 0], CAST);
 }
 
-/** Aluminum flange with the seal of the crankshaft. */
-function rear(p: Part): void {
+/** Seal cap at the rear end of the crankshaft. The ring behind it has magnetic poles for the speed sensor. */
+export function rearseal(p: Part, moving: M47Moving): void {
   const s = Kit.poly([[-0.72, -0.5], [0.72, -0.5], [0.72, 0.1], [0.42, 0.6], [-0.42, 0.6], [-0.72, 0.1]]); // prettier-ignore
   Kit.hole(s, 0, 0, 0.38);
-  p.add('diecast', Kit.at(Kit.ext(s, 0.035, { curve: 18 }), 0, 0, -HALF - 0.012));
+  p.add('diecast', Kit.at(Kit.ext(s, 0.035, { curve: 18 }), 0, 0, -HALF - 0.018));
+  p.add('diecast', Kit.at(Kit.ring(0.45, 0.48, 0.09, 'z', 40), 0, 0, -HALF - 0.07));
   p.add('rubber', Kit.at(Kit.ring(0.335, 0.382, 0.04, 'z', 36), 0, 0, -HALF - 0.012));
-  p.add('zinc', Kit.boltsOn([[-0.64, -0.42], [0.64, -0.42], [-0.65, 0.08], [0.65, 0.08], [0.38, 0.52], [-0.38, 0.52]], -HALF - 0.028, -1, 0.026)); // prettier-ignore
+  p.add('zinc', Kit.boltsOn([[-0.64, -0.42], [0.64, -0.42], [-0.65, 0.08], [0.65, 0.08], [0.38, 0.52], [-0.38, 0.52]], -HALF - 0.034, -1, 0.026)); // prettier-ignore
+  const spin = turning(moving, p.addGroup(), 1);
+  const ring = (r0: number, r1: number, depth: number) => Kit.at(Kit.ring(r0, r1, depth, 'z', 48, 0), 0, 0, RELUCTOR.z);
+  p.mesh('satin', [ring(0.33, 0.4, 0.02)], spin);
+  p.mesh('plastic', [ring(0.4, RELUCTOR.r, 0.04)], spin);
+  p.anchors.push([0.6, 0, -HALF], [-0.6, 0, -HALF]);
+}
+
+/** Thin plate that closes the gap between block and gearbox, with an opening for the starter. */
+export function rearplate(p: Part): void {
+  const arc = (r: number, from: number, to: number) =>
+    Array.from({ length: 33 }, (_, i): Vec2 => {
+      const a = from + ((to - from) * i) / 32;
+      return [Math.cos(a) * r, Math.sin(a) * r];
+    });
+  const [low, high] = [-0.62, Math.PI + 0.62];
+  const plate = Kit.poly([...arc(1.36, low, 0.02), [1.56, 0.12], [1.56, 0.56], [1.3, 0.7], ...arc(1.36, 0.56, high), ...arc(1.1, high, low)]); // prettier-ignore
+  Kit.hole(plate, 1.27, 0.36, 0.19);
+  const holes = [0.95, 1.5, 2.1, 2.7, 3.3, 3.62].map((a): Vec2 => [Math.cos(a) * 1.28, Math.sin(a) * 1.28]);
+  for (const [x, y] of holes) Kit.hole(plate, x, y, 0.045);
+  p.add('satin', Kit.at(Kit.ext(plate, 0.012, { bevel: 0, curve: 14 }), 0, 0, PLATE_Z));
+  p.add(
+    'zinc',
+    holes.map(([x, y]) => Kit.at(Kit.ring(0.05, 0.07, 0.02, 'z', 14, 0), x, y, PLATE_Z)),
+  );
+  p.anchors.push([-1.2, 0.3, PLATE_Z], [1.2, 0.8, PLATE_Z]);
+}
+
+/** One nozzle below each piston sprays oil against it, and a small one in front oils the chain. */
+export function jets(p: Part): void {
+  for (const z of dims.bores) {
+    const at = z + 0.32;
+    p.add('zinc', Kit.at(Kit.box(0.09, 0.03, 0.16, 0.006), 0.47, 0.79, at), Kit.at(Kit.cyl(0.035, 0.05, 'y', 12), 0.47, 0.76, at - 0.03)); // prettier-ignore
+    p.add('satin', Kit.tube([[0.47, 0.76, at], [0.44, 0.73, at - 0.06], [0.38, 0.75, at - 0.16], [0.33, 0.82, at - 0.2]], 0.016, 10, 7)); // prettier-ignore
+    p.add('bolt', Kit.at(Kit.hex(0.035, 0.03), 0.47, 0.74, at + 0.05));
+    p.anchors.push([0.47, 0.78, at]);
+  }
+  p.add('zinc', Kit.at(Kit.cyl(0.03, 0.1, 'z', 10), 0.42, 0.5, HALF + 0.02));
+  p.add('satin', Kit.tube([[0.42, 0.5, HALF + 0.06], [0.42, 0.52, HALF + 0.11], [0.45, 0.58, HALF + 0.15]], 0.014, 8, 7)); // prettier-ignore
 }

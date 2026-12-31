@@ -29,18 +29,28 @@ export function pistons(p: Part, moving: M47Moving): void {
     const out = Math.atan2(z, x);
     s.absarc(0, 0, 0.385, out - 0.3, out + 0.3, false);
     s.absarc(0, 0, 0.245, out + 0.42, out - 0.42, true);
-    return Kit.plan(s, c + 0.0005, c + 0.002, { bevel: 0, curve: 8 });
+    return Kit.plan(s, c + 0.0005, c + 0.002, { bevel: 0, curve: 5 });
   };
   moving.piston = p.instanced(
     {
-      piston: [Kit.lathe(outside, 40), ...[-1, 1].map((s) => Kit.at(Kit.ring(0.14, 0.17, 0.14, 'z', 22), 0, 0, s * 0.2))], // prettier-ignore
+      piston: [Kit.lathe(outside, 32), ...[-1, 1].map((s) => Kit.at(Kit.ring(0.141, 0.17, 0.14, 'z', 22), 0, 0, s * 0.2))], // prettier-ignore
       // The skirt is coated against wear
-      aluDark: [Kit.plan(skirt, -0.17, 0.125, { bevel: 0.006, curve: 14 })],
-      bowl: [Kit.lathe(bowl, 36), ...[-1, 1].flatMap((x) => [-1, 1].map((z) => pocket(x, z)))],
+      aluDark: [Kit.plan(skirt, -0.17, 0.125, { bevel: 0.006, curve: 9 })],
+      bowl: [Kit.lathe(bowl, 26), ...[-1, 1].flatMap((x) => [-1, 1].map((z) => pocket(x, z)))],
+    },
+    dims.bores.length,
+  );
+  for (const z of dims.bores) p.anchors.push([0, 1.7, z]);
+}
+
+/** Hollow pins that join piston and rod, each kept in place by two spring rings. */
+export function pins(p: Part, moving: M47Moving): void {
+  moving.pins = p.instanced(
+    {
       steel: [Kit.ring(0.08, 0.14, 0.6, 'z', 24)],
       zinc: [-1, 1].map((s) => Kit.at(Kit.torus(0.136, 0.009, 'z', 18, 5), 0, 0, s * 0.304)),
     },
     dims.bores.length,
   );
-  for (const z of dims.bores) p.anchors.push([0, 1.7, z]);
+  for (const z of dims.bores) p.anchors.push([0, 1.3, z]);
 }

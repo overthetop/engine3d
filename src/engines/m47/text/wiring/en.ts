@@ -10,7 +10,7 @@ export const wiring: M47Text['wiring'] = {
   },
   crank: {
     name: 'Crankshaft speed sensor',
-    what: 'A Hall sensor at the rear of the block. It looks at a toothed ring on the flywheel that has a gap.',
+    what: 'A Hall sensor in the cap of the rear oil seal. It looks at a wheel with marks and a gap on the crankshaft.',
     signal: 'Every tooth switches the voltage between about 0 and 5 V. The gap tells the computer where piston 1 is.',
     fault: 'The engine dies or does not start, although the starter turns.',
   },
@@ -37,7 +37,7 @@ export const wiring: M47Text['wiring'] = {
   },
   chargetemp: {
     name: 'Charge air temperature sensor',
-    what: 'A probe in the housing in front of the intake manifold, where the cooled air comes in.',
+    what: 'A probe in the pipe that brings the cooled air to the intake manifold.',
     signal:
       'Its resistance falls as the air gets warmer: about 2,500 Ω at 20 °C. Warm air is thinner, so the computer allows less fuel.',
     fault: 'A little more smoke or a little less power. Many drivers notice nothing.',
@@ -48,6 +48,13 @@ export const wiring: M47Text['wiring'] = {
     signal:
       'It gives about 0.5 V without pressure and about 4.5 V near the top of its range. The computer compares this with the target many times per second.',
     fault: 'The engine starts badly, stalls or runs with limited power.',
+  },
+  fueltemp: {
+    name: 'Fuel temperature sensor',
+    what: 'A probe in the fuel line just before the high-pressure pump.',
+    signal:
+      'Its resistance falls as the fuel warms: about 2,500 Ω at 20 °C. Warm fuel is thinner, so the computer corrects the amount and protects the pump from fuel that is too hot.',
+    fault: 'Slightly less power, or a fault code. Often it is only the plug.',
   },
   coolant: {
     name: 'Coolant temperature sensor',
@@ -65,7 +72,7 @@ export const wiring: M47Text['wiring'] = {
   },
   oillevel: {
     name: 'Oil level sensor',
-    what: 'A probe in the side of the oil pan. It has no moving pieces.',
+    what: 'A probe in the floor of the rear, deep end of the oil pan. It has no moving pieces.',
     signal: 'It is heated briefly and then cools down. Oil cools it faster than air does, so the time shows the level.',
     fault: 'A yellow oil light although the level is right. Trust the dipstick.',
   },
@@ -79,8 +86,16 @@ export const wiring: M47Text['wiring'] = {
   glow: {
     name: 'Glow plugs',
     what: 'Four heating rods below the intake ports, each with a single wire. The current returns through the metal of the engine.',
-    signal: 'A control unit switches about 12 V to them. When cold, each one draws well over 10 A at first.',
+    signal:
+      'The control unit sends pulses of 12 V that work like a steady 6 V. When cold, each one draws well over 10 A at first.',
     fault: 'Smoke and shaking after a cold start. A good plug has less than about 1 Ω.',
+  },
+  glowunit: {
+    name: 'Glow plug control unit',
+    what: 'The box below the intake manifold that switches the four glow plugs.',
+    signal:
+      'A thick cable brings battery current. The computer sends the request over one wire, and the box answers on it which plug has failed.',
+    fault: 'All four plugs stay cold, with bad starts in frost. Check its battery cable first.',
   },
   metering: {
     name: 'Fuel metering valve',
@@ -105,14 +120,14 @@ export const wiring: M47Text['wiring'] = {
   },
   egrvalve: {
     name: 'Exhaust recirculation valve control',
-    what: 'A vacuum valve beside the intake manifold, the front one of two.',
+    what: 'A vacuum valve on the left side of the engine, beside the housing of the oil filter.',
     signal:
       'It passes vacuum to the capsule on the recirculation valve. The air mass meter shows the computer how much exhaust is taking the place of fresh air.',
     fault: 'Smoke, slow response or a fault code for the air mass.',
   },
   swirl: {
     name: 'Swirl flap valve',
-    what: 'A vacuum valve beside the intake manifold, the rear one of two.',
+    what: 'A vacuum valve on the outside of the intake manifold.',
     signal:
       'It is either on or off. With vacuum, the capsule shuts the flaps at low speed. Without it, a spring keeps them open.',
     fault: 'Less torque at low speed or more soot. A leaking capsule does the same.',

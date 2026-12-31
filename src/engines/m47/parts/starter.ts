@@ -22,6 +22,6 @@ export function starter(p: Part): void {
   p.add('gloss', Kit.at(Kit.cyl(0.105, 0.38, 'z', 30), x + 0.02, y - 0.285, -1.6));
   p.add('plastic', Kit.at(Kit.cyl(0.092, 0.09, 'z', 26), x + 0.02, y - 0.285, -1.38));
   p.add('copper', Kit.at(Kit.cyl(0.022, 0.1, 'z', 8), x - 0.03, y - 0.32, -1.3), Kit.at(Kit.cyl(0.022, 0.1, 'z', 8), x + 0.03, y - 0.24, -1.3), Kit.tube([[x + 0.03, y - 0.24, -1.28], [x + 0.04, y - 0.2, -1.2], [x + 0.02, y - 0.15, -1.12]], 0.02, 10, 8)); // prettier-ignore
-  p.label(['12 V', '1.8 kW'], 0.22, 0.13, [x - 0.1715, y, -1.36, 0, -Math.PI / 2, 0], { background: '#c9ced4', color: '#14171c', metalness: 0.4 }); // prettier-ignore
+  p.label(['12 V', '2.0 kW'], 0.22, 0.13, [x - 0.1715, y, -1.36, 0, -Math.PI / 2, 0], { background: '#c9ced4', color: '#14171c', metalness: 0.4 }); // prettier-ignore
   p.anchors.push([x, y, -1.5]);
 }

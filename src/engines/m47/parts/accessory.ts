@@ -1,124 +1,172 @@
 import type { BufferGeometry } from 'three';
-import { belt } from '../../../modeling/belt';
-import type { Finish } from '../../../modeling/finishes';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import type { Vec2, Vec3 } from '../../../types';
-import type { M47Moving } from '../moving';
-import { COOLANT_PUMP } from './cooling';
+import { type M47Moving, turning } from '../moving';
+import { type BeltWheel, serpentine } from '../serpentine';
+import { TENSIONER_SHAFT } from './timingcase';
 
-const CRANK = 0.66;
-/** Plane of the ribbed belt. */
-const Z = 2.74;
-const WIDTH = 0.2;
-export const ALTERNATOR: Vec2 = [1.42, 0.44];
-const STEERING: Vec2 = [-1.24, 1.02];
-const COMPRESSOR: Vec2 = [-1.3, 0.02];
-const TENSIONER: Vec2 = [0.66, 1.3];
+/** The two ribbed belts: planes, wheels and radii. The wheels of the main belt go around counterclockwise. */
+export const BELT = {
+  z: 2.74,
+  width: 0.2,
+  crankR: 0.8,
+  pump: [-0.34, 1.62] as Vec2,
+  pumpR: 0.46,
+  alternator: [1.64, 0.36] as Vec2,
+  /** The catalog gives 58.8 mm for the pulley of the alternator, and 70 mm for the roller. */
+  alternatorR: 0.294,
+  steering: [1.72, 1.62] as Vec2,
+  steeringR: 0.6,
+  tensioner: [0.86, 0.96] as Vec2,
+  idler: [1.24, -0.44] as Vec2,
+  rollerR: 0.35,
+  /** Belt of the air conditioning, in front of the other one. */
+  acZ: 2.93,
+  acWidth: 0.14,
+  compressor: [-2.2, -0.2] as Vec2,
+  compressorR: 0.6,
+} as const;
 
-/** One ribbed belt drives the coolant pump, the steering pump, the air conditioning and the alternator. */
-export function accessory(p: Part, moving: M47Moving): void {
-  moving.accessory = [];
-  const wheel = ([x, y]: Vec2, r: number, pieces: Partial<Record<Finish, BufferGeometry[]>>) => {
-    const spin = p.addGroup(x, y);
-    for (const [finish, list] of Object.entries(pieces)) p.mesh(finish as Finish, list, spin);
-    moving.accessory.push({ spin, ratio: CRANK / r });
-    return { x, y, r };
-  };
-  const hub = (r: number) => Kit.at(Kit.lathe([[0, -0.05], [r, -0.05], [r, 0.02], [0.08, 0.05], [0.08, 0.09], [0, 0.09]], 32, 'z'), 0, 0, Z); // prettier-ignore
-  const bolts = (r: number, count: number) => Kit.circle(count, r).map(([x, y]) => Kit.at(Kit.hex(0.028, 0.03, 'z'), x, y, Z + 0.045)); // prettier-ignore
-  const pulleys = [
-    wheel([0, 0], CRANK, damper()),
-    wheel(ALTERNATOR, 0.15, { satin: [grooved(0.15, 0.06)], black: [Kit.at(Kit.cyl(0.12, 0.03, 'z', 24), 0, 0, Z + 0.11)] }), // prettier-ignore
-    wheel(TENSIONER, 0.17, { plastic: [Kit.at(Kit.ring(0.07, 0.17, 0.21, 'z', 34), 0, 0, Z)], steel: [Kit.at(Kit.ring(0.03, 0.072, 0.21, 'z', 20), 0, 0, Z)] }), // prettier-ignore
-    wheel(COOLANT_PUMP, 0.3, { black: [grooved(0.3, 0.24), hub(0.25)], zinc: bolts(0.15, 4) }),
-    wheel(STEERING, 0.3, { black: [grooved(0.3, 0.24), hub(0.25)], zinc: bolts(0.14, 3) }),
-    wheel(COMPRESSOR, 0.27, { satin: [grooved(0.27, 0.2)], black: [Kit.at(Kit.ring(0.06, 0.21, 0.03, 'z', 34), 0, 0, Z + 0.02)], steel: [Kit.at(Kit.cyl(0.07, 0.12, 'z', 20), 0, 0, Z + 0.03)], bolt: bolts(0.14, 3) }), // prettier-ignore
-  ];
-  p.add('rubber', belt(pulleys, Z, WIDTH - 0.02).geometry);
-  alternator(p);
-  steeringPump(p);
-  compressor(p);
-  // Arm and spring housing of the tensioner
-  const [x, y] = TENSIONER;
-  p.add('diecast', Kit.at(Kit.box(0.42, 0.14, 0.06, 0.02), x - 0.16, y - 0.12, 2.59, 0, 0, 0.64), Kit.at(Kit.cyl(0.15, 0.11, 'z', 28), x - 0.32, y - 0.24, 2.54)); // prettier-ignore
-  p.add('bolt', Kit.at(Kit.hex(0.05, 0.05, 'z'), x, y, Z + 0.12), Kit.at(Kit.cyl(0.03, 0.22, 'z', 12), x, y, 2.68), Kit.at(Kit.hex(0.06, 0.04, 'z'), x - 0.32, y - 0.24, 2.61)); // prettier-ignore
-  p.anchors.push([0, 0, Z + 0.1], [...ALTERNATOR, 2.3], [...COMPRESSOR, 2.1], [...STEERING, 2.3]);
+const at = ([x, y]: Vec2, r: number, back = false): BeltWheel => ({ x, y, r, back });
+export const MAIN_BELT = serpentine([at([0, 0], BELT.crankR), at(BELT.idler, BELT.rollerR, true), at(BELT.alternator, BELT.alternatorR), at(BELT.tensioner, BELT.rollerR, true), at(BELT.steering, BELT.steeringR), at(BELT.pump, BELT.pumpR)], BELT.z, BELT.width - 0.02); // prettier-ignore
+export const AC_BELT = serpentine([at([0, 0], BELT.crankR), at(BELT.compressor, BELT.compressorR)].toReversed(), BELT.acZ, BELT.acWidth - 0.02); // prettier-ignore
+
+/** Six ribs, from the crankshaft to the alternator, the steering pump and the coolant pump. */
+export function ribbedbelt(p: Part): void {
+  p.add('rubber', MAIN_BELT.band);
+  p.anchors.push([0.7, 2.1, BELT.z], [0, -0.82, BELT.z]);
 }
 
-/** Rim of a pulley for a belt with six ribs. */
-function grooved(r: number, inner: number): BufferGeometry {
-  const half = WIDTH / 2;
-  const step = (WIDTH - 0.03) / 6;
+/** Four ribs, for the compressor of the air conditioning only. */
+export function acbelt(p: Part): void {
+  p.add('rubber', AC_BELT.band);
+  p.anchors.push([-1.1, 0.6, BELT.acZ], [-1.1, -0.8, BELT.acZ]);
+}
+
+/** Rim of a pulley for a ribbed belt. */
+export function grooved(r: number, inner: number, z: number = BELT.z, width: number = BELT.width): BufferGeometry {
+  const half = width / 2;
+  const ribs = Math.round((width - 0.03) / 0.028);
+  const step = (width - 0.03) / ribs;
   const rim: Vec2[] = [[inner, -half], [r + 0.02, -half], [r + 0.02, 0.012 - half]]; // prettier-ignore
-  for (let k = 0; k < 6; k++) rim.push([r, 0.015 - half + k * step], [r - 0.016, 0.015 - half + (k + 0.5) * step]);
+  for (let k = 0; k < ribs; k++) rim.push([r, 0.015 - half + k * step], [r - 0.016, 0.015 - half + (k + 0.5) * step]);
   rim.push([r + 0.02, half - 0.012], [r + 0.02, half], [inner, half], [inner, -half]);
-  return Kit.at(Kit.lathe(rim, 36, 'z'), 0, 0, Z);
+  return Kit.at(Kit.lathe(rim, 36, 'z'), 0, 0, z);
+}
+export const hub = (r: number) => Kit.at(Kit.lathe([[0, -0.05], [r, -0.05], [r, 0.02], [0.08, 0.05], [0.08, 0.09], [0, 0.09]], 32, 'z'), 0, 0, BELT.z); // prettier-ignore
+export const rimBolts = (r: number, count: number) => Kit.circle(count, r).map(([x, y]) => Kit.at(Kit.hex(0.028, 0.03, 'z'), x, y, BELT.z + 0.045)); // prettier-ignore
+
+/** Pulley on the crankshaft for both belts: hub, a band of rubber and a heavy rim. */
+export function damper(p: Part, moving: M47Moving): void {
+  const spin = turning(moving, p.addGroup(), 1);
+  const put = (g: BufferGeometry, z = 0) => Kit.at(g, 0, 0, BELT.z + z);
+  p.mesh('satin', [grooved(BELT.crankR, 0.66), grooved(BELT.crankR, 0.66, BELT.acZ, BELT.acWidth)], spin);
+  p.mesh('rubber', [put(Kit.ring(0.62, 0.665, 0.32, 'z', 48, 0), 0.08)], spin);
+  // Hub with six claws, which a holding tool fits into
+  const disc = Kit.poly(Kit.circle(48, 0.6));
+  const cut: Vec2[] = Array.from({ length: 72 }, (_, i) => {
+    const r = Math.floor(i / 6) % 2 ? 0.3 : 0.36;
+    return [Math.cos((i / 36) * Math.PI) * r, Math.sin((i / 36) * Math.PI) * r];
+  });
+  disc.holes.push(Kit.holeOf(cut));
+  p.mesh('forged', [put(Kit.ext(disc, 0.05, { bevel: 0.01, curve: 10 }), 0.1), put(Kit.ring(0.585, 0.625, 0.3, 'z', 48), 0.08), put(Kit.lathe([[0.1, -0.23], [0.23, -0.23], [0.24, -0.1], [0.4, -0.06], [0.4, 0.1], [0.3, 0.1], [0.28, 0], [0.1, 0], [0.1, -0.23]], 36, 'z'))], spin); // prettier-ignore
+  // Central bolt with its thick washer
+  p.mesh('bolt', [put(Kit.cyl(0.19, 0.05, 'z', 30), 0.03), put(Kit.hex(0.13, 0.16, 'z'), 0.13), put(Kit.cyl(0.088, 0.5, 'z', 18), -0.2)], spin); // prettier-ignore
+  p.anchors.push([0, 0, BELT.acZ + 0.1]);
 }
 
-/** Damper on the crankshaft: hub, a band of rubber and a heavy rim with the grooves. */
-function damper() {
-  const disc = Kit.poly(Kit.circle(48, 0.5));
-  for (const [x, y] of Kit.circle(5, 0.33, 0.3)) Kit.hole(disc, x, y, 0.085);
-  Kit.hole(disc, 0, 0, 0.1);
-  return {
-    satin: [grooved(CRANK, 0.53)],
-    rubber: [Kit.at(Kit.ring(0.495, 0.535, 0.18, 'z', 48, 0), 0, 0, Z)],
-    forged: [Kit.at(Kit.ext(disc, 0.05, { bevel: 0.01, curve: 10 }), 0, 0, Z + 0.02), Kit.at(Kit.ring(0.47, 0.498, 0.17, 'z', 48), 0, 0, Z), Kit.at(Kit.lathe([[0.1, -0.22], [0.17, -0.22], [0.18, 0], [0.21, 0.02], [0.21, 0.07], [0.1, 0.07], [0.1, -0.22]], 32, 'z'), 0, 0, Z)], // prettier-ignore
-    bolt: [Kit.at(Kit.cyl(0.16, 0.03, 'z', 28), 0, 0, Z + 0.08), Kit.at(Kit.hex(0.12, 0.11, 'z'), 0, 0, Z + 0.14)],
-  };
+/** Roller on an arm, which a coiled spring in a round housing presses on the belt, and a second roller that only guides. */
+export function tensioner(p: Part, moving: M47Moving): void {
+  for (const [x, y] of [BELT.tensioner, BELT.idler]) {
+    const spin = turning(moving, p.addGroup(x, y), -BELT.crankR / BELT.rollerR);
+    const put = (g: BufferGeometry) => Kit.at(g, 0, 0, BELT.z);
+    p.mesh('plastic', [put(Kit.ring(0.33, BELT.rollerR, 0.2, 'z', 38)), put(Kit.ring(0.12, 0.33, 0.05, 'z', 38)), ...Kit.circle(10, 0.22).map(([dx, dy]) => put(Kit.at(Kit.box(0.2, 0.016, 0.16, 0), dx, dy, 0, 0, 0, Math.atan2(dy, dx))))], spin); // prettier-ignore
+    p.mesh('steel', [put(Kit.ring(0.05, 0.13, 0.2, 'z', 24))], spin);
+    p.add('bolt', Kit.at(Kit.hex(0.06, 0.05, 'z'), x, y, BELT.z + 0.12), Kit.at(Kit.cyl(0.05, 0.24, 'z', 14), x, y, BELT.z - 0.02)); // prettier-ignore
+  }
+  // Arm of the tensioner, and the round housing of its spring on the case
+  const [tx, ty] = BELT.tensioner;
+  const [sx, sy] = TENSIONER_SHAFT;
+  const long = Math.hypot(tx - sx, ty - sy);
+  p.add('forged', Kit.at(Kit.box(long + 0.12, 0.13, 0.05, 0.016), (tx + sx) / 2, (ty + sy) / 2, 2.605, 0, 0, Math.atan2(ty - sy, tx - sx))); // prettier-ignore
+  p.add('diecast', Kit.at(Kit.lathe([[0, -0.05], [0.16, -0.05], [0.17, -0.04], [0.17, 0.02], [0.15, 0.035], [0, 0.035]], 32, 'z'), sx, sy, 2.55)); // prettier-ignore
+  p.add('bolt', Kit.at(Kit.hex(0.05, 0.03, 'z'), sx, sy, 2.645));
+  // Foot of the guide roller on the case
+  const [ix, iy] = BELT.idler;
+  p.add('diecast', Kit.at(Kit.cyl(0.11, 0.16, 'z', 24), ix, iy, 2.55), Kit.at(Kit.box(0.34, 0.16, 0.1, 0.02), ix - 0.16, iy + 0.02, 2.52)); // prettier-ignore
+  p.anchors.push([tx, ty, BELT.z], [ix, iy, BELT.z]);
 }
 
-function alternator(p: Part): void {
-  const [x, y] = ALTERNATOR;
+/** 14 V and 150 A, with a pulley of 58.8 mm. */
+export function alternator(p: Part, moving: M47Moving): void {
+  const [x, y] = BELT.alternator;
   const put = (g: BufferGeometry, z: number) => Kit.at(g, x, y, z);
-  p.add('alu', put(Kit.lathe([[0.08, -0.14], [0.3, -0.14], [0.345, -0.1], [0.345, 0.09], [0.29, 0.14], [0.08, 0.14], [0.08, -0.14]], 40, 'z'), 2.46), put(Kit.lathe([[0, -0.14], [0.27, -0.14], [0.34, -0.08], [0.34, 0.12], [0, 0.12]], 40, 'z'), 2.08)); // prettier-ignore
-  p.add('forged', put(Kit.ring(0.24, 0.335, 0.18, 'z', 40), 2.27));
-  p.add('copper', put(Kit.torus(0.268, 0.03, 'z', 32, 7), 2.6));
-  p.add('steel', put(Kit.cyl(0.045, 0.2, 'z', 14), 2.66));
-  for (const [dx, dy] of Kit.circle(16, 0.345)) for (const z of [2.46, 2.08]) p.add('dark', Kit.at(Kit.box(0.006, 0.055, 0.14, 0), x + dx, y + dy, z, 0, 0, Math.atan2(dy, dx))); // prettier-ignore
-  for (const [dx, dy] of Kit.circle(4, 0.36, 0.8)) p.add('zinc', Kit.at(Kit.cyl(0.02, 0.54, 'z', 8), x + dx, y + dy, 2.28)); // prettier-ignore
-  p.add(
-    'plastic',
-    put(
-      Kit.lathe(
-        [
-          [0, -0.07],
-          [0.22, -0.07],
-          [0.26, -0.03],
-          [0.26, 0.03],
-          [0, 0.03],
-        ],
-        32,
-        'z',
-      ),
-      1.92,
-    ),
+  p.add('alu', put(Kit.lathe([[0.08, -0.14], [0.3, -0.14], [0.345, -0.1], [0.345, 0.09], [0.29, 0.14], [0.08, 0.14], [0.08, -0.14]], 40, 'z'), 2.42), put(Kit.lathe([[0, -0.14], [0.27, -0.14], [0.34, -0.08], [0.34, 0.12], [0, 0.12]], 40, 'z'), 2.04)); // prettier-ignore
+  p.add('forged', put(Kit.ring(0.24, 0.335, 0.18, 'z', 40), 2.23));
+  p.add('copper', put(Kit.torus(0.268, 0.03, 'z', 32, 7), 2.555));
+  for (const [dx, dy] of Kit.circle(16, 0.345)) for (const z of [2.42, 2.04]) p.add('dark', Kit.at(Kit.box(0.006, 0.055, 0.14, 0), x + dx, y + dy, z, 0, 0, Math.atan2(dy, dx))); // prettier-ignore
+  for (const [dx, dy] of Kit.circle(4, 0.36, 0.8)) p.add('zinc', Kit.at(Kit.cyl(0.02, 0.54, 'z', 8), x + dx, y + dy, 2.24)); // prettier-ignore
+  p.add('plastic', put(Kit.lathe([[0, -0.07], [0.22, -0.07], [0.26, -0.03], [0.26, 0.03], [0, 0.03]], 32, 'z'), 1.88)); // prettier-ignore
+  p.label(['14 V', '150 A'], 0.24, 0.13, [x + 0.3365, y, 2.23, 0, Math.PI / 2, 0], { background: '#c9ced4', color: '#14171c', metalness: 0.4 }); // prettier-ignore
+  // Two eyes, bolted to the case
+  for (const [dx, dy] of [
+    [-0.3, 0.3],
+    [-0.26, -0.32],
+  ]) {
+    p.add('diecast', Kit.at(Kit.cyl(0.085, 0.4, 'z', 20), x + dx, y + dy, 2.3), Kit.at(Kit.box(0.3, 0.1, 0.2, 0.02), x + dx - 0.18, y + dy, 2.3)); // prettier-ignore
+    p.add('zinc', Kit.boltsOn([[x + dx, y + dy]], 2.5, 1, 0.05));
+  }
+  const spin = turning(moving, p.addGroup(x, y), BELT.crankR / BELT.alternatorR);
+  p.mesh('satin', [grooved(BELT.alternatorR, 0.1)], spin);
+  p.mesh('steel', [Kit.at(Kit.cyl(0.09, 0.24, 'z', 14), 0, 0, 2.7)], spin);
+  p.mesh('black', [Kit.at(Kit.cyl(0.2, 0.02, 'z', 24), 0, 0, 2.85)], spin);
+  p.anchors.push([x, y, 2.3]);
+}
+
+/** Vane pump that helps to turn the steering wheel, with the tank for its oil on top. */
+export function steeringpump(p: Part, moving: M47Moving): void {
+  const [x, y] = BELT.steering;
+  p.add('diecast', Kit.at(Kit.lathe([[0, -0.34], [0.16, -0.34], [0.2, -0.3], [0.2, 0.04], [0.23, 0.06], [0.23, 0.14], [0.1, 0.2], [0.08, 0.3], [0, 0.3]], 38, 'z'), x, y, 2.3)); // prettier-ignore
+  for (const [dx, dy] of Kit.circle(4, 0.17, 0.4)) p.add('zinc', Kit.at(Kit.hex(0.026, 0.03, 'z'), x + dx, y + dy, 1.95)); // prettier-ignore
+  // Tank with its screw cap
+  p.add('plastic', Kit.loft([{ y: y + 0.12, w: 0.3, d: 0.3, r: 0.08, x, z: 2.2 }, { y: y + 0.24, w: 0.46, d: 0.5, r: 0.1, x, z: 2.2 }, { y: y + 0.52, w: 0.5, d: 0.54, r: 0.1, x, z: 2.2 }, { y: y + 0.56, w: 0.52, d: 0.56, r: 0.1, x, z: 2.2 }, { y: y + 0.6, w: 0.5, d: 0.54, r: 0.1, x, z: 2.2 }])); // prettier-ignore
+  p.add('black', Kit.at(Kit.lathe([[0, 0], [0.17, 0], [0.2, 0.02], [0.2, 0.1], [0.17, 0.13], [0, 0.13]], 30), x, y + 0.6, 2.2)); // prettier-ignore
+  for (const [dx, dz] of Kit.circle(9, 0.2)) p.add('black', Kit.at(Kit.cyl(0.03, 0.08, 'y', 8, 0), x + dx, y + 0.66, 2.2 + dz)); // prettier-ignore
+  // Pressure line and return hose, cut off outside of the engine
+  const lines: [Vec3[], number][] = [
+    [[[x + 0.2, y - 0.04, 2.16], [x + 0.32, y - 0.08, 2.1], [x + 0.36, y - 0.3, 1.9], [x + 0.34, y - 0.56, 1.66]], 0.035],
+    [[[x + 0.2, y + 0.3, 2.06], [x + 0.36, y + 0.28, 1.98], [x + 0.44, y + 0.06, 1.8], [x + 0.44, y - 0.24, 1.6]], 0.06],
+  ]; // prettier-ignore
+  for (const [path, r] of lines) p.add(r > 0.05 ? 'rubber' : 'satin', Kit.tube(path, r, 18, 10));
+  // Bracket to the case
+  p.add('diecast', Kit.at(Kit.box(0.4, 0.1, 0.34, 0.02), x - 0.3, y - 0.12, 2.24), Kit.at(Kit.box(0.34, 0.09, 0.2, 0.02), x - 0.32, y + 0.1, 2.24)); // prettier-ignore
+  const spin = turning(moving, p.addGroup(x, y), BELT.crankR / BELT.steeringR);
+  p.mesh('black', [grooved(BELT.steeringR, 0.54), hub(0.55)], spin);
+  p.mesh('zinc', rimBolts(0.16, 3), spin);
+  p.anchors.push([x, y, 2.3]);
+}
+
+/** Compressor of the air conditioning, low on the exhaust side, with a belt of its own. */
+export function compressor(p: Part, moving: M47Moving): void {
+  const [x, y] = BELT.compressor;
+  p.add('alu', Kit.at(Kit.lathe([[0, -0.52], [0.26, -0.52], [0.32, -0.46], [0.32, -0.16], [0.35, -0.14], [0.35, 0.2], [0.31, 0.26], [0.18, 0.3], [0.18, 0.44], [0, 0.44]], 38, 'z'), x, y, 2.34)); // prettier-ignore
+  for (const [dx, dy] of Kit.circle(6, 0.32, 0.5)) p.add('alu', Kit.at(Kit.cyl(0.05, 0.66, 'z', 12), x + dx, y + dy, 2.2)); // prettier-ignore
+  p.add('alu', Kit.at(Kit.box(0.2, 0.14, 0.4, 0.02), x + 0.06, y + 0.36, 2.06));
+  for (const dz of [-0.1, 0.12]) p.add('brass', Kit.at(Kit.cyl(0.06, 0.12, 'y', 16), x + 0.06, y + 0.48, 2.06 + dz));
+  // Four eyes, on a bracket at the block
+  for (const dy of [-0.26, 0.26]) for (const z of [1.92, 2.4]) p.add('alu', Kit.at(Kit.cyl(0.07, 0.12, 'z', 16), x + 0.34, y + dy, z)); // prettier-ignore
+  p.add('diecast', Kit.at(Kit.box(0.14, 0.76, 0.1, 0.02), x + 0.4, y, 2.02), Kit.at(Kit.box(0.14, 0.76, 0.1, 0.02), x + 0.4, y, 2.3)); // prettier-ignore
+  for (const dy of [-0.2, 0.22]) p.add('diecast', Kit.at(Kit.box(0.84, 0.1, 0.4, 0.02), x + 0.8, y + dy, 2.14));
+  const put = (g: BufferGeometry) => Kit.at(g, 0, 0, BELT.acZ);
+  const spin = turning(moving, p.addGroup(x, y), BELT.crankR / BELT.compressorR);
+  p.mesh('satin', [grooved(BELT.compressorR, 0.5, BELT.acZ, BELT.acWidth), put(Kit.ring(0.2, 0.51, 0.09, 'z', 40))], spin); // prettier-ignore
+  p.mesh('black', [Kit.at(Kit.ring(0.08, 0.44, 0.03, 'z', 36), 0, 0, BELT.acZ + 0.07)], spin);
+  p.mesh('steel', [Kit.at(Kit.cyl(0.09, 0.14, 'z', 20), 0, 0, BELT.acZ + 0.03)], spin);
+  p.mesh(
+    'bolt',
+    Kit.circle(5, 0.28).map(([dx, dy]) => Kit.at(Kit.hex(0.03, 0.03, 'z'), dx, dy, BELT.acZ + 0.095)),
+    spin,
   );
-  p.label(['14 V', '150 A'], 0.24, 0.13, [x + 0.3365, y, 2.27, 0, Math.PI / 2, 0], { background: '#c9ced4', color: '#14171c', metalness: 0.4 }); // prettier-ignore
-  // Legs to the block
-  for (const dy of [-0.26, 0.26]) p.add('diecast', Kit.at(Kit.box(0.34, 0.1, 0.16, 0.02), x - 0.33, y + dy, 1.9), Kit.at(Kit.box(0.12, 0.12, 0.36, 0.02), x - 0.2, y + dy, 2.06)); // prettier-ignore
-}
-
-/** Vane pump that helps to turn the steering wheel. */
-function steeringPump(p: Part): void {
-  const [x, y] = STEERING;
-  p.add('diecast', Kit.at(Kit.lathe([[0, -0.34], [0.16, -0.34], [0.2, -0.3], [0.2, 0.04], [0.23, 0.06], [0.23, 0.14], [0.1, 0.2], [0.08, 0.32], [0, 0.32]], 38, 'z'), x, y, 2.34)); // prettier-ignore
-  for (const [dx, dy] of Kit.circle(4, 0.17, 0.4))
-    p.add('zinc', Kit.at(Kit.hex(0.026, 0.03, 'z'), x + dx, y + dy, 1.99));
-  const [from, to]: Vec3[] = [[x - 0.05, y + 0.16, 2.2], [x - 0.42, y + 0.5, 2.0]]; // prettier-ignore
-  p.add('plastic', Kit.at(Kit.cyl(0.07, 0.14, 'y', 20), from[0], from[1] + 0.05, from[2]));
-  p.add('rubber', Kit.tube([[from[0], from[1] + 0.1, from[2]], [from[0] - 0.04, from[1] + 0.24, from[2] - 0.02], [to[0] + 0.14, to[1] - 0.02, to[2] + 0.1], to], 0.065, 22, 14)); // prettier-ignore
-  p.add('dark', Kit.aim(Kit.cyl(0.048, 0.006, 'y', 14, 0), to, [-0.14, 0.02, -0.1]));
-  for (const dy of [-0.14, 0.14]) p.add('diecast', Kit.at(Kit.box(0.42, 0.09, 0.1, 0.02), x + 0.25, y + dy * 1.2, 2.2), Kit.at(Kit.box(0.1, 0.09, 0.5, 0.02), x + 0.34, y + dy * 1.2, 2.0)); // prettier-ignore
-}
-
-/** Compressor of the air conditioning, with pistons and a plate that tilts to change the flow. */
-function compressor(p: Part): void {
-  const [x, y] = COMPRESSOR;
-  p.add('alu', Kit.at(Kit.lathe([[0, -0.46], [0.2, -0.46], [0.24, -0.41], [0.24, -0.16], [0.26, -0.14], [0.26, 0.2], [0.23, 0.26], [0.13, 0.32], [0.13, 0.42], [0, 0.42]], 36, 'z'), x, y, 2.2)); // prettier-ignore
-  for (const [dx, dy] of Kit.circle(6, 0.24, 0.5)) p.add('alu', Kit.at(Kit.cyl(0.045, 0.62, 'z', 12), x + dx, y + dy, 2.09)); // prettier-ignore
-  p.add('alu', Kit.at(Kit.box(0.12, 0.17, 0.36, 0.02), x - 0.2, y + 0.06, 1.9));
-  for (const dz of [-0.08, 0.1]) p.add('brass', Kit.at(Kit.cyl(0.05, 0.1, 'x', 14), x - 0.29, y + 0.06, 1.9 + dz));
-  for (const dy of [-0.16, 0.16]) for (const z of [1.8, 2.24]) p.add('alu', Kit.at(Kit.box(0.34, 0.09, 0.09, 0.02), x + 0.24, y + dy, z)); // prettier-ignore
+  p.anchors.push([x, y, 2.3]);
 }

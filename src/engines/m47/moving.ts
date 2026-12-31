@@ -11,18 +11,24 @@ export interface Wheel {
 
 /** Pieces the pose moves. Each is set by the builder of its part. */
 export interface M47Moving {
-  crank: Group;
-  flywheel: Group;
-  cams: Wheel[];
-  balancers: Wheel[];
-  timingWheels: Wheel[];
-  hpump: Wheel;
-  vacuumPump: Wheel;
-  accessory: Wheel[];
+  /** Everything that turns, except for the turbocharger. */
+  wheels: Wheel[];
   turbo: Group;
-  chains: Record<'lower' | 'upper' | 'oil', ChainLinks>;
+  lower: ChainLinks;
+  upper: ChainLinks;
+  oil: ChainLinks;
   piston: PartInstances;
-  rods: PartInstances;
+  pins: PartInstances;
   rings: PistonRings;
-  valves: Record<'valve' | 'spring' | 'finger', PartInstances>;
+  rods: PartInstances;
+  rodShells: PartInstances;
+  valves: PartInstances;
+  springs: PartInstances;
+  fingers: PartInstances;
+}
+
+/** Remember a piece that turns with a fixed ratio. */
+export function turning(moving: M47Moving, spin: Group, ratio: number): Group {
+  (moving.wheels ??= []).push({ spin, ratio });
+  return spin;
 }
