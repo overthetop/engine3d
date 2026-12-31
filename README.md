@@ -1,5 +1,29 @@
 # Engine Inspector: 3D Exploded Engines
 
+[![Live site](https://img.shields.io/website?url=https%3A%2F%2Foverthetop.github.io%2Fengine3d%2F&label=live%20site&up_message=online&down_message=offline)](https://overthetop.github.io/engine3d/)
+[![Publishing](https://img.shields.io/github/actions/workflow/status/overthetop/engine3d/pages.yml?branch=main&label=publishing&logo=github)](https://github.com/overthetop/engine3d/actions/workflows/pages.yml)
+[![Checks of the latest pull request](https://img.shields.io/github/actions/workflow/status/overthetop/engine3d/ci.yml?event=pull_request&label=CI%20of%20latest%20PR&logo=githubactions&logoColor=white)](https://github.com/overthetop/engine3d/actions/workflows/ci.yml)
+[![Test coverage of at least 90%, enforced by CI](https://img.shields.io/badge/coverage-%E2%89%A5%2090%25-brightgreen)](#tests)
+
+[![Number of engines](https://img.shields.io/github/directory-file-count/overthetop/engine3d/src%2Fengines?type=dir&label=engines&color=orange)](#what-is-modelled)
+[![Number of languages](https://img.shields.io/github/directory-file-count/overthetop/engine3d/src%2Fi18n%2Fui?type=file&extension=ts&label=languages&color=orange)](#languages)
+[![Phones and tablets supported](https://img.shields.io/badge/phones%20and%20tablets-supported-orange)](#tests)
+[![WebGL 2](https://img.shields.io/badge/WebGL-2-990000?logo=webgl)](#run-it-locally)
+
+[![Three.js version](https://img.shields.io/github/package-json/dependency-version/overthetop/engine3d/three?label=Three.js&logo=threedotjs&color=blue)](https://threejs.org)
+[![TypeScript version](https://img.shields.io/github/package-json/dependency-version/overthetop/engine3d/dev/typescript?label=TypeScript&logo=typescript&logoColor=white&color=blue)](https://www.typescriptlang.org)
+[![Vite version](https://img.shields.io/github/package-json/dependency-version/overthetop/engine3d/dev/vite?label=Vite&logo=vite&color=blue)](https://vite.dev)
+[![Vitest version](https://img.shields.io/github/package-json/dependency-version/overthetop/engine3d/dev/vitest?label=Vitest&logo=vitest&color=blue)](https://vitest.dev)
+[![Playwright version](https://img.shields.io/github/package-json/dependency-version/overthetop/engine3d/dev/@playwright/test?label=Playwright&color=blue)](https://playwright.dev)
+[![Node.js version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Foverthetop%2Fengine3d%2Fmain%2Fpackage.json&query=%24.engines.node&label=Node.js&logo=nodedotjs&logoColor=white&color=blue)](https://nodejs.org)
+
+[![Last commit](https://img.shields.io/github/last-commit/overthetop/engine3d/main)](https://github.com/overthetop/engine3d/commits/main)
+[![Commits per month](https://img.shields.io/github/commit-activity/m/overthetop/engine3d/main)](https://github.com/overthetop/engine3d/pulse)
+[![Open issues](https://img.shields.io/github/issues/overthetop/engine3d)](https://github.com/overthetop/engine3d/issues)
+[![Open pull requests](https://img.shields.io/github/issues-pr/overthetop/engine3d)](https://github.com/overthetop/engine3d/pulls)
+[![Pull requests welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](#contributing)
+[![License: all rights reserved](https://img.shields.io/badge/license-all%20rights%20reserved-lightgrey)](LICENSE)
+
 Engines, modelled in 3D, that you can take apart in the browser: a common-rail **diesel inline-4**, the high-revving **BMW S54 straight six**, an air-cooled **gasoline motorcycle V-twin**, a twin-turbo **V12 tank diesel**, an airliner's **jet turbofan**, the **electric drive unit** of a car, a **Tesla rear drive unit**, a ten-metre-tall **two-stroke ship diesel** and an opposed-piston **submarine diesel**. Pull them apart with a slider, see through the castings, run them, and click any part to learn what it does and how it fails.
 
 **Open the live version: [diesel](https://overthetop.github.io/engine3d/) · [BMW S54](https://overthetop.github.io/engine3d/#bmw) · [V-twin](https://overthetop.github.io/engine3d/#vtwin) · [tank V12](https://overthetop.github.io/engine3d/#tank) · [jet turbofan](https://overthetop.github.io/engine3d/#jet) · [electric drive](https://overthetop.github.io/engine3d/#electric) · [Tesla rear drive](https://overthetop.github.io/engine3d/#reardrive) · [ship engine](https://overthetop.github.io/engine3d/#ship) · [submarine](https://overthetop.github.io/engine3d/#submarine)**
