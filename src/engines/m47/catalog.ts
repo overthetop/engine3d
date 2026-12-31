@@ -59,7 +59,7 @@ export const catalog = [
     hiddenBy: ['flywheel', 'crank'], clear: ['rearplate'],
     removeFirst: ['flywheel', 'rearplate'] },
   { id: 'jets', subsystem: 'block', internal: true, compact: true, shadowless: true, basis: 'partly',
-    explode: { direction: [0.9, 0.22, 0.37], distance: 5.4, stage: 0.05 }, pivot: [0.4, 0.8, 0], view: [52, -16],
+    explode: { direction: [1, 0.25, 0.65], distance: 4.4, stage: 0.05 }, pivot: [0.4, 0.8, 0], view: [52, -16],
     hiddenBy: ['block', 'alternator', 'harness', 'timingcase', 'ribbedbelt', 'dipstick', 'lowerguides', 'lowerchain'],
     removeFirst: ['crank'] },
   { id: 'pan', subsystem: 'block', shell: true, compact: true, basis: 'published',

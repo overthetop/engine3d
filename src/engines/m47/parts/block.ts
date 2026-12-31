@@ -137,9 +137,9 @@ export function rearplate(p: Part): void {
 export function jets(p: Part): void {
   for (const z of dims.bores) {
     const at = z + 0.32;
-    p.add('zinc', Kit.at(Kit.box(0.09, 0.03, 0.16, 0.006), 0.47, 0.79, at), Kit.at(Kit.cyl(0.035, 0.05, 'y', 12), 0.47, 0.76, at - 0.03)); // prettier-ignore
-    p.add('satin', Kit.tube([[0.47, 0.76, at], [0.44, 0.73, at - 0.06], [0.38, 0.75, at - 0.16], [0.33, 0.82, at - 0.2]], 0.016, 10, 7)); // prettier-ignore
-    p.add('bolt', Kit.at(Kit.hex(0.035, 0.03), 0.47, 0.74, at + 0.05));
+    p.add('zinc', Kit.at(Kit.box(0.13, 0.03, 0.22, 0.006), 0.48, 0.79, at), Kit.at(Kit.cyl(0.05, 0.1, 'y', 12), 0.48, 0.745, at - 0.04)); // prettier-ignore
+    p.add('satin', Kit.tube([[0.48, 0.73, at - 0.04], [0.45, 0.715, at - 0.1], [0.39, 0.73, at - 0.17], [0.33, 0.82, at - 0.2]], 0.024, 10, 7)); // prettier-ignore
+    p.add('bolt', Kit.at(Kit.hex(0.035, 0.03), 0.48, 0.762, at + 0.06));
     p.anchors.push([0.47, 0.78, at]);
   }
   p.add('zinc', Kit.at(Kit.cyl(0.03, 0.1, 'z', 10), 0.42, 0.5, HALF + 0.02));
