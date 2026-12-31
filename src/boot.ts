@@ -2,7 +2,7 @@ import type { App } from './app/app';
 import type { EngineEntry } from './engines/types';
 import { I18n } from './i18n/i18n';
 import { LANGUAGES, pickLanguage } from './i18n/languages';
-import { errorText, showDiagnostic } from './ui/diagnostic';
+import { errorText, type Problem, showDiagnostic } from './ui/diagnostic';
 import { byId, make } from './ui/dom';
 
 declare global {
@@ -17,14 +17,18 @@ export async function boot(engines: readonly EngineEntry[]): Promise<void> {
   const query = new URLSearchParams(location.search);
   const i18n = new I18n(engines, pickLanguage(query));
   byId('cover').replaceChildren(make('div', LANGUAGES[i18n.language].loading, 'load'));
-  if (!hasWebGl2()) return showDiagnostic(i18n, 'gl', 'getContext("webgl2") returned null');
+  const explain = async (problem: Problem, detail: string) => {
+    await i18n.loadInterface().catch(() => i18n.use('en')); // better in English than not at all
+    showDiagnostic(i18n, problem, detail);
+  };
+  if (!hasWebGl2()) return explain('gl', 'getContext("webgl2") returned null');
 
   const first = engines.find(({ id }) => id === location.hash.slice(1)) ?? engines[0];
   let module: typeof import('./app/app');
   try {
     [module] = await Promise.all([import('./app/app'), first.load(), i18n.load(first.id)]);
   } catch (error) {
-    return showDiagnostic(i18n, 'lib', errorText(error));
+    return explain('lib', errorText(error));
   }
   try {
     const app = await module.App.create({ engines, i18n, query, engine: first.id });
@@ -32,7 +36,7 @@ export async function boot(engines: readonly EngineEntry[]): Promise<void> {
     await app.start();
   } catch (error) {
     console.error(error);
-    showDiagnostic(i18n, 'start', errorText(error));
+    await explain('start', errorText(error));
   }
 }
 

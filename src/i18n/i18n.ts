@@ -1,20 +1,23 @@
 import type { EngineEntry, EngineText, EngineLabel } from '../engines/types';
 import { LANGUAGES, type LanguageId, markLanguage } from './languages';
 import type { ListKey, Translate, UiText } from './types';
-import { ar } from './ui/ar';
-import { bg } from './ui/bg';
-import { de } from './ui/de';
 import { en } from './ui/en';
-import { ja } from './ui/ja';
-import { zh } from './ui/zh';
 
-const UI: Record<LanguageId, UiText> = { en, bg, ja, zh, ar, de };
+/** English comes with the page, for the message that the text of another language did not arrive. */
+const INTERFACE: Record<Exclude<LanguageId, 'en'>, () => Promise<UiText>> = {
+  bg: () => import('./ui/bg').then((file) => file.bg),
+  ja: () => import('./ui/ja').then((file) => file.ja),
+  zh: () => import('./ui/zh').then((file) => file.zh),
+  ar: () => import('./ui/ar').then((file) => file.ar),
+  de: () => import('./ui/de').then((file) => file.de),
+};
 
 /**
- * Text lookup. Interface text is always there; an engine's text loads the first time it is needed.
+ * Text lookup. The text of the interface and of each engine loads the first time a language needs it.
  * Geometry never depends on it, so a language change rebuilds nothing in 3D.
  */
 export class I18n {
+  private readonly interfaces = new Map<LanguageId, UiText>([['en', en]]);
   private readonly texts = new Map<string, EngineText>();
   private readonly entries: ReadonlyMap<string, EngineEntry>;
   private current: LanguageId;
@@ -35,13 +38,13 @@ export class I18n {
 
   /** One interface text. {name} in it is replaced from values. */
   readonly t: Translate = (key, values) => {
-    const text: string = UI[this.current][key];
+    const text: string = this.interface()[key];
     return values ? text.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name])) : text;
   };
 
   /** A list of interface texts. */
   readonly list = (key: ListKey): readonly string[] => {
-    return UI[this.current][key];
+    return this.interface()[key];
   };
 
   label(engineId: string): EngineLabel {
@@ -55,20 +58,37 @@ export class I18n {
     return text;
   }
 
+  /** Whether everything is there to show an engine in a language. */
   has(engineId: string, language: LanguageId = this.current): boolean {
-    return this.texts.has(cacheKey(engineId, language));
+    return this.interfaces.has(language) && this.texts.has(cacheKey(engineId, language));
   }
 
+  /** Download what is missing to show an engine in a language. */
   async load(engineId: string, language: LanguageId = this.current): Promise<void> {
-    if (this.has(engineId, language)) return;
-    const { default: text } = await this.entry(engineId).text[language]();
-    this.texts.set(cacheKey(engineId, language), text);
+    await Promise.all([this.loadInterface(language), this.loadEngine(engineId, language)]);
   }
 
-  /** Switch language. The text of the engine on screen must be loaded first. */
+  async loadInterface(language: LanguageId = this.current): Promise<void> {
+    if (language === 'en' || this.interfaces.has(language)) return;
+    this.interfaces.set(language, await INTERFACE[language]());
+  }
+
+  /** Switch language. Its text, and that of the engine on screen, must be loaded first. */
   use(language: LanguageId): void {
     this.current = language;
     markLanguage(language);
+  }
+
+  private async loadEngine(engineId: string, language: LanguageId): Promise<void> {
+    const key = cacheKey(engineId, language);
+    if (this.texts.has(key)) return;
+    this.texts.set(key, (await this.entry(engineId).text[language]()).default);
+  }
+
+  private interface(): UiText {
+    const text = this.interfaces.get(this.current);
+    if (!text) throw new Error(`The interface is not loaded in "${this.current}"`);
+    return text;
   }
 
   private entry(engineId: string): EngineEntry {

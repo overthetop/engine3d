@@ -4,6 +4,16 @@ import { expect, test } from './fixtures';
 /** The page exactly as it is published. */
 const PUBLISHED = 'http://localhost:4174/';
 
+test('only the language of the page is downloaded', async ({ page }) => {
+  const scripts: string[] = [];
+  page.on('request', (request) => scripts.push(request.url()));
+  await page.goto(`${PUBLISHED}?dpr=1&lang=de`);
+  await page.waitForSelector('#cover.done', { state: 'attached' });
+  const texts = scripts.filter((url) => /\/(en|bg|ja|zh|ar|de)-[^/]+\.js$/.test(url));
+  expect(texts, 'the interface and the engine').toHaveLength(2);
+  for (const url of texts) expect(url).toContain('/de-');
+});
+
 test('the published code is obfuscated and does not come with its source', async ({ request }) => {
   const read = async (path: string) => (await request.get(PUBLISHED + path)).text();
   const scripts = new Set((await read('')).match(/assets\/[\w-]+\.js/g));

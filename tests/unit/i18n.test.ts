@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { I18n } from '../../src/i18n/i18n';
 import { isLanguage, LANGUAGES, markLanguage, pickLanguage, saveLanguage } from '../../src/i18n/languages';
+import { de } from '../../src/i18n/ui/de';
+import { ja } from '../../src/i18n/ui/ja';
 import { motor } from '../fixtures/motor/entry';
 
 const browserSpeaks = (...tags: string[]) => vi.spyOn(navigator, 'languages', 'get').mockReturnValue(tags);
@@ -72,6 +74,18 @@ describe('I18n', () => {
     expect(load).toHaveBeenCalledOnce();
     expect(i18n.engine('motor').name).toBe('Test Motor');
     expect(i18n.has('motor', 'de')).toBe(false);
+  });
+
+  it('loads the interface of a language together with the engine', async () => {
+    const i18n = new I18n([motor], 'de');
+    expect(() => i18n.t('reload')).toThrow('not loaded in "de"');
+    await i18n.load('motor');
+    expect(i18n.t('reload')).toBe(de.reload);
+    expect(i18n.has('motor', 'ja')).toBe(false);
+    await i18n.load('motor', 'ja');
+    expect(i18n.has('motor', 'ja')).toBe(true);
+    i18n.use('ja');
+    expect(i18n.list('lostHints')).toEqual(ja.lostHints);
   });
 
   it('rejects an engine it does not know', () => {

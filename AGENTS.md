@@ -109,7 +109,7 @@ An engine folder:
 
 ## Text and languages
 
-Interface text is in `src/i18n/ui/`, engine text in `src/engines/<id>/text/`. English defines the type, so a missing key does not compile.
+Interface text is in `src/i18n/ui/`, engine text in `src/engines/<id>/text/`. English defines the type, so a missing key does not compile. The page downloads only the language in use, and English for its error messages.
 
 - **Never write visible text in code or HTML.** Use `t('key')`, or `data-text`, `data-label` (`aria-label`) and `data-tip` (`title`) on the element, and add the key to all six files.
 - **Change all languages together.** An edit to an English text changes the other five in the same commit.
