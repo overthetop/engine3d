@@ -86,10 +86,12 @@ describe('placeLeader', () => {
 });
 
 describe('diagnostics', () => {
-  it('covers the page with an explanation, and uncovers it again', () => {
+  it('covers the page with an explanation, and uncovers it again', async () => {
     document.body.append(Object.assign(make('div'), { id: 'cover' }));
-    showDiagnostic(new I18n([], 'de'), 'lost', errorText(new Error('gone')));
-    expect(byId('cover').querySelector('h2')?.textContent).toBe(new I18n([], 'de').t('lostTitle'));
+    const i18n = new I18n([], 'de');
+    await i18n.loadInterface();
+    showDiagnostic(i18n, 'lost', errorText(new Error('gone')));
+    expect(byId('cover').querySelector('h2')?.textContent).toBe(i18n.t('lostTitle'));
     expect(byId('cover').querySelectorAll('li')).toHaveLength(2);
     expect(byId('cover').querySelector('code')?.textContent).toBe('gone');
     hideCover();

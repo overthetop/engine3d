@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { de } from '../../src/i18n/ui/de';
 import { expect, test } from './fixtures';
 
 const heading = (page: Page) => page.locator('.diag h2');
@@ -20,6 +21,22 @@ test('a file does not arrive: says so, and Reload tries again', async ({ open })
   await page.unroute('**/assets/app-*.js');
   await page.locator('.diag button').click();
   await expect(page.locator('#cover.done')).toBeAttached();
+});
+
+test('a file does not arrive: says so in the language of the page', async ({ open }) => {
+  const abortApp = (each: Page) => each.route('**/assets/app-*.js', (route) => route.abort());
+  const { page } = await open({ mayFail: true, query: 'lang=de', prepare: abortApp });
+  await expect(heading(page)).toHaveText(de.libTitle);
+});
+
+test('not even the language arrives: says so in English', async ({ open }) => {
+  const { page } = await open({
+    mayFail: true,
+    query: 'lang=ar',
+    prepare: (each) => each.route('**/assets/ar-*.js', (route) => route.abort()),
+  });
+  await expect(heading(page)).toHaveText('Part of the page did not load');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
 });
 
 test('the set-up fails: says so', async ({ open }) => {
