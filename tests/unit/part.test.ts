@@ -61,3 +61,13 @@ it('only faces that a lathe has cut get circular marks', () => {
   expect(keys).toContain(FINISH_IDS.indexOf('satin'));
   expect(keys).toContain(FINISH_IDS.indexOf('alu'));
 });
+
+it('only a shadowless part is left out of the shadows, also after it was glass', () => {
+  for (const shadowless of [false, true]) {
+    const part = new Part({ ...definition, shadowless }, { accent: 0xffffff });
+    part.add('steel', Kit.box(1, 1, 1));
+    part.finish();
+    for (const ghost of [0, 1, 0]) part.setGhost(ghost);
+    expect(part.meshes.map(({ castShadow }) => castShadow)).toEqual([!shadowless]);
+  }
+});

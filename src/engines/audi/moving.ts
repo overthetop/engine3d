@@ -11,18 +11,25 @@ export interface Wheel {
 
 /** Pieces the pose moves. Each is set by the builder of its part. */
 export interface AudiMoving {
-  crank: Group;
-  flywheel: Group;
-  cams: Group[];
-  balancers: Wheel[];
-  timingWheels: Wheel[];
-  coolantPump: Wheel[];
-  oilPump: Wheel;
-  accessory: Wheel[];
+  /** Everything that turns, except for the turbocharger. */
+  wheels: Wheel[];
   turbo: Group;
-  chains: Record<'timing' | 'balance' | 'pump', ChainLinks>;
+  timing: ChainLinks;
+  balance: ChainLinks;
+  pump: ChainLinks;
   piston: PartInstances;
-  rods: PartInstances;
+  pins: PartInstances;
   rings: PistonRings;
-  valves: Record<'intake' | 'exhaust' | 'spring' | 'finger', PartInstances>;
+  rods: PartInstances;
+  rodShells: PartInstances;
+  intakeValves: PartInstances;
+  exhaustValves: PartInstances;
+  springs: PartInstances;
+  fingers: PartInstances;
+}
+
+/** Remember a piece that turns with a fixed ratio. */
+export function turning(moving: AudiMoving, spin: Group, ratio: number): Group {
+  (moving.wheels ??= []).push({ spin, ratio });
+  return spin;
 }

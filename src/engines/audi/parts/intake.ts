@@ -1,6 +1,7 @@
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import { dims } from '../dims';
+import type { Vec2, Vec3 } from '../../../types';
 import { PORT_IN, runnerPath } from '../shapes';
 
 /** Middle of the plenum, and z of its two ends. */
@@ -10,23 +11,21 @@ const MIDDLE = (PLENUM.front + PLENUM.rear) / 2;
 /** Middle of the throttle housing. */
 export const THROTTLE_Z = 1.64;
 
-/** Plastic manifold with four runners, flaps in front of the ports, and the throttle. */
-export function intake(p: Part): void {
+/** Plastic manifold with four runners. */
+export function manifold(p: Part): void {
   const [x, y] = PORT_IN;
   const flange = Kit.rect(3.46, 0.44, 0.1);
   p.add('plastic', Kit.at(Kit.ext(flange, 0.05, { bevel: 0.01, curve: 4 }).rotateY(Math.PI / 2), x + 0.075, y, 0));
   for (const z of dims.bores) {
-    p.add('plastic', Kit.tube(runnerPath(z), 0.18, 24, 20));
+    p.add('plastic', Kit.tube(runnerPath(z), 0.18, 20, 20));
     // Weld seams of the two shells along each runner, and ribs across it
     const path = runnerPath(z);
-    for (const s of [-1, 1]) p.add('plastic', Kit.tube(path.map(([px, py]) => [px, py, z + s * 0.182] as const), 0.022, 20, 5)); // prettier-ignore
-    for (const [px, py, turn] of [[1.2, 3.12, -1.27], [1.5, 3.155, -1.72], [1.76, 3.01, -2.35]]) p.add('plastic', Kit.at(Kit.ring(0.175, 0.2, 0.025, 'y', 26, 0.004), px, py, z, 0, 0, turn)); // prettier-ignore
+    for (const s of [-1, 1]) p.add('plastic', Kit.tube(path.map(([px, py]) => [px, py, z + s * 0.182] as const), 0.022, 16, 5)); // prettier-ignore
+    for (const [px, py, turn] of [[1.2, 3.12, -1.27], [1.5, 3.155, -1.72], [1.76, 3.01, -2.35]]) p.add('plastic', Kit.at(Kit.ring(0.175, 0.2, 0.025, 'y', 22, 0), px, py, z, 0, 0, turn)); // prettier-ignore
     for (const s of [-0.22, 0.22]) p.add('zinc', Kit.boltAt(0.03, 0.045, x + 0.1, y + 0.17, z + s, 0, 0, -Math.PI / 2));
   }
   plenum(p);
-  flaps(p);
-  throttle(p);
-  p.anchors.push(...dims.bores.map((z) => [1.36, 3.16, z] as const), [PLENUM.x, PLENUM.y, THROTTLE_Z]);
+  p.anchors.push(...dims.bores.map((z) => [1.36, 3.16, z] as const));
 }
 
 function plenum(p: Part): void {
@@ -47,17 +46,41 @@ function plenum(p: Part): void {
   p.label('EA888', 0.6, 0.14, [x + 0.3285, y - 0.08, -0.12, 0, Math.PI / 2, 0], { color: '#8b9198', metalness: 0.1 });
 }
 
-/** A vacuum motor turns one shaft with four flaps. Closed, they let the air tumble into the cylinder. */
-function flaps(p: Part): void {
-  const [x, y] = [0.98, 2.74];
-  p.add('steel', Kit.at(Kit.cyl(0.022, 3.4, 'z', 12), x, y, 0.02));
-  for (const z of dims.bores) p.add('plastic', Kit.at(Kit.box(0.09, 0.1, 0.16, 0.012), x, y + 0.02, z));
-  p.add('zinc', Kit.at(Kit.box(0.14, 0.035, 0.03, 0.006), x + 0.05, y, 1.72));
-  p.add('black', Kit.at(Kit.lathe([[0, 0], [0.13, 0], [0.13, 0.04], [0.145, 0.05], [0.145, 0.07], [0.13, 0.08], [0.11, 0.13], [0.03, 0.14], [0.03, 0.2], [0, 0.2]], 30), x + 0.12, y - 0.48, 1.78)); // prettier-ignore
-  p.add('steel', Kit.at(Kit.cyl(0.014, 0.36, 'y', 8), x + 0.11, y - 0.14, 1.75));
+/** Shaft of the flaps, and the vacuum motor behind the last runner. */
+const FLAP: Vec2 = [0.98, 2.74];
+const MOTOR: Vec3 = [1.44, 2.9, -1.7];
+/** Sensor for the angle of the shaft, at its front end. */
+export const FLAP_SENSOR: Vec3 = [FLAP[0], FLAP[1], 1.8];
+/** Valve that sends vacuum to the motor, on the side of the plenum. */
+export const FLAP_VALVE: Vec3 = [PLENUM.x - 0.1, PLENUM.y + 0.32, 0.88];
+
+/** A vacuum motor turns one steel shaft with four flaps. Closed, they let the air tumble into the cylinder. */
+export function flaps(p: Part): void {
+  const [x, y] = FLAP;
+  p.add('satin', Kit.at(Kit.cyl(0.022, 3.56, 'z', 14), x, y, 0.02));
+  const inside = p.addHidden();
+  for (const z of dims.bores) {
+    p.add('plastic', Kit.at(Kit.box(0.09, 0.1, 0.16, 0.012), x, y + 0.02, z));
+    // A shell like a pan, which lies flat against the floor of the port while it is open
+    p.mesh('nylon', [Kit.at(Kit.box(0.22, 0.014, 0.26, 0.004), x + 0.01, 2.86, z, 0, 0, 0.1), ...[-1, 1].map((s) => Kit.at(Kit.box(0.22, 0.06, 0.012, 0.004), x + 0.01, 2.885, z + s * 0.13, 0, 0, 0.1))], inside); // prettier-ignore
+    // Sheet metal in the port of the head that keeps the upper and the lower stream apart
+    p.mesh('satin', [Kit.at(Kit.box(0.3, 0.01, 0.34, 0.002), 0.66, 2.83, z, 0, 0, 0.72), Kit.at(Kit.box(0.08, 0.01, 0.34, 0.002), 0.8, 2.925, z)], inside); // prettier-ignore
+  }
+  const [mx, my, mz] = MOTOR;
+  p.add('zinc', Kit.at(Kit.box(0.16, 0.035, 0.03, 0.006), x + 0.06, y, -1.74));
+  p.add('steel', Kit.tube([[x + 0.13, y, -1.755], [x + 0.26, y + 0.03, -1.755], [mx, my - 0.06, mz], [mx, my + 0.02, mz]], 0.013, 18, 8)); // prettier-ignore
+  p.add('black', Kit.at(Kit.lathe([[0, 0], [0.13, 0], [0.13, 0.04], [0.145, 0.05], [0.145, 0.07], [0.13, 0.08], [0.11, 0.13], [0.03, 0.14], [0.03, 0.2], [0, 0.2]], 30), mx, my, mz)); // prettier-ignore
+  p.add('forged', Kit.at(Kit.box(0.05, 0.03, 0.22, 0.006), mx + 0.05, my + 0.01, mz + 0.14));
+  p.add('black', Kit.at(Kit.box(0.12, 0.14, 0.07, 0.012), ...FLAP_SENSOR));
+  // Solenoid valve and its two thin hoses
+  const [vx, vy, vz] = FLAP_VALVE;
+  p.add('black', Kit.at(Kit.box(0.13, 0.1, 0.2, 0.014), vx, vy + 0.03, vz), Kit.at(Kit.cyl(0.018, 0.1, 'z', 10), vx, vy + 0.05, vz - 0.14)); // prettier-ignore
+  p.add('rubber', Kit.tube([[vx, vy + 0.05, vz - 0.12], [vx - 0.02, vy + 0.06, vz - 0.3], [PLENUM.x - 0.06, vy + 0.05, 0], [PLENUM.x - 0.06, vy + 0.05, -1.2], [1.74, 3.0, -1.66], [mx + 0.1, my + 0.27, mz], [mx, my + 0.24, mz], [mx, my + 0.18, mz]], 0.02, 70, 8)); // prettier-ignore
+  p.anchors.push([x, y, 0.88], [mx, my + 0.1, mz]);
 }
 
-function throttle(p: Part): void {
+/** Aluminum housing with a round plate, turned by an electric motor. */
+export function throttle(p: Part): void {
   const { x, y } = PLENUM;
   const z = THROTTLE_Z;
   const plate = Kit.rect(0.6, 0.6, 0.12);
@@ -75,4 +98,5 @@ function throttle(p: Part): void {
   p.add('rubber', Kit.tube([[x, y, z + 0.13], [x, y, z + 0.3], [x + 0.07, y - 0.1, z + 0.48], [x + 0.14, y - 0.32, z + 0.58], [x + 0.17, y - 0.58, z + 0.6]], 0.255, 26, 26)); // prettier-ignore
   p.add('zinc', Kit.at(Kit.ring(0.256, 0.268, 0.045, 'z', 36, 0), x, y, z + 0.2));
   p.add('dark', Kit.at(Kit.cyl(0.215, 0.01, 'y', 26, 0), x + 0.17, y - 0.582, z + 0.6));
+  p.anchors.push([x, y, z]);
 }

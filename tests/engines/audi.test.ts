@@ -1,5 +1,5 @@
 /* Sampled over the 720° cycle. Lengths in units of 100 mm, stated here on purpose. */
-import { InstancedMesh, Mesh, Vector3 } from 'three';
+import { InstancedMesh, Mesh, type Object3D, Vector3 } from 'three';
 import { expect, it } from 'vitest';
 import audi from '../../src/engines/audi';
 import type { Vec2 } from '../../src/types';
@@ -19,9 +19,9 @@ const APART = [0.177, 0.15];
 const SHIFT = 0.058;
 /** Plane and pitch of each chain, and the parts that hold its wheels. */
 const CHAINS = [
-  { name: 'timing', z: 2.16, pitch: 0.08 },
-  { name: 'balance', z: 2.05, pitch: 0.0635 },
-  { name: 'pump', z: 2.27, pitch: 0.0635 },
+  { name: 'timing', part: 'timingchain', z: 2.16, pitch: 0.08 },
+  { name: 'balance', part: 'balancechain', z: 2.05, pitch: 0.0635 },
+  { name: 'pump', part: 'pumpchain', z: 2.27, pitch: 0.0635 },
 ];
 const SHAFTS: { exhaust: Vec2; intake: Vec2 } = { exhaust: [-0.84, 1.06], intake: [0.84, 0.74] };
 const IDLER: Vec2 = [0.9095, 0.3461];
@@ -29,7 +29,9 @@ const IDLER: Vec2 = [0.9095, 0.3461];
 const assembly = build(audi);
 const [pistons] = copies(assembly, 'pistons');
 const [rods] = copies(assembly, 'rods');
-const [intake, exhaust, , fingers] = copies(assembly, 'valves');
+const [[intake], [exhaust], [fingers]] = ['intakevalves', 'exhaustvalves', 'fingers'].map((part) =>
+  copies(assembly, part),
+);
 const pinHeight = (cylinder: number) => matrixAt(pistons, cylinder).elements[13];
 const every = (step: number, check: (phase: number) => void) => {
   for (let phase = 0; phase < 720; phase += step) {
@@ -104,6 +106,79 @@ it('the rods stay joined to crankpins and piston pins', () => {
   );
 });
 
+it('pins, rings and rod shells follow their piston and their crankpin', () => {
+  const [pins] = copies(assembly, 'pins');
+  const [, oilRings] = copies(assembly, 'rings');
+  const [shells] = copies(assembly, 'rodbearings');
+  const [at, pin] = [new Vector3(), new Vector3()];
+  const ringHeight = matrixAt(oilRings, 0).elements[13] - pinHeight(0);
+  every(15, () =>
+    BORES.forEach((_, c) => {
+      expect(at.setFromMatrixPosition(matrixAt(pins, c)).distanceTo(pin.setFromMatrixPosition(matrixAt(pistons, c)))).toBeLessThan(1e-6); // prettier-ignore
+      expect(at.setFromMatrixPosition(matrixAt(shells, c)).distanceTo(pin.setFromMatrixPosition(matrixAt(rods, c)))).toBeLessThan(1e-6); // prettier-ignore
+      expect(matrixAt(oilRings, c).elements[13] - pinHeight(c)).toBeCloseTo(ringHeight, 6);
+    }),
+  );
+});
+
+it('the cooling jets clear the turning crankshaft and the pistons at the bottom', () => {
+  const jets = cornersOf(assembly, 'jets');
+  const reach = most(cornersOf(assembly, 'crank'), (p) => fromAxis(p));
+  expect(-most(jets, (p) => -fromAxis(p))).toBeGreaterThan(reach + 0.01);
+  const solid = pointsOf(pistons);
+  const near = jets.filter(({ z }) => Math.abs(z - BORES[0]) < 0.42);
+  // Anything higher up is out of reach
+  const top = most(near, (p) => p.y) + 0.05;
+  const corner = new Vector3();
+  let gap = Infinity;
+  every(20, () => {
+    const place = matrixAt(pistons, 0);
+    for (const point of solid) {
+      if (corner.copy(point).applyMatrix4(place).y > top) continue;
+      for (const jet of near) gap = Math.min(gap, corner.distanceToSquared(jet));
+    }
+  });
+  expect(gap).toBeLessThan(Infinity);
+  expect(Math.sqrt(gap)).toBeGreaterThan(0.02);
+});
+
+it('the exhaust camshaft moves the high-pressure pump four times per turn, inside the vacuum pump', () => {
+  assembly.pose(0, 0);
+  const lobes = cornersOf(assembly, 'exhaustcam').filter(({ z }) => z < -1.95 && z > -2.12);
+  const [{ position }] = movingGroups(assembly, 'exhaustcam');
+  const center: Vec2 = [position.x, position.y];
+  const tops = lobes.filter((p) => fromAxis(p, center) > most(lobes, (q) => fromAxis(q, center)) - 0.002);
+  const angles = new Set(tops.map((p) => (Math.round((Math.atan2(p.y - center[1], p.x - center[0]) * 180) / Math.PI / 15) + 24) % 24)); // prettier-ignore
+  expect([...angles].toSorted((a, b) => a - b).map((a, _, list) => a - list[0])).toEqual([0, 6, 12, 18]);
+  const housing = cornersOf(assembly, 'vacuumpump');
+  for (const { z } of lobes) {
+    expect(z).toBeGreaterThan(-most(housing, (p) => -p.z));
+    expect(z).toBeLessThan(most(housing, (p) => p.z));
+  }
+});
+
+it('a balance shaft drives the coolant pump over the small belt', () => {
+  assembly.pose(20, 0);
+  const [driver, driven] = movingGroups(assembly, 'pumpbelt');
+  const [wheel] = movingGroups(assembly, 'pumpwheel');
+  expect(driver.rotation.z).toBeCloseTo(movingGroups(assembly, 'balancers')[1].rotation.z, 6);
+  expect(wheel.rotation.z).toBeCloseTo(driven.rotation.z, 6);
+  const radius = (group: number, { position }: Object3D) =>
+    most(cornersOf(assembly, 'pumpbelt', group), (p) => fromAxis(p, [position.x, position.y]));
+  expect(driven.rotation.z / driver.rotation.z).toBeCloseTo(radius(0, driver) / radius(1, driven), 1);
+});
+
+it('the bearing bridge carries both camshafts and clears the chain', () => {
+  assembly.pose(0, 0);
+  const bridge = cornersOf(assembly, 'bearingbridge');
+  for (const x of [-0.5, 0.5]) expect(-most(bridge, (p) => -fromAxis(p, [x, 3.587]))).toBeLessThan(0.2);
+  const joints = copies(assembly, 'timingchain').flatMap((links) =>
+    Array.from({ length: links.count }, (_, i) => new Vector3().setFromMatrixPosition(matrixAt(links, i))),
+  );
+  const gap = bridge.reduce((best, p) => Math.min(best, ...joints.map((joint) => joint.distanceTo(p))), Infinity);
+  expect(gap).toBeGreaterThan(0.06);
+});
+
 it('the pistons reach the top in pairs, half a turn apart', () => {
   const heights = BORES.map((): number[] => []);
   every(1, () => heights.forEach((list, c) => list.push(pinHeight(c))));
@@ -117,7 +192,7 @@ const outlineAt = (lobe: Mesh, z: number, width = 0.029) =>
     .toSorted((a, b) => Math.atan2(a.y, a.x) - Math.atan2(b.y, b.x));
 
 it('every lobe touches the roller of its finger, and opens the valve by 10 mm', () => {
-  const lobes = madeOf(assembly, 'cams', 'lobe');
+  const lobes = ['intakecam', 'exhaustcam'].flatMap((part) => madeOf(assembly, part, 'lobe'));
   const outline = lobes.map((lobe, row) => BORES.map((z) => outlineAt(lobe, z + APART[row], row ? 0.029 : 0.042)));
   const roller = new Vector3();
   /** Distance from the roller's middle to the outline, along its edges. */
@@ -149,7 +224,7 @@ it('every lobe touches the roller of its finger, and opens the valve by 10 mm', 
 });
 
 it('beside each exhaust lobe there is a lower one, which never reaches past it', () => {
-  const [, lobe] = madeOf(assembly, 'cams', 'lobe');
+  const [lobe] = madeOf(assembly, 'exhaustcam', 'lobe');
   const reach = (z: number) => most(outlineAt(lobe, z), (p) => Math.hypot(p.x, p.y));
   for (const z of BORES)
     for (const s of [-1, 1]) {
@@ -161,14 +236,14 @@ it('beside each exhaust lobe there is a lower one, which never reaches past it',
 });
 
 it('the rollers of all three chains sit in the gaps of their wheels, and the camshafts turn at half speed', () => {
-  const [crank, inlet, outlet] = movingGroups(assembly, 'chain');
+  const wheels = ['crankwheel', 'intakeadjuster', 'exhaustadjuster'];
+  const [crank, inlet, outlet] = wheels.flatMap((part) => movingGroups(assembly, part));
   assembly.pose(360, 0);
   const whole = [crank, inlet, outlet].map(({ rotation }) => rotation.z);
   expect(whole[1] / whole[0]).toBeCloseTo(0.5, 6);
   expect(whole[2] / whole[0]).toBeCloseTo(0.5, 6);
-  const links = copies(assembly, 'chain');
-  CHAINS.forEach(({ name, z, pitch }, k) => {
-    const [inner, outer] = links.slice(k * 2);
+  CHAINS.forEach(({ name, part, z, pitch }) => {
+    const [inner, outer] = copies(assembly, part);
     for (const phase of [0, 7, 100, 333]) {
       assembly.pose(phase, 0);
       const joints = Array.from({ length: inner.count * 2 }, (_, i) =>
@@ -177,7 +252,7 @@ it('the rollers of all three chains sit in the gaps of their wheels, and the cam
       joints.forEach((joint, i) =>
         expect(Math.abs(joint.distanceTo(joints[(i + 1) % joints.length]) - pitch)).toBeLessThan(0.002),
       );
-      const teeth = ['chain', 'oilpump'].flatMap((part) => movingPoints(part)).filter((p) => Math.abs(p.z - z) < 0.02);
+      const teeth = [...wheels, 'balancers', 'oilpump'].flatMap(movingPoints).filter((p) => Math.abs(p.z - z) < 0.02);
       const near = joints.map((joint) => Math.sqrt(teeth.reduce((best, { x, y }) => Math.min(best, (x - joint.x) ** 2 + (y - joint.y) ** 2), Infinity))); // prettier-ignore
       expect(Math.min(...near), `${name} at ${phase}°`).toBeGreaterThan(0.3 * pitch - 0.002);
       expect(Math.min(...near), `${name} at ${phase}°`).toBeLessThan(0.3 * pitch + 0.004);

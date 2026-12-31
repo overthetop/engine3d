@@ -33,13 +33,22 @@ export function pistons(p: Part, moving: AudiMoving): void {
   const { intake, exhaust } = dims;
   moving.piston = p.instanced(
     {
-      piston: [Kit.lathe(outside, 40), ...[-1, 1].map((s) => Kit.at(Kit.ring(0.115, 0.17, 0.12, 'z', 20), 0, 0, s * 0.2))], // prettier-ignore
+      piston: [Kit.lathe(outside, 36), ...[-1, 1].map((s) => Kit.at(Kit.ring(0.115, 0.17, 0.12, 'z', 20), 0, 0, s * 0.2))], // prettier-ignore
       // The skirt is coated against wear
       aluDark: [Kit.plan(skirt, -0.19, 0.105, { bevel: 0.006, curve: 14 })],
       bowl: [Kit.lathe(bowl, 32), ...[-1, 1].flatMap((s) => [pocket(intake.x, s * intake.z, 0.1), pocket(-exhaust.x, s * exhaust.z, 0.1)])], // prettier-ignore
-      // Pin with a coat as hard as diamond, black and glossy
+    },
+    dims.bores.length,
+  );
+  for (const z of dims.bores) p.anchors.push([0, 1.6, z]);
+}
+
+/** Pins with a coat as hard as diamond, black and glossy, and the rings that keep them in. */
+export function pins(p: Part, moving: AudiMoving): void {
+  moving.pins = p.instanced(
+    {
       gloss: [Kit.ring(0.066, 0.115, 0.56, 'z', 24)],
-      zinc: [-1, 1].map((s) => Kit.at(Kit.torus(0.112, 0.009, 'z', 18, 5), 0, 0, s * 0.286)),
+      zinc: [-1, 1].map((s) => Kit.at(Kit.torus(0.112, 0.009, 'z', 24, 6), 0, 0, s * 0.286)),
     },
     dims.bores.length,
   );

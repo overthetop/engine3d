@@ -26,7 +26,7 @@ export const wiring: AudiText['wiring'] = {
     name: 'Kühlmittel-Temperatur-Sensor',
     what: 'Ein Fühler hinten am Zylinderkopf, auf der Einlassseite.',
     signal:
-      'Sein Widerstand sinkt mit der Wärme: etwa 2.500 Ω bei 20 °C und 200 Ω bei 100 °C. Danach steuert das Steuergerät die Drehschieber.',
+      'Sein Widerstand sinkt mit der Wärme. Er sitzt an der heißesten Stelle des Zylinderkopfs, und nach ihm steuert das Steuergerät die Drehschieber.',
     fault: 'Schlechtes Anspringen, ein Lüfter, der nie aufhört, oder vorsorglich weniger Leistung.',
   },
   knock: {
@@ -35,7 +35,7 @@ export const wiring: AudiText['wiring'] = {
     signal:
       'Klopfen lässt den Block mit mehreren Tausend Schwingungen pro Sekunde klingen. Die Keramik macht daraus eine winzige Spannung, und das Steuergerät zündet diesen Zylinder später oder senkt den Ladedruck.',
     fault:
-      'Weniger Leistung, denn die Zündung bleibt vorsorglich spät. Die Schraube muss mit genau 20 Nm angezogen sein.',
+      'Weniger Leistung, denn die Zündung bleibt vorsorglich spät. Er hört nur gut, wenn seine Schraube genau das Drehmoment aus dem Reparaturleitfaden hat.',
   },
   rail: {
     name: 'Kraftstoffdruck-Sensor',
@@ -70,8 +70,23 @@ export const wiring: AudiText['wiring'] = {
     name: 'Öldruckschalter',
     what: 'Zwei einfache Kontakte im Halter des Ölfilters, einer für jede Druckstufe.',
     signal:
-      'Der eine schließt ab etwa 0,6 bar, der andere ab etwa 2,6 bar. So sieht das Steuergerät, ob die Pumpe wirklich in die höhere Stufe geschaltet hat.',
+      'F378 schaltet bei 0,5 bis 0,8 bar, F22 bei 2,3 bis 3,0 bar. So sieht das Steuergerät, ob die Pumpe wirklich in die höhere Stufe geschaltet hat.',
     fault: 'Die Öllampe leuchtet. Miss den Druck mit einem Manometer, bevor du dem Schalter die Schuld gibst.',
+  },
+  jetswitch: {
+    name: 'Druckschalter der Spritzdüsen F447',
+    what: 'Ein Kontakt am Ende des Ölkanals, der die Kolbenspritzdüsen versorgt.',
+    signal:
+      'Er schließt, wenn der Kanal Druck hat. Das Steuergerät vergleicht das mit seinem Befehl an das Ventil N522 und bemerkt so Düsen, die ausbleiben oder nie aufhören.',
+    fault: 'Eine Warnung, und die Drehzahl ist auf 4.000/min begrenzt, um die Kolben zu schützen.',
+  },
+  flapsensor: {
+    name: 'Geber der Saugrohrklappen G336',
+    what: 'Ein Geber am vorderen Ende der Welle, die die vier Saugrohrklappen trägt.',
+    signal:
+      'Er meldet den Winkel der Welle als Spannung. Das Steuergerät prüft, ob sich die Klappen wirklich bewegt haben.',
+    fault:
+      'Ein Fehlercode für die Saugrohrklappen. Oft klemmt die Welle oder die Unterdruckdose, und der Geber ist in Ordnung.',
   },
   lambda: {
     name: 'Lambdasonde vor dem Katalysator',
@@ -159,6 +174,21 @@ export const wiring: AudiText['wiring'] = {
       'Mit Strom sperrt es das Öl zu den Düsen unter den Kolben ab. Das geschieht bei kaltem Motor oder geringer Last.',
     fault:
       'Die Düsen spritzen dann ständig. Das schadet nicht, kostet aber etwas Kraftstoff und verlängert das Warmlaufen.',
+  },
+  oilvalve: {
+    name: 'Öldruckventil N428',
+    what: 'Ein Magnetventil vorn am Oberteil der Ölwanne, auf der Einlassseite.',
+    signal:
+      'Das Steuergerät schaltet damit zwischen niedrigem und hohem Öldruck um. Öl verschiebt dann einen Schieber in der Pumpe, und sie fördert weniger oder mehr.',
+    fault:
+      'Der Druck bleibt auf einer Stufe, und ein Fehlercode wird gespeichert. Den Öldruck mit einem Manometer prüfen.',
+  },
+  flapvalve: {
+    name: 'Ventil der Saugrohrklappen N316',
+    what: 'Ein kleines Magnetventil am Saugrohr.',
+    signal:
+      'Es lässt Unterdruck in die Dose der Klappen oder sperrt ihn ab. Die Klappen kennen zwei Stellungen, offen und geschlossen.',
+    fault: 'Die Klappen bewegen sich nicht. Unrunder Lauf bei Kälte oder weniger Leistung bei hoher Drehzahl.',
   },
   starter: {
     name: 'Anlasser-Anschlüsse',

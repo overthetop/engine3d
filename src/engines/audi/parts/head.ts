@@ -4,7 +4,6 @@ import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import { dims } from '../dims';
 import { camCenter, CAM_BEARINGS, COVER_Y, ductPath, FLOOR_Y, HALF, HEAD_W, PORT_IN, PORT_OUT, rowOf, type Side, SIDES, valveFrame } from '../shapes'; // prettier-ignore
-import { BOLT_X, BOLT_Z } from './block';
 
 const LEAN = dims.tiltDeg * RAD;
 /** Openings in the one exhaust flange, one above the other. */
@@ -16,8 +15,8 @@ export function head(p: Part): void {
   const inside = p.addHidden();
   const slab = Kit.rect(1.32, HALF * 2, 0.08);
   for (const z of dims.bores) Kit.hole(slab, 0, z, dims.boreR);
-  p.add('deck', Kit.plan(slab, y0, y0 + 0.02, { bevel: 0, curve: 18 }));
-  p.add('alu', Kit.plan(slab, y0 + 0.02, 2.31, { bevel: 0, curve: 18 }));
+  p.add('deck', Kit.plan(slab, y0, y0 + 0.02, { bevel: 0, curve: 12 }));
+  p.add('alu', Kit.plan(slab, y0 + 0.02, 2.31, { bevel: 0, curve: 12 }));
   p.add('alu', Kit.loft([{ y: 2.31, w: 1.32, d: HALF * 2, r: 0.08 }, { y: 2.46, w: 1.36, d: HALF * 2, r: 0.08 }, { y: FLOOR_Y - 0.1, w: HEAD_W * 2, d: HALF * 2, r: 0.08 }, { y: FLOOR_Y, w: HEAD_W * 2, d: HALF * 2, r: 0.08 }])); // prettier-ignore
   const wall = Kit.rect(HEAD_W * 2, HALF * 2, 0.08);
   wall.holes.push(Kit.rectPath(HEAD_W * 2 - 0.13, HALF * 2 - 0.14, 0.05));
@@ -28,7 +27,6 @@ export function head(p: Part): void {
     for (const side of SIDES) chamber(p, inside, side, z);
   }
   for (const side of SIDES) saddles(p, inside, side);
-  for (const z of BOLT_Z) for (const x of [-BOLT_X, BOLT_X]) p.mesh('forged', [Kit.at(Kit.hex(0.065, 0.06), x, FLOOR_Y + 0.03, z)], inside); // prettier-ignore
   intakeSide(p);
   manifold(p);
   p.anchors.push(...dims.bores.map((z) => [0, y0, z] as const));
@@ -44,7 +42,7 @@ function chamber(p: Part, inside: Group, side: Side, z: number): void {
     seat.absarc(x / Math.cos(LEAN), s * apart, r - 0.002, 0, Math.PI * 2, true);
     roof.holes.push(seat);
   }
-  const plate = Kit.at(Kit.ext(roof, 0.03, { bevel: 0, curve: 14 }), 0, 0.015, 0, -Math.PI / 2);
+  const plate = Kit.at(Kit.ext(roof, 0.03, { bevel: 0, curve: 10 }), 0, 0.015, 0, -Math.PI / 2);
   const place = valveFrame(side, z).multiply(new Matrix4().makeTranslation(-x / Math.cos(LEAN), 0, 0));
   p.mesh('bowl', [plate.applyMatrix4(place)], inside);
   for (const s of [-1, 1]) {
@@ -63,8 +61,15 @@ function saddles(p: Part, inside: Group, side: Side): void {
     const s = Kit.poly([[-0.17, FLOOR_Y - y], [0.17, FLOOR_Y - y], [0.17, 0], [0.122, 0]]); // prettier-ignore
     s.absarc(0, 0, 0.122, 0, -Math.PI, true);
     s.lineTo(-0.17, 0);
-    p.mesh('alu', [Kit.at(Kit.ext(s, 0.085, { bevel: 0.008, curve: 10 }), x, y, z)], inside);
+    p.mesh('alu', [Kit.at(Kit.ext(s, 0.085, { bevel: 0.008, curve: 6 }), x, y, z)], inside);
   }
+}
+
+/** Dark half of the opening around the rear end of a camshaft. */
+export function halfDisc(from: number) {
+  const s = new Shape();
+  s.absarc(0, 0, 0.2, from, from + Math.PI, false);
+  return Kit.ext(s, 0.004, { bevel: 0, curve: 12 });
 }
 
 function intakeSide(p: Part): void {
@@ -87,6 +92,8 @@ function intakeSide(p: Part): void {
   Kit.hole(eye, 0, 0.11, 0.055);
   p.add('zinc', Kit.at(Kit.ext(eye, 0.04).rotateY(Math.PI / 2), HEAD_W + 0.03, 3.42, 1.68));
   p.add('bolt', Kit.boltAt(0.035, 0.05, HEAD_W + 0.05, 3.28, 1.68, 0, 0, -Math.PI / 2));
+  // Opening at the rear of the exhaust camshaft, for the vacuum pump
+  p.add('dark', Kit.at(halfDisc(Math.PI), ...camCenter(-1), -HALF - 0.002));
   // Rear end, with the round plugs of the casting
   for (const [dx, dy] of [[-0.42, 2.62], [0.32, 2.62]]) p.add('satin', Kit.at(Kit.lathe([[0, 0], [0.12, 0], [0.12, 0.03], [0.1, 0.03], [0.08, 0.01], [0, 0.01]], 22, 'z'), dx, dy, -HALF, 0, Math.PI)); // prettier-ignore
 }

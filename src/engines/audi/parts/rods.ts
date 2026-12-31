@@ -33,9 +33,18 @@ export function rods(p: Part, moving: AudiMoving): void {
     // Where the cap was cracked off the rod
     Kit.at(Kit.box(0.09, 0.005, 0.254, 0), s * 0.301, 0, 0),
   ]);
-  moving.rods = p.instanced(
-    { forged: body, bolt: bolts, bronze: [Kit.ring(0.241, 0.258, 0.252, 'z', 36)] },
-    dims.bores.length,
-  );
+  moving.rods = p.instanced({ forged: body, bolt: bolts }, dims.bores.length);
   for (const z of dims.bores) p.anchors.push([0, 0.8, z]);
+}
+
+/** Two half shells for each crankpin. */
+export function rodbearings(p: Part, moving: AudiMoving): void {
+  const shell = new Shape();
+  shell.absarc(0, 0, 0.2555, 0.02, Math.PI - 0.02, false);
+  shell.absarc(0, 0, 0.2405, Math.PI - 0.02, 0.02, true);
+  const half = (turn: number) => Kit.at(Kit.ext(shell, 0.235, { bevel: 0, curve: 20 }), 0, 0, 0, 0, 0, turn);
+  // A lug on each shell falls into a notch of the rod
+  const lugs = [1, -1].map((s) => Kit.at(Kit.box(0.01, 0.03, 0.05, 0.002), s * 0.254, s * 0.025, 0.06));
+  moving.rodShells = p.instanced({ bronze: [half(0), half(Math.PI)], steel: lugs }, dims.bores.length);
+  for (const z of dims.bores) p.anchors.push([0, 0.3, z]);
 }

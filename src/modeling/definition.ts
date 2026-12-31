@@ -35,6 +35,8 @@ export interface PartDefinition {
   sides?: boolean;
   /** Draws the whole part in one go, small pieces with the large ones. For an engine with very many parts. */
   compact?: boolean;
+  /** Small or deep inside: casts no shadow, which saves two of its three draws. For an engine with very many parts. */
+  shadowless?: boolean;
   /** Parts that come off before this one, in order, for a repair. */
   removeFirst?: readonly string[];
   /** Where its shape comes from, if the engine is meant to help with repairs. */

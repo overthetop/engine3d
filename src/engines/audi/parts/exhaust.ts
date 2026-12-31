@@ -14,11 +14,11 @@ export const PROBES: readonly { at: Vec3; out: Vec3 }[] = [
 ];
 
 /** Catalyst right behind the turbocharger, where it gets hot within seconds. */
-export function exhaust(p: Part): void {
+export function catalyst(p: Part): void {
   const { x, y, turbine } = TURBO;
   const from = turbine - 0.3;
   p.add('satin', Kit.at(Kit.ring(0.262, 0.3, 0.06, 'z', 40), x, y, from + 0.02), Kit.at(Kit.cyl(0.02, 0.14, 'x', 8), x, y + 0.31, from + 0.02)); // prettier-ignore
-  p.add('heat', Kit.tube([[x, y, from], [x, y, from - 0.22], [X + 0.02, y - 0.01, -0.86], [X, y - 0.1, -1.12], [X, y - 0.3, Z], [X, CAN.top + 0.04, Z]], 0.27, 40, 28)); // prettier-ignore
+  p.add('heat', Kit.tube([[x, y, from], [x, y, from - 0.22], [X + 0.02, y - 0.01, -0.86], [X, y - 0.1, -1.12], [X, y - 0.3, Z], [X, CAN.top + 0.04, Z]], 0.27, 34, 24)); // prettier-ignore
   p.add('heat', Kit.at(Kit.lathe([[0.2, -0.2], [0.24, -0.16], [CAN.r - 0.02, -0.03], [CAN.r, 0], [CAN.r, CAN.top - CAN.bottom - 0.03], [CAN.r - 0.02, CAN.top - CAN.bottom], [0.3, CAN.top - CAN.bottom + 0.08], [0.26, CAN.top - CAN.bottom + 0.12]], 48), X, CAN.bottom, Z)); // prettier-ignore
   for (const y0 of [CAN.top - 0.08, (CAN.top + CAN.bottom) / 2, CAN.bottom + 0.08]) p.add('satin', Kit.at(Kit.ring(CAN.r - 0.01, CAN.r + 0.014, 0.05, 'y', 52), X, y0, Z)); // prettier-ignore
   // Ceramic body with its channels, seen through the shell in X-ray
@@ -29,8 +29,8 @@ export function exhaust(p: Part): void {
     p.mesh('bowl', [Kit.at(Kit.box(reach, 0.006, 0.008, 0), X, 1.812, Z + i * 0.065), Kit.at(Kit.box(0.008, 0.006, reach, 0), X + i * 0.065, 1.812, Z)], inside); // prettier-ignore
   }
   // Pipe to the rear, with a piece that can bend and the clamp
-  p.add('heat', Kit.tube([[X, 0.8, Z], [X, 0.6, Z], [X, 0.32, Z - 0.05], [X, 0.12, Z - 0.22], [X, 0.04, Z - 0.5]], 0.21, 26, 26)); // prettier-ignore
-  for (let i = 0; i < 9; i++) p.add('satin', Kit.at(Kit.torus(0.205, 0.026, 'z', 34, 8), X, 0.035, Z - 0.52 - i * 0.045)); // prettier-ignore
+  p.add('heat', Kit.tube([[X, 0.8, Z], [X, 0.6, Z], [X, 0.32, Z - 0.05], [X, 0.12, Z - 0.22], [X, 0.04, Z - 0.5]], 0.21, 20, 24)); // prettier-ignore
+  for (let i = 0; i < 9; i++) p.add('satin', Kit.at(Kit.torus(0.205, 0.026, 'z', 28, 6), X, 0.035, Z - 0.52 - i * 0.045)); // prettier-ignore
   p.add('heat', Kit.at(Kit.ring(0.185, 0.21, 0.3, 'z', 36), X, 0.035, Z - 1.03));
   p.add('zinc', Kit.at(Kit.ring(0.21, 0.235, 0.16, 'z', 36), X, 0.035, Z - 1.06));
   p.add('dark', Kit.at(Kit.cyl(0.184, 0.01, 'z', 28, 0), X, 0.035, Z - 1.15));
