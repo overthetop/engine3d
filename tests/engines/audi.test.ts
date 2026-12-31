@@ -126,17 +126,20 @@ it('the cooling jets clear the turning crankshaft and the pistons at the bottom'
   const reach = most(cornersOf(assembly, 'crank'), (p) => fromAxis(p));
   expect(-most(jets, (p) => -fromAxis(p))).toBeGreaterThan(reach + 0.01);
   const solid = pointsOf(pistons);
+  const near = jets.filter(({ z }) => Math.abs(z - BORES[0]) < 0.42);
+  // Anything higher up is out of reach
+  const top = most(near, (p) => p.y) + 0.05;
+  const corner = new Vector3();
   let gap = Infinity;
   every(20, () => {
-    const lowest = matrixAt(pistons, 0);
-    if (pinHeight(0) > ROD - STROKE / 2 + 0.15) return;
-    const near = jets.filter(({ z }) => Math.abs(z - BORES[0]) < 0.42);
+    const place = matrixAt(pistons, 0);
     for (const point of solid) {
-      const corner = point.clone().applyMatrix4(lowest);
-      for (const jet of near) gap = Math.min(gap, corner.distanceTo(jet));
+      if (corner.copy(point).applyMatrix4(place).y > top) continue;
+      for (const jet of near) gap = Math.min(gap, corner.distanceToSquared(jet));
     }
   });
-  expect(gap).toBeGreaterThan(0.02);
+  expect(gap).toBeLessThan(Infinity);
+  expect(Math.sqrt(gap)).toBeGreaterThan(0.02);
 });
 
 it('the exhaust camshaft moves the high-pressure pump four times per turn, inside the vacuum pump', () => {
