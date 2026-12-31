@@ -4,6 +4,7 @@ import type { TextKey } from '../i18n/types';
 import type { Part } from '../modeling/part';
 import { HARNESS } from '../modeling/wiring';
 import { byId, make } from './dom';
+import { repairSection } from './repair';
 import type { UiContext } from './types';
 import { DevicePanel } from './wiring/device-panel';
 
@@ -98,6 +99,7 @@ export class Inspector {
       make('h3', t('purpose')),
       make('p', text.purpose),
       note(engine.noteTitle, text.note),
+      ...repairSection(this.context, part.definition, text, engine),
       make('h3', t('wear')),
       make(
         'ul',

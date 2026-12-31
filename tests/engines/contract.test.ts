@@ -42,10 +42,11 @@ describe.each([...ENGINES, motorEntry])('$id', (entry) => {
     expect(new Set(ids).size).toBe(ids.length);
     expect(engine.catalog.filter(({ explode }) => explode.distance === 0)).toHaveLength(1);
     expect(engine.catalog.filter(({ shell }) => shell).length).toBeGreaterThan(2);
-    for (const { id, subsystem, hiddenBy, clear = [], explode, boreShell, shell } of engine.catalog) {
+    for (const { id, subsystem, hiddenBy, clear = [], removeFirst = [], explode, boreShell, shell } of engine.catalog) {
       expect(SUBSYSTEMS).toContain(subsystem);
-      expect([...hiddenBy, ...clear]).toEqual([...hiddenBy, ...clear].map(() => known));
-      expect([...hiddenBy, ...clear]).not.toContain(id);
+      const others = [...hiddenBy, ...clear, ...removeFirst];
+      expect(others).toEqual(others.map(() => known));
+      expect(others).not.toContain(id);
       expect(Math.hypot(...explode.direction)).toBeGreaterThan(0);
       expect(explode.stage).toBeGreaterThanOrEqual(0);
       expect(explode.stage).toBeLessThan(1);
@@ -55,6 +56,16 @@ describe.each([...ENGINES, motorEntry])('$id', (entry) => {
     // The browser tests select the second hero together with the filter of the rotating parts.
     expect(engine.catalog.find(({ id }) => id === engine.heroes[1])?.subsystem).toBe('rotating');
     expect(new Set(engine.catalog.map(({ subsystem }) => subsystem)).size).toBe(SUBSYSTEMS.length);
+  });
+
+  it('can be taken apart: no part has to come off before itself', () => {
+    const before = new Map(engine.catalog.map(({ id, removeFirst = [] }) => [id, removeFirst]));
+    /** Everything on the way to a part, through all steps. */
+    const all = (id: string, seen = new Set<string>()): Set<string> => {
+      for (const next of before.get(id) ?? []) if (!seen.has(next)) all(next, seen.add(next));
+      return seen;
+    };
+    for (const id of before.keys()) expect(all(id).has(id), id).toBe(false);
   });
 
   it('builds every part with visible geometry inside the space the tools can handle', () => {

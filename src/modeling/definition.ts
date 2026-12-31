@@ -33,4 +33,13 @@ export interface PartDefinition {
   bank?: boolean;
   /** Two halves that leave to either side, +X and -X. Their pieces go in with addBank(0 or 1). */
   sides?: boolean;
+  /** Draws the whole part in one go, small pieces with the large ones. For an engine with very many parts. */
+  compact?: boolean;
+  /** Parts that come off before this one, in order, for a repair. */
+  removeFirst?: readonly string[];
+  /** Where its shape comes from, if the engine is meant to help with repairs. */
+  basis?: Basis;
 }
+
+/** Documents of the maker show the part, show some of it, or say only that it exists. */
+export type Basis = 'published' | 'partly' | 'estimated';

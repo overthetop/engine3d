@@ -15,6 +15,8 @@ export interface PartText {
   note: string;
   /** Pairs of symptom and likely cause. */
   wear: readonly (readonly [symptom: string, cause: string])[];
+  /** What the maker's documents say about repairing it. */
+  service?: readonly string[];
 }
 
 /** Text of one device of the wiring harness. */
@@ -46,6 +48,8 @@ export interface EngineText<PartId extends string = string> {
     hint: string;
   };
   parts: Readonly<Record<PartId, PartText>>;
+  /** What the repair advice rests on, and what is missing. Shown with every part. */
+  repairNote?: string;
   /** Only for an engine with a harness. */
   wiring?: Readonly<Record<string, DeviceText>>;
 }

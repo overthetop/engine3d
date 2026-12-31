@@ -40,6 +40,13 @@ export const EXPECTED: Readonly<Record<string, Expected>> = {
     heroes: ['turbo', 'balancers', 'cams', 'chain'],
     running: ['Cylinder 1Power', 'Cylinder 2Exhaust', 'Cylinder 3Compression', 'Cylinder 4Intake'],
   },
+  tsi: {
+    parts: 70,
+    devices: 23,
+    title: 'Volkswagen 1.5 TSI evo2 Hybrid',
+    heroes: ['timingbelt', 'rotor', 'coolantmodule', 'separator'],
+    running: ['Cylinder 1Power', 'Cylinder 2Exhaust', 'Cylinder 3Compression', 'Cylinder 4Intake'],
+  },
   vtwin: {
     parts: 20,
     devices: 16,

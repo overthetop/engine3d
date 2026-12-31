@@ -135,7 +135,7 @@ export class Part {
     }
     let queued = this.queue.get(parent);
     if (!queued) this.queue.set(parent, (queued = { casting: {}, plain: {} }));
-    const bin = NO_SHADOW.has(finish) ? queued.plain : queued.casting;
+    const bin = NO_SHADOW.has(finish) && !this.definition.compact ? queued.plain : queued.casting;
     (bin[finish] ??= []).push(...geometry);
   }
 
