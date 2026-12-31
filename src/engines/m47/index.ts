@@ -37,7 +37,7 @@ export default defineEngine({
   accent: 0xff9d86,
   backdrop: { inner: '#45302a', mid: '#221714', outer: '#0d0807' },
   view: [44, 20],
-  heroes: ['injectors', 'turbo', 'chain', 'balancers'],
+  heroes: ['turbo', 'balancers', 'chain', 'injectors'],
   catalog,
   motion,
   parts: {

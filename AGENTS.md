@@ -142,7 +142,7 @@ For any other engine, check the same kind of facts, such as speeds, ratios, blad
 
 - **`entry.ts`:** id, name and note for the engine menu in six languages, and an icon on a 32 × 32 grid in the style of the others.
 - **`theme.css`:** a `body[data-engine='boxer']` rule that is clearly different from the others, with readable contrast. The accessibility tests check it.
-- **`index.ts`:** `defineEngine({...})`. `heroes` are four part ids for keys `6`–`9`. Set `bankDeg` only for a V engine with two banks.
+- **`index.ts`:** `defineEngine({...})`. `heroes` are four part ids for keys `6`–`9`; the second must be a `rotating` part, because the browser tests select it together with that filter. Set `bankDeg` only for a V engine with two banks.
 - **Filters:** the subsystem ids are always `rotating`, `topend`, `fuel` and `block`, and all four must have parts. The engine's text gives them labels that fit, such as "Combustor" or "Windings".
 - **`registry.ts`:** add the entry to `ENGINES`. The menu entry, `#boxer` link, parts list, specs, read-out and `E` key then work by themselves.
 
