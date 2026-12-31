@@ -8,3 +8,4 @@ export * from './outlines';
 export * from './involute';
 export * from './bearings';
 export * from './cable';
+export * from './texture';

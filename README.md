@@ -200,24 +200,25 @@ To change a part's text, edit `text/en.ts` in the engine's folder and the five t
 - Each engine and language is downloaded when first opened. An engine is built once, then kept, so switching back is immediate.
 - Repeated parts are instanced, and all static finishes of a part share one mesh. Shadows update only when parts move.
 - Internal parts, and hidden pieces inside visible parts, are not drawn while the engine is closed.
-- Highlights and X-ray use one shared shader. Contact shading is computed at half resolution.
+- Highlights, X-ray and every surface, from sand-cast iron to brushed steel, use one shared shader. Contact shading is computed at half resolution, and the same pass finds the edges that wear bright.
+- The light comes from one small picture of a photo studio, drawn once when the page starts.
 - If frames run slow, contact shading turns off first, then the resolution drops. Pixel ratio is capped at 2.
 
 Measured with `npm run bench` at 1440 × 860:
 
 | Engine           | First download, compressed | Switching to it later | Parts at rest                 | Peak while moving, with shadows | Script time per frame, median | Hover detection, 95th percentile |
 | ---------------- | -------------------------- | --------------------- | ----------------------------- | ------------------------------- | ----------------------------- | -------------------------------- |
-| Diesel           | 234 KB                     | 29 KB                 | 86 draw calls, 398k triangles | 167 draw calls                  | 1.3–2.5 ms                    | 5.1 ms                           |
-| BMW S54          | 241 KB                     | 33 KB                 | 82 draw calls, 366k triangles | 211 draw calls                  | 1.3–2.7 ms                    | 6.4 ms                           |
-| V-twin           | 229 KB                     | 23 KB                 | 74 draw calls, 413k triangles | 166 draw calls                  | 1.4–2.9 ms                    | 5.9 ms                           |
-| Tank V12         | 233 KB                     | 26 KB                 | 98 draw calls, 447k triangles | 233 draw calls                  | 1.3–2.7 ms                    | 4.5 ms                           |
-| Jet turbofan     | 232 KB                     | 30 KB                 | 70 draw calls, 448k triangles | 171 draw calls                  | 1.2–2.4 ms                    | 5.1 ms                           |
-| Electric drive   | 229 KB                     | 26 KB                 | 46 draw calls, 261k triangles | 118 draw calls                  | 1.3–1.9 ms                    | 2.9 ms                           |
-| Tesla rear drive | 232 KB                     | 28 KB                 | 45 draw calls, 285k triangles | 129 draw calls                  | 1.1–2.1 ms                    | 3.6 ms                           |
-| Ship             | 236 KB                     | 29 KB                 | 71 draw calls, 429k triangles | 153 draw calls                  | 1.3–2.3 ms                    | 5.6 ms                           |
-| Submarine        | 234 KB                     | 28 KB                 | 82 draw calls, 445k triangles | 175 draw calls                  | 1.3–2.4 ms                    | 4.0 ms                           |
+| Diesel           | 236 KB                     | 29 KB                 | 86 draw calls, 398k triangles | 167 draw calls                  | 1.7–2.6 ms                    | 5.2 ms                           |
+| BMW S54          | 242 KB                     | 33 KB                 | 82 draw calls, 366k triangles | 211 draw calls                  | 1.6–3.5 ms                    | 6.1 ms                           |
+| V-twin           | 231 KB                     | 23 KB                 | 74 draw calls, 413k triangles | 166 draw calls                  | 1.3–2.6 ms                    | 5.9 ms                           |
+| Tank V12         | 234 KB                     | 26 KB                 | 98 draw calls, 447k triangles | 233 draw calls                  | 2.3–3.3 ms                    | 4.7 ms                           |
+| Jet turbofan     | 234 KB                     | 30 KB                 | 70 draw calls, 448k triangles | 171 draw calls                  | 1.5–3.9 ms                    | 5.3 ms                           |
+| Electric drive   | 230 KB                     | 26 KB                 | 46 draw calls, 261k triangles | 118 draw calls                  | 1.6–2.2 ms                    | 3.0 ms                           |
+| Tesla rear drive | 233 KB                     | 28 KB                 | 45 draw calls, 285k triangles | 129 draw calls                  | 1.4–2.1 ms                    | 3.7 ms                           |
+| Ship             | 237 KB                     | 29 KB                 | 71 draw calls, 429k triangles | 153 draw calls                  | 1.8–2.6 ms                    | 5.8 ms                           |
+| Submarine        | 235 KB                     | 28 KB                 | 82 draw calls, 445k triangles | 175 draw calls                  | 1.6–2.7 ms                    | 4.1 ms                           |
 
-**About 60 FPS:** these figures come from a machine with no GPU, where drawing in software ran at only 1–3 FPS. Median script time leaves most of the 16.7 ms frame budget free, but the frame rate on a real GPU has not been measured. To measure yours, open the page with `?bench=1`. It measures the open engine, takes about 25 seconds and shows the results on screen.
+**About 60 FPS:** these figures come from a machine with no GPU, where drawing in software ran at only 1–2 FPS. Median script time leaves most of the 16.7 ms frame budget free, but the frame rate on a real GPU has not been measured. To measure yours, open the page with `?bench=1`. It measures the open engine, takes about 25 seconds and shows the results on screen.
 
 | URL option                                                                                     | Effect                                                     |
 | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |

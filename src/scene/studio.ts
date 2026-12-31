@@ -1,5 +1,7 @@
 import {
+  BackSide,
   type Box3,
+  BufferAttribute,
   CanvasTexture,
   Color,
   DirectionalLight,
@@ -9,17 +11,18 @@ import {
   MeshBasicMaterial,
   PlaneGeometry,
   PMREMGenerator,
-  type Scene,
+  Scene,
   ShaderMaterial,
   ShadowMaterial,
+  SphereGeometry,
   SRGBColorSpace,
   Vector2,
   Vector3,
   type WebGLRenderer,
 } from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { CONFIG } from '../config';
 import type { EngineDefinition } from '../engines/types';
+import { smooth } from '../math';
 import { context2d } from '../modeling/canvas';
 import { SHADING_LAYER } from '../modeling/part';
 
@@ -40,17 +43,16 @@ export class Studio {
 
   /** Reflections. Has to be repeated after the graphics context was lost. */
   buildEnvironment(renderer: WebGLRenderer): void {
-    const room = new RoomEnvironment();
-    // Studio strips give long highlights on metal
-    addStrip(room, { size: [1.2, 8], at: [7, 3, 5], color: 0xfff0dc, power: 16 });
-    addStrip(room, { size: [0.7, 8], at: [-7, 3, 3], color: 0xbfd8ff, power: 12 });
-    addStrip(room, { size: [8, 0.8], at: [0, 7, -4], color: 0xffeedd, power: 13 });
+    const room = createRoom();
     const generator = new PMREMGenerator(renderer);
     this.scene.environment?.dispose();
-    this.scene.environment = generator.fromScene(room, 0.025).texture;
-    this.scene.environmentIntensity = 0.7;
+    this.scene.environment = generator.fromScene(room, 0.008).texture;
     generator.dispose();
-    room.dispose();
+    room.traverse((object) => {
+      if (!(object instanceof Mesh)) return;
+      object.geometry.dispose();
+      object.material.dispose();
+    });
   }
 
   setBackdrop({ id, backdrop }: EngineDefinition): void {
@@ -83,7 +85,7 @@ export class Studio {
   private addLights(): void {
     const { key } = this;
     const rim = new DirectionalLight(0xffe0c2, 1.7);
-    const fill = new DirectionalLight(0xa9c2ee, 0.7);
+    const fill = new DirectionalLight(0xccd9ee, 0.7);
     rim.position.set(-7, 5, -8);
     fill.position.set(-6, 2, 8);
     key.castShadow = true;
@@ -96,7 +98,7 @@ export class Studio {
   }
 
   private addFloor(): void {
-    const shadow = new Mesh(this.grid.geometry, new ShadowMaterial({ opacity: 0.42, depthWrite: false }));
+    const shadow = new Mesh(this.grid.geometry, new ShadowMaterial({ opacity: 0.6, depthWrite: false }));
     shadow.receiveShadow = true;
     shadow.position.y = -0.004;
     shadow.renderOrder = -2;
@@ -106,19 +108,55 @@ export class Studio {
   }
 }
 
-interface Strip {
+interface Softbox {
   size: readonly [number, number];
   at: readonly [number, number, number];
   color: number;
   power: number;
 }
 
-function addStrip(room: RoomEnvironment, { size, at, color, power }: Strip): void {
-  const material = new MeshBasicMaterial({ color: new Color(color).multiplyScalar(power), side: DoubleSide });
-  const strip = new Mesh(new PlaneGeometry(...size), material);
-  strip.position.set(...at);
-  strip.lookAt(0, 1, 0);
-  room.add(strip);
+/** Lamps of a photo studio. Large ones shape smooth surfaces, narrow ones draw long highlights on metal. */
+const SOFTBOXES: readonly Softbox[] = [
+  { size: [7, 5], at: [2.5, 9, 3], color: 0xfffaf2, power: 9 },
+  { size: [4, 3], at: [-5, 9, -2], color: 0xe8f0ff, power: 6 },
+  { size: [2.4, 7], at: [9, 4, 4], color: 0xfff0dc, power: 11 },
+  { size: [0.5, 8], at: [7, 3.6, 7.5], color: 0xffffff, power: 12 },
+  { size: [1.6, 7], at: [-9, 3.6, 3.5], color: 0xe0eaff, power: 8 },
+  { size: [3.4, 1.4], at: [-2, 5.2, 9], color: 0xffffff, power: 7 },
+  { size: [10, 1.2], at: [0, 6, -9], color: 0xffe9d2, power: 11 },
+  { size: [1, 7], at: [-6, 3, -8], color: 0xffe2c4, power: 10 },
+];
+
+/**
+ * Brightness of the room by height, from -1 to 1: a floor lit in the middle, a dark horizon and a lighter wall above
+ * it. Chrome shows these bands along every pipe.
+ */
+function wallShade(height: number): number {
+  if (height < 0) return 0.012 + 0.6 * smooth(0.04, 0.62, -height);
+  return 0.012 + 0.4 * smooth(0.06, 0.12, height) * (1 - 0.7 * smooth(0.15, 0.7, height));
+}
+
+/** A dim room around the lamps. The contrast between the two is what makes metal look like metal. */
+function createRoom(): Scene {
+  const room = new Scene();
+  const walls = new SphereGeometry(16, 24, 96);
+  const { position } = walls.attributes;
+  const shades = new Float32Array(position.count * 3);
+  for (let i = 0; i < position.count; i++) {
+    const height = position.getY(i) / 16;
+    const shade = wallShade(height);
+    shades.set([shade * 0.97, shade, shade * 1.05], i * 3);
+  }
+  walls.setAttribute('color', new BufferAttribute(shades, 3));
+  room.add(new Mesh(walls, new MeshBasicMaterial({ vertexColors: true, side: BackSide })));
+  for (const { size, at, color, power } of SOFTBOXES) {
+    const material = new MeshBasicMaterial({ color: new Color(color).multiplyScalar(power), side: DoubleSide });
+    const lamp = new Mesh(new PlaneGeometry(...size), material);
+    lamp.position.set(...at);
+    lamp.lookAt(0, 0, 0);
+    room.add(lamp);
+  }
+  return room;
 }
 
 /** Grid lines that fade out, with a soft dark spot under the engine. */
@@ -148,9 +186,11 @@ function createGrid() {
         float lines = grid(0.5, 1.0) * 0.12 + grid(2.5, 1.2) * 0.27;
         float blob = exp(-dot((p - uMid) / uFoot, (p - uMid) / uFoot)) * mix(0.72, 0.4, uLift);
         vec3 c = vec3(0.46, 0.60, 0.78);
-        float a = lines * fade;
-        float o = blob + a * (1.0 - blob);
-        gl_FragColor = vec4(c * a * (1.0 - blob) / max(o, 1e-4), o);
+        // The lamps light the floor around the engine, so that its shadow shows
+        float pool = 0.17 * exp(-dot(p - uMid, p - uMid) / 38.0), a = lines * fade;
+        float light = a + pool * (1.0 - a);
+        float o = blob + light * (1.0 - blob);
+        gl_FragColor = vec4(c * light * (1.0 - blob) / max(o, 1e-4), o);
       }`,
   });
   return new Mesh(new PlaneGeometry(60, 60).rotateX(-Math.PI / 2), material);

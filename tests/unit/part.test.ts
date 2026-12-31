@@ -1,7 +1,9 @@
 import { Group, Vector3 } from 'three';
 import { expect, it } from 'vitest';
 import type { PartDefinition } from '../../src/modeling/definition';
+import { FINISH_IDS } from '../../src/modeling/finishes';
 import * as Kit from '../../src/modeling/kit';
+import { TURNED } from '../../src/modeling/material-shader';
 import { Part } from '../../src/modeling/part';
 
 const definition: PartDefinition = {
@@ -45,4 +47,17 @@ it('groups sit at their place, and only hidden ones are left out of a closed eng
   const inside = part.addHidden(spin);
   expect(inside.parent).toBe(spin);
   expect(part.hidden).toEqual([inside]);
+});
+
+it('only faces that a lathe has cut get circular marks', () => {
+  const part = new Part(definition, { accent: 0xffffff });
+  part.add('satin', Kit.cyl(0.5, 0.2, 'z'), Kit.box(1, 1, 1));
+  part.add('alu', Kit.cyl(0.5, 0.2, 'z'));
+  part.finish();
+  const [mesh] = part.meshes;
+  const keys = [...mesh.geometry.getAttribute('fxKey').array];
+  const finishes = new Set(keys.filter((key) => key >= TURNED).map((key) => FINISH_IDS[key - TURNED]));
+  expect([...finishes]).toEqual(['satin']);
+  expect(keys).toContain(FINISH_IDS.indexOf('satin'));
+  expect(keys).toContain(FINISH_IDS.indexOf('alu'));
 });

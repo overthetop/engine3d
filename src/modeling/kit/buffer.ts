@@ -79,7 +79,7 @@ export function weld(p: ArrayLike<number>): { ids: Int32Array; count: number } {
 }
 
 /** Cross product of two edges of the triangle that starts at p[o]: its direction, as long as twice its area. */
-function faceNormal(p: ArrayLike<number>, o: number, out: Float64Array): void {
+export function faceNormal(p: ArrayLike<number>, o: number, out: Float64Array): void {
   const ax = p[o + 3] - p[o];
   const ay = p[o + 4] - p[o + 1];
   const az = p[o + 5] - p[o + 2];
@@ -169,24 +169,4 @@ export function merge(list: readonly BufferGeometry[]): BufferGeometry {
     g.dispose();
   }
   return geo(pos, nrm);
-}
-
-/** World-scale box projection, so cast grain has the same size everywhere. */
-export function boxUV(g: BufferGeometry, scale = 2.1): BufferGeometry {
-  const p = g.attributes.position.array;
-  const uv = new Float32Array((p.length / 3) * 2);
-  const f = new Float64Array(3);
-  for (let o = 0, u = 0; o < p.length; o += 9) {
-    faceNormal(p, o, f);
-    const x = Math.abs(f[0]);
-    const y = Math.abs(f[1]);
-    const z = Math.abs(f[2]);
-    const [i, j] = x >= y && x >= z ? [2, 1] : y >= z ? [0, 2] : [0, 1];
-    for (let k = 0; k < 9; k += 3) {
-      uv[u++] = p[o + k + i] * scale;
-      uv[u++] = p[o + k + j] * scale;
-    }
-  }
-  g.setAttribute('uv', new BufferAttribute(uv, 2));
-  return g;
 }
