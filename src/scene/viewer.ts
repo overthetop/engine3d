@@ -11,6 +11,7 @@ import {
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CONFIG } from '../config';
 import type { Assembly } from '../modeling/assembly';
+import { sharedUniforms } from '../modeling/materials';
 import { type Part, partOf } from '../modeling/part';
 import { HARNESS } from '../modeling/wiring';
 import type { MotionEffect, MotionState } from '../motion/types';
@@ -23,6 +24,9 @@ import type { Quality } from './governor';
 import { drawHarness, type DrawingSize, type HarnessDrawing } from './harness-drawing';
 import { Outline } from './outline';
 import { Studio } from './studio';
+
+/** Grain is no finer than this, or it would vanish from very large engines. */
+const MAX_GRAIN = 4;
 
 /** Owns the renderer and everything in the 3D scene. Knows nothing about the interface around it. */
 export class Viewer {
@@ -167,6 +171,7 @@ export class Viewer {
     if (this.effect) this.scene.add(this.effect.object);
     this.scene.add(assembly.root);
     this.studio.setBackdrop(assembly.engine);
+    sharedUniforms().uGrain.value = Math.min(MAX_GRAIN, (assembly.engine.mmPerUnit ?? 100) / 100);
     this.placeStudio();
     this.shadowsDue = true;
   }

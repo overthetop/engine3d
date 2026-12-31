@@ -16,9 +16,10 @@ import {
 import { RAD } from '../math';
 import type { Vec3 } from '../types';
 import type { PartDefinition, Subsystem } from './definition';
-import { type Finish, FINISH_IDS, NO_SHADOW, OWN_MESH } from './finishes';
+import { type Finish, FINISH_IDS, isBrushed, NO_SHADOW, OWN_MESH } from './finishes';
 import * as Kit from './kit';
 import { type LabelOptions, labelTexture } from './label';
+import { TURNED } from './material-shader';
 import { finishMaterial, mixedMaterial, type PartUniforms } from './materials';
 
 /** Camera layer of everything that takes part in contact shading. */
@@ -286,7 +287,14 @@ function mixedGeometry(bins: Geometries): BufferGeometry {
   const keys = new Uint8Array(runs.reduce((sum, { count }) => sum + count, 0));
   let offset = 0;
   for (const { index, count } of runs) keys.fill(index, offset, (offset += count));
+  const turned = runs.map(({ geometry, index }) => (isBrushed(FINISH_IDS[index]) ? Kit.turnedAround(geometry) : null));
   const merged = texturedMerge(runs.map(({ geometry }) => geometry));
+  offset = 0;
+  for (const [i, { count }] of runs.entries()) {
+    const spin = turned[i];
+    if (spin) for (const corner of Kit.turnedUV(merged, spin, offset, offset + count)) keys[corner] += TURNED;
+    offset += count;
+  }
   merged.setAttribute('fxKey', new BufferAttribute(keys, 1));
   return merged;
 }

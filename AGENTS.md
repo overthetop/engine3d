@@ -211,6 +211,7 @@ Match the existing engines. They have 19 to 27 parts, without the harness, at 35
 - **Small hardware:** bolts at flanges, gaskets, clamps, connectors, wiring, casting ribs and marks. Hoses and wires follow a believable route; where they leave the model, end them cleanly.
 - **Chamfer every edge** that catches light. Sharp edges look fake.
 - **Several finishes per part,** chosen from `src/modeling/finishes.ts`: cast, machined, forged, plated, rubber. Add a finish only if none fits.
+- **Surface detail comes from the finish:** grain, tool marks, worn edges (`edges`), and rust or heat colors (`patina`) in `finishes.ts`, not from extra geometry. Round pieces with a brushed finish get circular lathe marks by themselves, as long as each is a geometry of its own.
 - **Smooth where it shows:** more segments on large visible curves, fewer on small or hidden ones.
 - **Parts must touch** what they bolt to. Nothing floats, and nothing passes through another part.
 - **Moving parts must work:** gears mesh, belts and chains wrap their wheels, and cam lobe shapes match the valve lift.
