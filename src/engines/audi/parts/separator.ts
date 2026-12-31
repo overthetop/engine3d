@@ -30,13 +30,18 @@ export function separator(p: Part): void {
     if (dx > 0) p.add('plastic', Kit.at(Kit.cyl(0.045, 0.09, 'y', 14), X + dx, Y + 0.035, dz));
     if (dx > 0) p.add('zinc', Kit.boltAt(0.026, 0.035, X + dx, Y + 0.08, dz));
   }
+  p.label('TFSI', 0.34, 0.12, [X, Y + 0.163, -1.12, -Math.PI / 2, 0, Math.PI / 2], { color: '#cfd4da', metalness: 0.2 }); // prettier-ignore
+  p.anchors.push([X, Y + 0.3, 0.12]);
+}
+
+/** Two ways for the cleaned gas: one while there is boost, and one while there is none. */
+export function breather(p: Part): void {
   // To the inlet of the turbocharger, across the front of the cover
   const inlet = TURBO.compressor + 0.62;
-  p.add('plastic', Kit.tube([[X - 0.18, Y + 0.24, 0.22], [X - 0.32, Y + 0.25, 0.4], [0.02, Y + 0.28, 0.66], [-0.45, Y + 0.34, 0.86], [-0.95, Y + 0.31, 1.0], [-1.3, 3.6, 1.22], [TURBO.x + 0.15, 3.14, inlet - 0.02], [TURBO.x + 0.06, 3.02, inlet]], 0.066, 70, 14)); // prettier-ignore
+  p.add('plastic', Kit.tube([[X - 0.18, Y + 0.24, 0.22], [X - 0.32, Y + 0.25, 0.4], [0.02, Y + 0.28, 0.66], [-0.45, Y + 0.34, 0.86], [-0.95, Y + 0.31, 1.0], [-1.3, 3.6, 1.22], [TURBO.x + 0.15, 3.14, inlet - 0.02], [TURBO.x + 0.06, 3.02, inlet]], 0.066, 46, 12)); // prettier-ignore
   for (const [x, y, z, ry] of [[X - 0.21, Y + 0.243, 0.255, -0.75], [-1.3, 3.6, 1.22, 0]]) p.add('black', Kit.at(Kit.ring(0.06, 0.082, 0.09, ry ? 'z' : 'y', 18), x, y, z, 0, ry, ry ? 0 : -0.5)); // prettier-ignore
   // Second way out: into the intake manifold while there is no boost
   p.add('plastic', Kit.tube([[X + 0.2, Y + 0.08, -0.9], [X + 0.36, Y + 0.1, -0.9], [0.98, Y + 0.02, -0.9], [1.12, 3.72, -0.89], [1.2, 3.4, -0.88], [1.24, 3.32, -0.88]], 0.045, 26, 12)); // prettier-ignore
   p.add('black', Kit.at(Kit.ring(0.04, 0.062, 0.08, 'x', 16), X + 0.33, Y + 0.095, -0.9));
-  p.label('TFSI', 0.34, 0.12, [X, Y + 0.163, -1.12, -Math.PI / 2, 0, Math.PI / 2], { color: '#cfd4da', metalness: 0.2 }); // prettier-ignore
-  p.anchors.push([X, Y + 0.3, 0.12]);
+  p.anchors.push([-0.45, Y + 0.34, 0.86], [1.12, 3.72, -0.89]);
 }

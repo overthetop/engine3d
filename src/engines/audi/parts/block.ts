@@ -22,7 +22,6 @@ export function block(p: Part): void {
   barrels(p);
   crankcase(p);
   outside(p);
-  rear(p);
   p.anchors.push(...dims.bores.map((z) => [0, dims.deckY, z] as const));
 }
 
@@ -44,8 +43,8 @@ function barrels(p: Part): void {
   }
   for (const z of BOLT_Z) for (const x of [-BOLT_X, BOLT_X]) Kit.hole(face, x, z, 0.045);
   p.add('iron', Kit.plan(barrel, 0.92, 2.08, { bevel: 0, curve: 14, crease: 0.5 }));
-  p.add('iron', Kit.plan(deck, 2.05, 2.188, { bevel: 0.012, curve: 14 }));
-  p.add('deck', Kit.plan(face, 2.188, dims.deckY, { bevel: 0, curve: 20 }));
+  p.add('iron', Kit.plan(deck, 2.05, 2.188, { bevel: 0.012, curve: 10 }));
+  p.add('deck', Kit.plan(face, 2.188, dims.deckY, { bevel: 0, curve: 14 }));
   // Coolant passages in the deck, small ones between the bores
   for (const z of dims.bores) for (const x of [-0.55, 0.55]) for (const dz of [-0.16, 0.16]) p.add('dark', Kit.at(Kit.cyl(0.032, 0.004, 'y', 8, 0), x, 2.201, z + dz)); // prettier-ignore
   for (const z of WEBS) for (const x of [-0.2, 0.2]) p.add('dark', Kit.at(Kit.cyl(0.018, 0.004, 'y', 8, 0), x, 2.201, z)); // prettier-ignore
@@ -62,13 +61,7 @@ function crankcase(p: Part): void {
     s.absarc(0, 0, 0.292, Math.PI, 0, true);
     for (const [x, y] of [[0.86, 0], [0.86, 0.58], [0.5, 0.98], [-0.5, 0.98]]) s.lineTo(x, y); // prettier-ignore
     // The front and rear walls are thicker, and are seen from outside
-    p.mesh('iron', [Kit.at(Kit.ext(s, end ? 0.24 : 0.18, { curve: 14 }), 0, 0, end ? Math.sign(z) * (HALF - 0.12) : z)], end ? undefined : inside); // prettier-ignore
-    const shell = new Shape();
-    shell.absarc(0, 0, 0.294, 0, Math.PI, false);
-    shell.absarc(0, 0, 0.263, Math.PI, 0, true);
-    p.mesh('bronze', [Kit.at(Kit.ext(shell, 0.18, { bevel: 0, curve: 14 }), 0, 0, z)], inside);
-    // Jets that spray oil at the pistons from below
-    if (!end) for (const s2 of [-1, 1]) p.mesh('zinc', [Kit.at(Kit.cyl(0.04, 0.05, 'y', 10), 0.42, 0.95, z + s2 * 0.13), Kit.tube([[0.42, 0.93, z + s2 * 0.13], [0.38, 0.9, z + s2 * 0.2], [0.27, 0.95, z + s2 * 0.3]], 0.014, 8, 6)], inside); // prettier-ignore
+    p.mesh('iron', [Kit.at(Kit.ext(s, end ? 0.24 : 0.18, { curve: 8 }), 0, 0, end ? Math.sign(z) * (HALF - 0.12) : z)], end ? undefined : inside); // prettier-ignore
   }
   for (const [x, y] of [BALANCER.exhaust, BALANCER.intake]) {
     for (const [from, to] of [
@@ -134,11 +127,24 @@ function outside(p: Part): void {
   p.label('2.0 · 82.5 × 92.8', 0.8, 0.1, [0.957, 0.07, -0.66, 0, Math.PI / 2, 0], CAST);
 }
 
+/** Jets that spray oil at the pistons from below. Each one must point at its own piston. */
+export function jets(p: Part): void {
+  for (const z of dims.bores) {
+    // Fed from the second oil gallery, beside the bulkhead
+    const from = z + (z > 0 ? -0.31 : 0.31);
+    const s = Math.sign(z - from);
+    p.add('zinc', Kit.at(Kit.cyl(0.055, 0.06, 'y', 14), 0.42, 0.8, from), Kit.at(Kit.box(0.24, 0.025, 0.11, 0.008), 0.43, 0.77, from), Kit.boltAt(0.026, 0.035, 0.51, 0.757, from, Math.PI)); // prettier-ignore
+    p.add('steel', Kit.tube([[0.42, 0.78, from], [0.4, 0.73, from + s * 0.05], [0.36, 0.715, from + s * 0.12], [0.3, 0.755, from + s * 0.18]], 0.016, 14, 8)); // prettier-ignore
+    p.anchors.push([0.4, 0.77, from]);
+  }
+}
+
 /** Aluminum flange with the seal of the crankshaft. */
-function rear(p: Part): void {
+export function rearflange(p: Part): void {
   const s = Kit.poly([[-0.72, -0.5], [0.72, -0.5], [0.72, 0.1], [0.42, 0.6], [-0.42, 0.6], [-0.72, 0.1]]); // prettier-ignore
   Kit.hole(s, 0, 0, 0.38);
   p.add('diecast', Kit.at(Kit.ext(s, 0.035, { curve: 18 }), 0, 0, -HALF - 0.012));
   p.add('rubber', Kit.at(Kit.ring(0.335, 0.382, 0.04, 'z', 36), 0, 0, -HALF - 0.012));
   p.add('zinc', Kit.boltsOn([[-0.64, -0.42], [0.64, -0.42], [-0.65, 0.08], [0.65, 0.08], [0.38, 0.52], [-0.38, 0.52]], -HALF - 0.028, -1, 0.026)); // prettier-ignore
+  p.anchors.push([0.6, 0.3, -HALF - 0.03], [-0.6, -0.4, -HALF - 0.03]);
 }

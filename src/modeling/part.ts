@@ -189,7 +189,8 @@ export class Part {
     return material;
   }
 
-  register(mesh: PartMesh | PartInstances, parent: Object3D = this.content, casts = true): void {
+  register(mesh: PartMesh | PartInstances, parent: Object3D = this.content, wanted = true): void {
+    const casts = wanted && !this.definition.shadowless;
     mesh.receiveShadow = true;
     mesh.castShadow = casts;
     if (casts) mesh.layers.enable(SHADING_LAYER);

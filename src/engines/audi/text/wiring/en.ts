@@ -26,7 +26,7 @@ export const wiring: AudiText['wiring'] = {
     name: 'Coolant temperature sensor',
     what: 'A probe at the rear of the cylinder head, on the intake side.',
     signal:
-      'Its resistance falls as it warms: about 2,500 Ω at 20 °C and 200 Ω at 100 °C. The computer uses it to steer the rotary valves.',
+      'Its resistance falls as it warms: the warmer, the lower. It sits at the hottest place of the head, and the computer uses it to steer the rotary valves.',
     fault: 'Hard starting, a fan that never stops, or reduced power as a precaution.',
   },
   knock: {
@@ -34,7 +34,8 @@ export const wiring: AudiText['wiring'] = {
     what: 'A ring of piezo ceramic, bolted to the middle of the block. It listens to all four cylinders.',
     signal:
       'Knocking makes the block ring at several thousand vibrations per second. The ceramic turns that into a tiny voltage, and the computer fires that cylinder later or lowers the boost.',
-    fault: 'Less power, since the ignition stays late as a precaution. The bolt must be tightened to exactly 20 Nm.',
+    fault:
+      'Less power, since the ignition stays late as a precaution. It only hears well if its bolt has the exact torque from the repair manual.',
   },
   rail: {
     name: 'Fuel pressure sensor',
@@ -68,8 +69,21 @@ export const wiring: AudiText['wiring'] = {
     name: 'Oil pressure switches',
     what: 'Two simple contacts in the bracket of the oil filter, one for each pressure level.',
     signal:
-      'One closes above about 0.6 bar, the other above about 2.6 bar. The computer can see whether the pump has really switched to the higher level.',
+      'F378 switches at 0.5 to 0.8 bar, F22 at 2.3 to 3.0 bar. The computer can see whether the pump has really switched to the higher level.',
     fault: 'The oil light comes on. Measure the pressure with a gauge before you blame the switch.',
+  },
+  jetswitch: {
+    name: 'Piston jet pressure switch F447',
+    what: 'A contact at the end of the oil gallery that feeds the piston cooling jets.',
+    signal:
+      'It closes when the gallery has pressure. The computer compares this with its order to the valve N522, and so notices jets that stay off or never stop.',
+    fault: 'A warning, and the engine speed is limited to 4,000 rpm to protect the pistons.',
+  },
+  flapsensor: {
+    name: 'Intake flap sensor G336',
+    what: 'A sensor at the front end of the shaft that carries the four intake flaps.',
+    signal: 'It reports the angle of the shaft as a voltage. The computer checks whether the flaps have really moved.',
+    fault: 'A fault code for the intake flaps. Often the shaft or the vacuum motor is stuck and the sensor is fine.',
   },
   lambda: {
     name: 'Oxygen sensor before the catalyst',
@@ -154,6 +168,20 @@ export const wiring: AudiText['wiring'] = {
     signal:
       'With current, it shuts off the oil to the jets under the pistons. This is done when the engine is cold or runs with little load.',
     fault: 'The jets then spray all the time. This does no harm, but costs a little fuel and slows the warm-up.',
+  },
+  oilvalve: {
+    name: 'Oil pressure valve N428',
+    what: 'A solenoid valve near the front of the upper oil pan, on the intake side.',
+    signal:
+      'The computer switches it to change between the low and the high oil pressure. Oil then moves a slider in the pump, and the pump delivers less or more.',
+    fault: 'The pressure stays at one level, and a fault code is stored. Check the oil pressure with a gauge.',
+  },
+  flapvalve: {
+    name: 'Intake flap valve N316',
+    what: 'A small solenoid valve on the intake manifold.',
+    signal:
+      'It lets vacuum into the motor of the flaps, or shuts it off. The flaps know two positions, open and closed.',
+    fault: 'The flaps do not move. Rough running when cold, or less power at high speed.',
   },
   starter: {
     name: 'Starter connections',

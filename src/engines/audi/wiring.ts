@@ -7,9 +7,10 @@ import { VALVE_MOTOR } from './parts/cooling';
 import { PROBES } from './parts/exhaust';
 import { HP_PUMP, onInjector, RAIL_X, RAIL_Y } from './parts/fuel';
 import { COIL_Y } from './parts/ignition';
-import { PLENUM, THROTTLE_Z } from './parts/intake';
+import { FLAP_SENSOR, FLAP_VALVE, PLENUM, THROTTLE_Z } from './parts/intake';
 import { OIL_PORT, OIL_PORTS } from './parts/oilfilter';
-import { CASE_Z } from './parts/timingcase';
+import { PRESSURE_VALVE } from './parts/oilpump';
+import { UPPER_Z } from './parts/timingcase';
 import { RECIRCULATION, WASTEGATE } from './parts/turbo';
 import { camCenter, SIDES } from './shapes';
 
@@ -162,6 +163,26 @@ const devices = [
     wires: [['BN/GN', 'SIG']],
   },
   {
+    id: 'jetswitch',
+    kind: 'sensor',
+    shape: 'thread',
+    symbol: 'switch',
+    spots: [{ at: [0.58, 1.4, -1.88], out: [0, 0, -1], lead: [[0.66, 1.5, -2.08], [0.82, 1.85, -2.0], [0.87, 2.1, -1.8]] }], // prettier-ignore
+    wires: [['BN/YE', 'SIG']],
+  },
+  {
+    id: 'flapsensor',
+    kind: 'sensor',
+    shape: 'flange',
+    symbol: 'hall',
+    spots: [{ at: FLAP_SENSOR, out: [0, 0, 1], turn: 0, lead: [[0.98, 2.5, 2.06], [0.86, 2.24, 1.86], [0.92, 2.14, 1.4], [1.0, 2.12, 1.2]] }], // prettier-ignore
+    wires: [
+      ['RD/YE', '5 V'],
+      ['GN/YE', 'SIG'],
+      ['BN', 'GND'],
+    ],
+  },
+  {
     id: 'lambda',
     kind: 'sensor',
     shape: 'probe',
@@ -247,7 +268,7 @@ const devices = [
     kind: 'actuator',
     shape: 'plug',
     symbol: 'solenoid',
-    spots: spots(SIDES, (side) => ({ at: [camCenter(side)[0], camCenter(side)[1], CASE_Z + 0.225], out: [0, 0, 1], lead: [[side * 0.46, 3.72, CASE_Z + 0.6], [side * 0.36, 4.1, CASE_Z + 0.42], [side * 0.24, 4.29, CASE_Z + 0.08], [side * 0.1 - 0.12, 4.27, 2.05], [-0.23, 4.06, 1.86]] })), // prettier-ignore
+    spots: spots(SIDES, (side) => ({ at: [camCenter(side)[0], camCenter(side)[1], UPPER_Z + 0.225], out: [0, 0, 1], lead: [[side * 0.46, 3.72, UPPER_Z + 0.6], [side * 0.36, 4.1, UPPER_Z + 0.42], [side * 0.24, 4.29, UPPER_Z + 0.08], [side * 0.1 - 0.12, 4.27, 2.05], [-0.23, 4.06, 1.86]] })), // prettier-ignore
     wires: [
       ['RD/GN', '12 V'],
       ['GY/BU', 'CTL'],
@@ -285,7 +306,7 @@ const devices = [
     kind: 'actuator',
     shape: 'plug',
     symbol: 'solenoid',
-    spots: [{ at: [RECIRCULATION[0], RECIRCULATION[1], RECIRCULATION[2] + 0.105], out: [0, 0, 1], lead: [[-1.2, 2.66, 1.56], [-1.08, 2.9, 1.5], [-1.0, 3.28, 1.26], [-0.96, 3.44, 1.12]] }], // prettier-ignore
+    spots: [{ at: [RECIRCULATION[0], RECIRCULATION[1], RECIRCULATION[2] + 0.175], out: [0, 0, 1], lead: [[-1.2, 2.66, 1.63], [-1.08, 2.9, 1.5], [-1.0, 3.28, 1.26], [-0.96, 3.44, 1.12]] }], // prettier-ignore
     wires: [
       ['RD/GN', '12 V'],
       ['GN/GY', 'CTL'],
@@ -312,6 +333,28 @@ const devices = [
     wires: [
       ['RD/GN', '12 V'],
       ['BU/GN', 'CTL'],
+    ],
+  },
+  {
+    id: 'oilvalve',
+    kind: 'actuator',
+    shape: 'plug',
+    symbol: 'solenoid',
+    spots: [{ at: [PRESSURE_VALVE[0] + 0.1, PRESSURE_VALVE[1], PRESSURE_VALVE[2]], out: [1, 0, 0], lead: [[1.46, -0.78, 1.9], [1.24, -0.93, 1.6], [1.16, -0.96, 0.8], [1.13, -0.94, -0.19]] }], // prettier-ignore
+    wires: [
+      ['RD/GN', '12 V'],
+      ['BU/RD', 'CTL'],
+    ],
+  },
+  {
+    id: 'flapvalve',
+    kind: 'actuator',
+    shape: 'plug',
+    symbol: 'solenoid',
+    spots: [{ at: FLAP_VALVE, out: [0, 1, 0], lead: [[1.66, 3.12, 0.88], [1.48, 2.92, 0.88], [1.42, 2.6, 0.9], [1.4, 2.3, 0.92], [1.24, 2.12, 0.96], [1.02, 2.12, 1.0]] }], // prettier-ignore
+    wires: [
+      ['RD/GN', '12 V'],
+      ['WH/YE', 'CTL'],
     ],
   },
   {
@@ -347,11 +390,11 @@ const devices = [
     symbol: 'plug',
     spots: [
       {
-        at: [-0.68, 3.44, -1.9],
+        at: [0.68, 3.44, -1.9],
         out: [0, 0, -1],
         lead: [
-          [-0.72, 3.38, -2.24],
-          [-0.62, 3.21, -2.1],
+          [0.72, 3.38, -2.24],
+          [0.62, 3.2, -2.1],
         ],
       },
     ],

@@ -16,11 +16,16 @@ const REACH = 0.9;
 /** A point on an injector's axis. */
 export const onInjector = (up: number, z: number): Vec3 => [TIP[0] + AXIS[0] * up, TIP[1] + AXIS[1] * up, z];
 export const [RAIL_X, RAIL_Y] = onInjector(REACH, 0);
+/** Where the pipe from the pump comes down on the rail. */
+const UNION_Z = -1.42;
 /** Middle of the high-pressure pump. */
 export const HP_PUMP: Vec3 = [camCenter(-1)[0], TOP_Y + 0.2, PUMP_CAM_Z];
 
-/** High-pressure pump, rail and four injectors that spray straight into the chambers. */
-export function fuel(p: Part): void {
+/** z of the front end of the rail, and of its rear end, ahead of the coolant neck. */
+const RAIL = { front: 1.52, rear: -1.52 };
+
+/** Four injectors that spray straight into the chambers. */
+export function injectors(p: Part): void {
   const inside = p.addHidden();
   for (const z of dims.bores) {
     const put = (g: ReturnType<typeof Kit.cyl>) => Kit.aim(g, onInjector(0, z), AXIS);
@@ -56,19 +61,25 @@ export function fuel(p: Part): void {
         ),
       ),
     );
-    // Bridge and screw that press the rail onto the head
+    p.anchors.push([...onInjector(0.45, z)]);
+  }
+}
+
+/** Steel pipe that keeps the fuel for all four injectors under pressure. It is bolted to the head. */
+export function rail(p: Part): void {
+  for (const z of dims.bores) {
     p.add('polish', Kit.at(Kit.box(0.14, 0.1, 0.1, 0.014), RAIL_X - 0.02, RAIL_Y + 0.08, z + 0.24));
     p.add('polish', Kit.at(Kit.cyl(0.05, 0.38, 'x', 14), RAIL_X - 0.18, RAIL_Y + 0.13, z + 0.24));
     p.add('zinc', Kit.boltAt(0.036, 0.05, RAIL_X + 0.01, RAIL_Y + 0.13, z + 0.24, 0, 0, -Math.PI / 2));
-    p.anchors.push([...onInjector(0.45, z)]);
   }
-  p.add('polish', Kit.at(Kit.cyl(0.092, 3.24, 'z', 26, 0.02), RAIL_X, RAIL_Y, -0.1));
-  for (const z of [1.53, -1.73]) p.add('zinc', Kit.at(Kit.hex(0.075, 0.06, 'z'), RAIL_X, RAIL_Y, z));
-  highPressure(p);
+  p.add('polish', Kit.at(Kit.cyl(0.092, RAIL.front - RAIL.rear, 'z', 26, 0.02), RAIL_X, RAIL_Y, (RAIL.front + RAIL.rear) / 2)); // prettier-ignore
+  for (const z of [RAIL.front + 0.01, RAIL.rear - 0.01]) p.add('zinc', Kit.at(Kit.hex(0.075, 0.06, 'z'), RAIL_X, RAIL_Y, z)); // prettier-ignore
+  p.add('polish', Kit.at(Kit.cyl(0.05, 0.12, 'y', 16), RAIL_X, RAIL_Y + 0.1, UNION_Z));
+  p.anchors.push([RAIL_X, RAIL_Y, 0]);
 }
 
-/** Pump with one plunger on the exhaust camshaft. It lifts the fuel to 200 bar and more. */
-function highPressure(p: Part): void {
+/** Pump with one plunger over the exhaust camshaft, on the housing of the vacuum pump. */
+export function hppump(p: Part): void {
   const [x, y, z] = HP_PUMP;
   const put = (g: ReturnType<typeof Kit.cyl>) => Kit.at(g, x, y, z);
   p.add('satin', put(Kit.lathe([[0, -0.18], [0.15, -0.18], [0.16, -0.1], [0.21, -0.08], [0.215, 0.12], [0.2, 0.14], [0, 0.14]], 40))); // prettier-ignore
@@ -102,10 +113,19 @@ function highPressure(p: Part): void {
   // Metering valve, toward the outside
   p.add('zinc', Kit.at(Kit.cyl(0.095, 0.2, 'z', 24), x, y + 0.02, z - 0.28));
   p.add('black', Kit.at(Kit.cyl(0.088, 0.05, 'z', 22), x, y + 0.02, z - 0.4));
-  // Low-pressure inlet, and the steel pipe over the rear of the engine to the rail
+  // Inlet for the fuel from the tank, and the union for the pipe to the rail
   p.add('zinc', Kit.at(Kit.hex(0.06, 0.08, 'x'), x - 0.24, y + 0.04, z), Kit.at(Kit.hex(0.066, 0.1, 'x'), x + 0.25, y, z)); // prettier-ignore
   p.add('satin', Kit.tube([[x - 0.27, y + 0.04, z], [x - 0.38, y + 0.04, z], [x - 0.46, y - 0.02, z - 0.06], [x - 0.48, y - 0.16, z - 0.2], [x - 0.48, y - 0.3, z - 0.32]], 0.036, 22, 12)); // prettier-ignore
   p.add('plastic', Kit.at(Kit.cyl(0.056, 0.16, 'y', 14), x - 0.48, y - 0.4, z - 0.37, 0.5));
-  p.add('satin', Kit.tube([[x + 0.28, y, z], [x + 0.42, y + 0.01, z], [0.2, y + 0.03, z], [0.62, y - 0.02, z + 0.005], [0.9, 3.95, z + 0.02], [1.0, 3.7, z + 0.03], [1.02, 3.2, z + 0.02], [1.08, 2.85, z - 0.06], [RAIL_X, RAIL_Y + 0.1, z - 0.13], [RAIL_X, RAIL_Y, z - 0.12], [RAIL_X, RAIL_Y, z + 0.02]], 0.03, 100, 10)); // prettier-ignore
-  p.add('zinc', Kit.at(Kit.ring(0.028, 0.055, 0.05, 'x', 14), 0.55, y, z + 0.004), Kit.at(Kit.box(0.03, 0.16, 0.05, 0.005), 0.55, y - 0.1, z + 0.004)); // prettier-ignore
+  p.anchors.push([x, y, z]);
+}
+
+/** Steel pipe over the rear of the engine to the rail, with a union nut at both ends. */
+export function hpline(p: Part): void {
+  const [x, y, z] = HP_PUMP;
+  p.add('satin', Kit.tube([[x + 0.3, y, z], [x + 0.42, y + 0.01, z], [0.2, y + 0.03, z], [0.62, y - 0.02, z], [0.9, 3.95, z + 0.01], [1.0, 3.7, z + 0.02], [1.02, 3.2, z + 0.05], [1.1, 2.98, -1.84], [1.2, 2.86, -1.6], [RAIL_X, 2.79, UNION_Z], [RAIL_X, RAIL_Y + 0.12, UNION_Z]], 0.03, 76, 9)); // prettier-ignore
+  p.add('zinc', Kit.at(Kit.hex(0.062, 0.09, 'x'), x + 0.345, y, z), Kit.at(Kit.hex(0.062, 0.09), RAIL_X, RAIL_Y + 0.18, UNION_Z)); // prettier-ignore
+  // Clip on the cover
+  p.add('zinc', Kit.at(Kit.ring(0.028, 0.055, 0.05, 'x', 14), 0.55, y - 0.015, z), Kit.at(Kit.box(0.03, 0.17, 0.05, 0.005), 0.55, y - 0.12, z), Kit.at(Kit.box(0.03, 0.03, 0.2, 0.005), 0.55, y - 0.2, z + 0.08)); // prettier-ignore
+  p.anchors.push([0.2, y + 0.03, z]);
 }

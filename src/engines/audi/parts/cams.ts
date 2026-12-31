@@ -2,40 +2,40 @@ import { type BufferGeometry, Shape } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import { dims } from '../dims';
-import type { AudiMoving } from '../moving';
-import { CAM_BEARINGS, camCenter, lobeOutline, rowOf, type Side, SIDES, valveFrame } from '../shapes';
+import { type AudiMoving, turning } from '../moving';
+import { CAM_BEARINGS, camCenter, lobeOutline, rowOf, type Side, valveFrame } from '../shapes';
 
 /** z of the toothed rings for the cam sensors. */
 export const SENSOR_Z = 1.7;
 /** z of the cam that drives the high-pressure pump, and of the grooves from the middle of each bore. */
-export const PUMP_CAM_Z = -1.74;
+export const PUMP_CAM_Z = -2.04;
 export const GROOVES = [0.3, -0.3];
 /** The low lobe of each exhaust valve lies this far beside the high one, with this share of its lift. */
 const LOW = { shift: 0.058, share: 0.6 };
 
-/** Hollow camshafts. On the exhaust one, a sliding piece for each cylinder holds two lobes per valve. */
-export function cams(p: Part, moving: AudiMoving): void {
-  moving.cams = SIDES.map((side) => {
-    const [x, y] = camCenter(side);
-    const spin = p.addGroup(x, y);
-    p.mesh('lobe', dims.bores.flatMap((z, i) => lobes(side, i, z)), spin); // prettier-ignore
-    p.mesh('satin', [
-      Kit.at(Kit.ring(0.06, 0.105, 3.95, 'z', 26), 0, 0, 0.12),
-      ...CAM_BEARINGS.map((z) => Kit.at(Kit.cyl(0.12, 0.09, 'z', 30), 0, 0, z)),
-      // Collars that hold the shaft endways
-      ...[-0.055, 0.055].map((dz) => Kit.at(Kit.ring(0.1, 0.15, 0.014, 'z', 28), 0, 0, 1.78 + dz)),
-    ], spin); // prettier-ignore
-    p.mesh('forged', [Kit.at(sensorRing(side > 0 ? 0 : 0.35), 0, 0, SENSOR_Z)], spin);
-    if (side < 0) {
-      p.mesh('steel', dims.bores.flatMap((z) => GROOVES.map((dz) => Kit.at(grooved(Math.sign(dz)), 0, 0, z + dz))), spin); // prettier-ignore
-      p.mesh('steel', [Kit.at(Kit.ext(pumpCam(), 0.13, { bevel: 0.006, curve: 1 }), 0, 0, PUMP_CAM_Z)], spin);
-    } else {
-      // Coupling of the vacuum pump
-      p.mesh('forged', [Kit.at(Kit.box(0.17, 0.05, 0.1, 0.008), 0, 0, -1.89)], spin);
-    }
-    p.anchors.push([x, y, 0.88], [x, y, -0.88]);
-    return spin;
-  });
+export const intakecam = (p: Part, moving: AudiMoving): void => camshaft(p, moving, 1);
+/** A sliding piece for each cylinder holds two lobes per valve. */
+export const exhaustcam = (p: Part, moving: AudiMoving): void => camshaft(p, moving, -1);
+
+/** Hollow shaft with lobes, bearings and the toothed ring for its sensor. */
+function camshaft(p: Part, moving: AudiMoving, side: Side): void {
+  const [x, y] = camCenter(side);
+  const spin = turning(moving, p.addGroup(x, y), 0.5);
+  // The one on the exhaust side reaches out of the head, to the two pumps at the rear
+  const rear = side < 0 ? PUMP_CAM_Z - 0.1 : -1.855;
+  p.mesh('lobe', dims.bores.flatMap((z, i) => lobes(side, i, z)), spin); // prettier-ignore
+  p.mesh('satin', [
+    Kit.at(Kit.ring(0.06, 0.105, 2.095 - rear, 'z', 26), 0, 0, (2.095 + rear) / 2),
+    ...CAM_BEARINGS.map((z) => Kit.at(Kit.cyl(0.12, 0.09, 'z', 26), 0, 0, z)),
+    // Collars that hold the shaft endways
+    ...[-0.055, 0.055].map((dz) => Kit.at(Kit.ring(0.1, 0.15, 0.014, 'z', 28), 0, 0, 1.78 + dz)),
+  ], spin); // prettier-ignore
+  p.mesh('forged', [Kit.at(sensorRing(side > 0 ? 0 : 0.35), 0, 0, SENSOR_Z)], spin);
+  if (side < 0) {
+    p.mesh('steel', dims.bores.flatMap((z) => GROOVES.map((dz) => Kit.at(grooved(Math.sign(dz)), 0, 0, z + dz))), spin); // prettier-ignore
+    p.mesh('steel', [Kit.at(Kit.ext(pumpCam(), 0.13, { bevel: 0.006, curve: 1 }), 0, 0, PUMP_CAM_Z)], spin);
+  }
+  p.anchors.push([x, y, 0.88], [x, y, -0.88]);
 }
 
 function lobes(side: Side, cylinder: number, z: number): BufferGeometry[] {
@@ -50,7 +50,7 @@ function lobes(side: Side, cylinder: number, z: number): BufferGeometry[] {
 /** Drum with a groove that runs a little to the side on one half of a turn. The pin of an actuator falls into it. */
 function grooved(way: number): BufferGeometry {
   const w = 0.054;
-  const drum = Kit.lathe([[0.1, -w], [0.185, -w], [0.185, -0.02], [0.15, -0.018], [0.15, 0.018], [0.185, 0.02], [0.185, w], [0.1, w], [0.1, -w]], 40, 'z'); // prettier-ignore
+  const drum = Kit.lathe([[0.1, -w], [0.185, -w], [0.185, -0.02], [0.15, -0.018], [0.15, 0.018], [0.185, 0.02], [0.185, w], [0.1, w], [0.1, -w]], 28, 'z'); // prettier-ignore
   const place = drum.getAttribute('position');
   for (let i = 0; i < place.count; i++) {
     const z = place.getZ(i);

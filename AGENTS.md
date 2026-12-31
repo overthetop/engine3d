@@ -169,7 +169,7 @@ An engine meant to help with repairs also fills in these. The inspector then sho
 | `service`     | Text: facts from the maker's own documents. Never a torque, clearance or quantity without such a source |
 | `repairNote`  | Text, once per engine: what the advice rests on, and what is missing                                    |
 
-`compact: true` in the catalog draws a part in one go instead of two. Use it only if an engine has so many parts that it exceeds the draw calls.
+`compact: true` in the catalog draws a part in one go instead of two. `shadowless: true` leaves out the shadow of a small or hidden part, which saves two of its three draws. Use them only if an engine has so many parts that it exceeds the draw calls.
 
 **Explode layout:** exactly one part stays fixed, with distance 0. The others leave in the order a mechanic would remove them; use `stage` to delay inner layers. At 100% nothing should overlap or hide another part.
 
@@ -215,7 +215,7 @@ An engine with a wiring harness has the part `harness` and a `wiring.ts`; closes
 
 ### 7. Level of detail
 
-Match the existing engines. They have 19 to 27 parts, without the harness, and `tsi` has 69, at 350k to 450k triangles. All parts count, hidden ones too, so an engine with many cylinders needs few segments on each repeated piece. Large pieces count twice on the page, because contact shading draws them again: check `npm run bench`.
+Match the existing engines. They have 19 to 27 parts, without the harness, `tsi` has 69 and `audi` 81, at 350k to 450k triangles. All parts count, hidden ones too, so an engine with many cylinders needs few segments on each repeated piece. Large pieces count twice on the page, because contact shading draws them again: check `npm run bench`.
 
 - **All main systems:** housings, rotating parts, top end, valve drive, fuel or ignition, intake, exhaust, lubrication, starting and drive.
 - **Real shapes:** pistons with ring grooves and pin bosses, rods with split caps and bolts, crank webs with counterweights, coils on springs, teeth on gears. Never a bare box or cylinder.
@@ -231,7 +231,7 @@ Match the existing engines. They have 19 to 27 parts, without the harness, and `
 
 | State                | Draw calls            | Triangles |
 | -------------------- | --------------------- | --------- |
-| At rest              | ≤ 160 (today 45–98)   | ≤ 450k    |
+| At rest              | ≤ 160 (today 45–105)  | ≤ 450k    |
 | Moving, with shadows | ≤ 260 (today 118–259) | –         |
 
 If you exceed it, merge more and cut hidden detail. Do not raise the limit.
