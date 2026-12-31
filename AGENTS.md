@@ -215,7 +215,7 @@ An engine with a wiring harness has the part `harness` and a `wiring.ts`; closes
 
 ### 7. Level of detail
 
-Match the existing engines. They have 19 to 27 parts, without the harness, `tsi` has 69 and `audi` 81, at 350k to 450k triangles. All parts count, hidden ones too, so an engine with many cylinders needs few segments on each repeated piece. Large pieces count twice on the page, because contact shading draws them again: check `npm run bench`.
+Match the existing engines. They have 19 to 27 parts, without the harness, `tsi` has 69, `audi` 81 and `m47` 84, at 350k to 450k triangles. All parts count, hidden ones too, so an engine with many cylinders needs few segments on each repeated piece. Large pieces count twice on the page, because contact shading draws them again: check `npm run bench`.
 
 - **All main systems:** housings, rotating parts, top end, valve drive, fuel or ignition, intake, exhaust, lubrication, starting and drive.
 - **Real shapes:** pistons with ring grooves and pin bosses, rods with split caps and bolts, crank webs with counterweights, coils on springs, teeth on gears. Never a bare box or cylinder.

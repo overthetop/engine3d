@@ -1,4 +1,4 @@
-/* The three chains at the front, and the gears that turn the balance shafts and the second camshaft. */
+/* The three chains at the front, and the gears that turn the second camshaft. */
 import { chainLoop } from '../../modeling/chain';
 import type { Vec2 } from '../../types';
 import { camCenter } from './shapes';
@@ -51,16 +51,6 @@ export const OIL_DRIVE = {
 
 /** Two equal gears join the camshafts, in front of the head. */
 export const CAM_GEAR = { teeth: 44, r: camX, z: 2.05 };
-
-/**
- * A toothed ring on a web of the crankshaft turns the first balance shaft at twice the speed. Two equal gears turn the
- * second one against it. Both hang below the crankshaft.
- */
-export const RING = { teeth: 96, r: 0.7, z: 1.14 };
-export const DRIVEN = { teeth: 48, r: 0.35 };
-export const PAIR = { teeth: 32, r: 0.2, z: 0.99 };
-const DROP = Math.sqrt((RING.r + DRIVEN.r) ** 2 - PAIR.r ** 2);
-export const BALANCER = { first: [PAIR.r, -DROP] as Vec2, second: [-PAIR.r, -DROP] as Vec2, r: 0.165 };
 
 /**
  * Turn of an involute gear whose teeth fall into the gaps of the one that drives it. "contact" is the direction from

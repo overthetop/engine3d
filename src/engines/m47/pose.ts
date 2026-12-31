@@ -20,9 +20,8 @@ const TURBO_RATIO = 7;
 /** Sets every moving piece. Nothing is allocated per frame. */
 export function createPose(moving: M47Moving): Pose {
   const m = new Matrix4();
-  const { piston, rods, rings, valves, chains } = moving;
-  const instances = [piston, rods, rings.compression, rings.oil, ...Object.values(valves)];
-  const wheels = [...moving.cams, ...moving.balancers, ...moving.timingWheels, moving.hpump, moving.vacuumPump, ...moving.accessory]; // prettier-ignore
+  const { piston, pins, rods, rodShells, rings, valves, springs, fingers } = moving;
+  const instances = [piston, pins, rods, rodShells, rings.compression, rings.oil, valves, springs, fingers];
   const frames = dims.bores.map((_, i) => bore(i));
   const seats = SIDES.map((side) => dims.bores.map((z) => [-1, 1].map((s) => valveFrame(side, z + s * dims.valveZ))));
 
@@ -30,11 +29,11 @@ export function createPose(moving: M47Moving): Pose {
     const lift = valveLift(dims, phase, cylinder, row === 0) * dims.valveLift;
     for (const [s, frame] of seats[row][cylinder].entries()) {
       const i = (row * dims.bores.length + cylinder) * 2 + s;
-      valves.valve.setMatrixAt(i, m.makeTranslation(0, -lift, 0).premultiply(frame));
+      valves.setMatrixAt(i, m.makeTranslation(0, -lift, 0).premultiply(frame));
       m.makeScale(1, (SPRING.length - lift) / SPRING.length, 1).setPosition(0, SPRING.y, 0);
-      valves.spring.setMatrixAt(i, m.premultiply(frame));
+      springs.setMatrixAt(i, m.premultiply(frame));
       m.makeRotationZ(fingerTurn(lift)).setPosition(FINGER.pivot[0], FINGER.pivot[1], 0);
-      valves.finger.setMatrixAt(i, m.premultiply(frame));
+      fingers.setMatrixAt(i, m.premultiply(frame));
     }
   };
 
@@ -42,7 +41,9 @@ export function createPose(moving: M47Moving): Pose {
     const { x, y, pin, tilt } = crankAt(dims, phase, i);
     const z = dims.bores[i];
     piston.setMatrixAt(i, m.makeTranslation(0, pin, z));
+    pins.setMatrixAt(i, m);
     rods.setMatrixAt(i, m.makeRotationZ(tilt).setPosition(x, y, z));
+    rodShells.setMatrixAt(i, m);
     poseRings(rings, i, frames[i], pin, RING_HEIGHTS, explode, 0.2);
     poseValves(phase, 0, i);
     poseValves(phase, 1, i);
@@ -51,12 +52,11 @@ export function createPose(moving: M47Moving): Pose {
   return (phase, explode) => {
     const turn = -phase * RAD;
     const turns = phase / 360;
-    moving.crank.rotation.z = moving.flywheel.rotation.z = turn;
-    for (const { spin, ratio } of wheels) spin.rotation.z = turn * ratio;
+    for (const { spin, ratio } of moving.wheels) spin.rotation.z = turn * ratio;
     moving.turbo.rotation.z = turn * TURBO_RATIO;
-    poseChain(chains.lower, LOWER.loop, LOWER.z, turns * TEETH.crank);
-    poseChain(chains.upper, UPPER.loop, UPPER.z, turns * HP_RATIO * TEETH.pumpOut);
-    poseChain(chains.oil, OIL_DRIVE.loop, OIL_DRIVE.z, turns * OIL_TEETH.crank);
+    poseChain(moving.lower, LOWER.loop, LOWER.z, turns * TEETH.crank);
+    poseChain(moving.upper, UPPER.loop, UPPER.z, turns * HP_RATIO * TEETH.pumpOut);
+    poseChain(moving.oil, OIL_DRIVE.loop, OIL_DRIVE.z, turns * OIL_TEETH.crank);
     for (let i = 0; i < dims.bores.length; i++) poseCylinder(phase, explode, i);
     for (const mesh of instances) mesh.instanceMatrix.needsUpdate = true;
   };

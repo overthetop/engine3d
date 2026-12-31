@@ -10,7 +10,7 @@ export const wiring: M47Text['wiring'] = {
   },
   crank: {
     name: 'Kurbelwellen-Sensor',
-    what: 'Ein Hallsensor hinten am Block. Er schaut auf einen Zahnkranz am Schwungrad, der eine Lücke hat.',
+    what: 'Ein Hallsensor im Deckel des hinteren Dichtrings. Er schaut auf ein Rad mit Marken und einer Lücke auf der Kurbelwelle.',
     signal:
       'Jeder Zahn schaltet die Spannung zwischen etwa 0 und 5 V um. Die Lücke verrät dem Steuergerät, wo Kolben 1 steht.',
     fault: 'Der Motor geht aus oder startet nicht, obwohl der Anlasser dreht.',
@@ -40,7 +40,7 @@ export const wiring: M47Text['wiring'] = {
   },
   chargetemp: {
     name: 'Ladeluft-Temperatur-Sensor',
-    what: 'Ein Fühler im Gehäuse vor dem Saugrohr, wo die gekühlte Luft ankommt.',
+    what: 'Ein Fühler im Rohr, das die gekühlte Luft zum Saugrohr bringt.',
     signal:
       'Sein Widerstand sinkt, wenn die Luft wärmer wird: etwa 2.500 Ω bei 20 °C. Warme Luft ist dünner, daher gibt das Steuergerät weniger Kraftstoff frei.',
     fault: 'Etwas mehr Rauch oder etwas weniger Leistung. Viele Fahrer merken nichts.',
@@ -51,6 +51,13 @@ export const wiring: M47Text['wiring'] = {
     signal:
       'Er liefert etwa 0,5 V ohne Druck und etwa 4,5 V nahe dem oberen Ende seines Bereichs. Das Steuergerät vergleicht das viele Male pro Sekunde mit dem Sollwert.',
     fault: 'Der Motor startet schlecht, geht aus oder läuft mit begrenzter Leistung.',
+  },
+  fueltemp: {
+    name: 'Kraftstoff-Temperatur-Sensor',
+    what: 'Ein Fühler in der Kraftstoffleitung kurz vor der Hochdruckpumpe.',
+    signal:
+      'Sein Widerstand sinkt, wenn der Kraftstoff wärmer wird: etwa 2.500 Ω bei 20 °C. Warmer Diesel ist dünner, daher korrigiert das Steuergerät die Menge und schützt die Pumpe vor zu heißem Kraftstoff.',
+    fault: 'Etwas weniger Leistung oder ein Fehlercode. Oft liegt es nur am Stecker.',
   },
   coolant: {
     name: 'Kühlmittel-Temperatur-Sensor',
@@ -68,7 +75,7 @@ export const wiring: M47Text['wiring'] = {
   },
   oillevel: {
     name: 'Ölstand-Sensor',
-    what: 'Ein Fühler seitlich in der Ölwanne. Er hat keine beweglichen Teile.',
+    what: 'Ein Fühler im Boden des hinteren, tiefen Endes der Ölwanne. Er hat keine beweglichen Teile.',
     signal:
       'Er wird kurz beheizt und kühlt dann ab. Öl kühlt ihn schneller als Luft, daher zeigt die Zeit den Stand an.',
     fault: 'Eine gelbe Ölwarnung, obwohl der Stand stimmt. Im Zweifel gilt der Ölmessstab.',
@@ -84,8 +91,16 @@ export const wiring: M47Text['wiring'] = {
   glow: {
     name: 'Glühkerzen',
     what: 'Vier Heizstäbe unter den Einlasskanälen, jeder mit einer einzigen Leitung. Der Strom fließt durch das Metall des Motors zurück.',
-    signal: 'Ein Steuergerät schaltet etwa 12 V auf sie. Kalt zieht jede anfangs deutlich über 10 A.',
+    signal:
+      'Das Steuergerät sendet Impulse von 12 V, die wie gleichmäßige 6 V wirken. Kalt zieht jede anfangs deutlich über 10 A.',
     fault: 'Rauch und Schütteln nach dem Kaltstart. Eine gute Kerze hat weniger als etwa 1 Ω.',
+  },
+  glowunit: {
+    name: 'Glühsteuergerät',
+    what: 'Der Kasten unter dem Saugrohr, der die vier Glühkerzen schaltet.',
+    signal:
+      'Ein dickes Kabel bringt Batteriestrom. Der Motorrechner sendet die Anforderung über eine Leitung, und der Kasten meldet darauf, welche Kerze defekt ist.',
+    fault: 'Alle vier Kerzen bleiben kalt, bei Frost springt der Motor schlecht an. Zuerst das Batteriekabel prüfen.',
   },
   metering: {
     name: 'Kraftstoff-Dosierventil',
@@ -110,14 +125,14 @@ export const wiring: M47Text['wiring'] = {
   },
   egrvalve: {
     name: 'Steller der Abgasrückführung',
-    what: 'Ein Unterdruckventil neben dem Saugrohr, das vordere von zweien.',
+    what: 'Ein Unterdruckventil auf der linken Seite des Motors, neben dem Ölfiltergehäuse.',
     signal:
       'Es gibt Unterdruck an die Dose des Rückführventils. Am Luftmassenmesser sieht das Steuergerät, wie viel Abgas den Platz der Frischluft einnimmt.',
     fault: 'Rauch, träge Reaktion oder ein Fehlercode für die Luftmasse.',
   },
   swirl: {
     name: 'Drallklappen-Ventil',
-    what: 'Ein Unterdruckventil neben dem Saugrohr, das hintere von zweien.',
+    what: 'Ein Unterdruckventil außen am Saugrohr.',
     signal:
       'Es kennt nur ein oder aus. Mit Unterdruck schließt die Dose die Klappen bei niedriger Drehzahl. Ohne ihn hält eine Feder sie offen.',
     fault: 'Weniger Drehmoment unten oder mehr Ruß. Eine undichte Dose bewirkt dasselbe.',

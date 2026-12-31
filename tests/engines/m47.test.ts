@@ -2,7 +2,6 @@
 import { InstancedMesh, Mesh, Vector3 } from 'three';
 import { expect, it } from 'vitest';
 import m47 from '../../src/engines/m47';
-import type { Vec2 } from '../../src/types';
 import { testGearPair } from './gear-pair';
 import { build, copies, cornersOf, fromAxis, madeOf, matrixAt, movingGroups, peaks } from './measure';
 
@@ -17,18 +16,18 @@ const ROLLER = { x: -0.2, y: 0.02, r: 0.09 };
 const APART = 0.17;
 /** Plane and pitch of each chain, and the parts that hold its wheels. */
 const CHAINS = [
-  { name: 'lower', z: 2.17, pitch: 0.08 },
-  { name: 'upper', z: 2.29, pitch: 0.08 },
-  { name: 'oil pump', z: 2.06, pitch: 0.0635 },
+  { chain: 'lowerchain', z: 2.17, pitch: 0.08, wheels: ['crankwheel', 'pumpwheel'] },
+  { chain: 'upperchain', z: 2.29, pitch: 0.08, wheels: ['pumpwheel', 'camwheel'] },
+  { chain: 'pumpchain', z: 2.06, pitch: 0.0635, wheels: ['crankwheel', 'pumpchain'] },
 ];
-/** Middle of the ring on the crankshaft is 0 | 0. The balance shafts hang below it. */
-const DROP = Math.sqrt(1.05 ** 2 - 0.2 ** 2);
-const SHAFTS: { first: Vec2; second: Vec2 } = { first: [0.2, -DROP], second: [-0.2, -DROP] };
+/** Middle and radius of the shaft that crosses the oil pan to the right front wheel. */
+const AXLE = { y: -1.24, z: 0.25, r: 0.1 };
 
 const assembly = build(m47);
 const [pistons] = copies(assembly, 'pistons');
 const [rods] = copies(assembly, 'rods');
-const [valves, , fingers] = copies(assembly, 'valves');
+const [valves] = copies(assembly, 'valves');
+const [fingers] = copies(assembly, 'fingers');
 /** The first eight valves are for the intake, two for each cylinder. */
 const valveOf = (row: number, cylinder: number) => matrixAt(valves, row * 8 + cylinder * 2);
 const pinHeight = (cylinder: number) => matrixAt(pistons, cylinder).elements[13];
@@ -118,7 +117,7 @@ const outlineAt = (lobe: Mesh, z: number) =>
     .toSorted((a, b) => Math.atan2(a.y, a.x) - Math.atan2(b.y, b.x));
 
 it('every lobe touches the roller of its finger, and opens the valve by 8.5 mm', () => {
-  const lobes = madeOf(assembly, 'cams', 'lobe');
+  const lobes = ['intakecam', 'exhaustcam'].flatMap((id) => madeOf(assembly, id, 'lobe'));
   const outline = lobes.map((lobe) => BORES.map((z) => outlineAt(lobe, z + APART)));
   const roller = new Vector3();
   /** Distance from the roller's middle to the outline, along its edges. */
@@ -146,14 +145,12 @@ it('every lobe touches the roller of its finger, and opens the valve by 8.5 mm',
 });
 
 it('the rollers of all three chains sit in the gaps of their wheels, and the camshafts turn at half speed against each other', () => {
-  const [crank, pump, wheel] = movingGroups(assembly, 'chain');
-  const cams = movingGroups(assembly, 'cams');
   assembly.pose(360, 0);
-  const ratios = [pump, wheel, ...cams].map(({ rotation }) => rotation.z / crank.rotation.z);
+  const turn = (part: string) => movingGroups(assembly, part)[0].rotation.z;
+  const ratios = ['pumpwheel', 'camwheel', 'intakecam', 'exhaustcam'].map((part) => turn(part) / turn('crankwheel'));
   [2 / 3, 1 / 2, 1 / 2, -1 / 2].forEach((ratio, i) => expect(ratios[i]).toBeCloseTo(ratio, 6));
-  const links = copies(assembly, 'chain');
-  CHAINS.forEach(({ name, z, pitch }, k) => {
-    const [inner, outer] = links.slice(k * 2);
+  CHAINS.forEach(({ chain, z, pitch, wheels }) => {
+    const [inner, outer] = copies(assembly, chain);
     for (const phase of [0, 7, 100, 333]) {
       assembly.pose(phase, 0);
       const joints = Array.from({ length: inner.count * 2 }, (_, i) =>
@@ -162,10 +159,10 @@ it('the rollers of all three chains sit in the gaps of their wheels, and the cam
       joints.forEach((joint, i) =>
         expect(Math.abs(joint.distanceTo(joints[(i + 1) % joints.length]) - pitch)).toBeLessThan(0.002),
       );
-      const teeth = movingPoints('chain').filter((p) => Math.abs(p.z - z) < 0.02);
+      const teeth = wheels.flatMap(movingPoints).filter((p) => Math.abs(p.z - z) < 0.02);
       const near = joints.map((joint) => Math.sqrt(teeth.reduce((best, { x, y }) => Math.min(best, (x - joint.x) ** 2 + (y - joint.y) ** 2), Infinity))); // prettier-ignore
-      expect(Math.min(...near), `${name} at ${phase}°`).toBeGreaterThan(0.3 * pitch - 0.002);
-      expect(Math.min(...near), `${name} at ${phase}°`).toBeLessThan(0.3 * pitch + 0.004);
+      expect(Math.min(...near), `${chain} at ${phase}°`).toBeGreaterThan(0.3 * pitch - 0.002);
+      expect(Math.min(...near), `${chain} at ${phase}°`).toBeLessThan(0.3 * pitch + 0.004);
     }
   });
 });
@@ -182,56 +179,43 @@ function movingPoints(part: string): Vector3[] {
   );
 }
 
-it('the balance shafts turn twice as fast as the crankshaft, against each other, with their weights down at the top', () => {
-  assembly.pose(90, 0);
-  const turns = movingGroups(assembly, 'balancers').map(({ rotation }) => Math.round(rotation.z / (-Math.PI / 2)));
-  expect(turns).toEqual([-2, 2]);
-  for (const [phase, sign] of [
-    [0, -1],
-    [90, 1],
-    [180, -1],
-  ]) {
-    assembly.pose(phase, 0);
-    const points = movingPoints('balancers').filter((p) => p.z > -0.8 && p.z < -0.7);
-    for (const [x, y] of Object.values(SHAFTS)) {
-      const own = points.filter((p) => fromAxis(p, [x, y]) < 0.2);
-      expect(Math.sign(own.reduce((sum, p) => sum + p.y - y, 0))).toBe(sign);
-      expect(most(own, (p) => fromAxis(p, [x, y]))).toBeLessThan(0.18);
-    }
-  }
-});
-
-it('the balance shafts and their housing clear the crankshaft and the rods', () => {
-  // Beside a rod: the feet of the housing stand further along, on the bearing caps
-  const near = (part: string) => cornersOf(assembly, part).filter((p) => Math.abs(p.z - BORES[1]) < 0.3);
-  const top = most(near('balancers'), (p) => p.y);
-  const rod = pointsOf(rods);
+it('the crankshaft and the rods clear everything below them', () => {
+  // Between the walls of the crankcase: the plate stands on the bearing caps themselves
+  const between = (p: Vector3) => BORES.some((z) => Math.abs(p.z - z) < 0.3);
+  const foot = pointsOf(rods).filter((p) => p.y < 0.4);
+  let reach = most(movingPoints('crank').filter(between), (p) => fromAxis(p));
   const corner = new Vector3();
-  let lowest = Infinity;
-  every(10, () => {
-    lowest = Math.min(lowest, -most(near('crank'), (p) => -p.y));
-    for (const p of rod) lowest = Math.min(lowest, corner.copy(p).applyMatrix4(matrixAt(rods, 1)).y);
+  every(15, () => {
+    const place = matrixAt(rods, 0);
+    for (const p of foot) reach = Math.max(reach, fromAxis(corner.copy(p).applyMatrix4(place)));
   });
-  expect(lowest - top).toBeGreaterThan(0.02);
+  for (const part of ['stiffener', 'splashplate', 'oilpump', 'pickup', 'pan'])
+    expect(-most(cornersOf(assembly, part).filter(between), (p) => -fromAxis(p)), part).toBeGreaterThan(reach);
 });
 
-// A ring on the crankshaft turns the first shaft, and a pair of equal gears turns the second one against it
-testGearPair(assembly, {
-  small: { part: 'balancers', group: 0, center: SHAFTS.first, teeth: 48, root: 0.325 },
-  large: { part: 'crank', group: 0, center: [0, 0], teeth: 96, root: 0.675 },
-  z: 1.14,
-  width: 0.11,
+it('the front axle passes through the tunnel of the oil pan without touching anything', () => {
+  const inside = ['pan', 'pickup', 'splashplate', 'stiffener', 'oilpump'].flatMap((part) => cornersOf(assembly, part));
+  const gap = -most(inside.filter((p) => Math.abs(p.x) < 0.85), (p) => -Math.hypot(p.y - AXLE.y, p.z - AXLE.z)); // prettier-ignore
+  expect(gap).toBeGreaterThan(AXLE.r + 0.05);
 });
-testGearPair(assembly, {
-  small: { part: 'balancers', group: 1, center: SHAFTS.second, teeth: 32, root: 0.182 },
-  large: { part: 'balancers', group: 0, center: SHAFTS.first, teeth: 32, root: 0.182 },
-  z: 0.99,
-  width: 0.08,
+
+it('the belt of the air conditioning is as long as the one in the parts catalog, 895 mm', () => {
+  const band = cornersOf(assembly, 'acbelt');
+  // The way around a shape without dents is its mean width times pi
+  const angles = Array.from({ length: 180 }, (_, i) => (i * Math.PI) / 180);
+  const widths = angles.map((a) => {
+    const along = band.map((p) => p.x * Math.cos(a) + p.y * Math.sin(a));
+    return Math.max(...along) - Math.min(...along);
+  });
+  const around = (widths.reduce((sum, w) => sum + w, 0) / widths.length) * Math.PI;
+  // The cords that set the length run inside, half of the 3.6 mm from the back
+  expect(around - Math.PI * 0.036).toBeCloseTo(8.95, 1);
 });
+
 // The camshaft on the exhaust side has no chain
 testGearPair(assembly, {
-  small: { part: 'cams', group: 1, center: [-0.33, 3.59], teeth: 44, root: 0.31 },
-  large: { part: 'cams', group: 0, center: [0.33, 3.59], teeth: 44, root: 0.31 },
+  small: { part: 'exhaustcam', group: 0, center: [-0.33, 3.59], teeth: 44, root: 0.31 },
+  large: { part: 'intakecam', group: 0, center: [0.33, 3.59], teeth: 44, root: 0.31 },
   z: 2.05,
   width: 0.1,
 });
