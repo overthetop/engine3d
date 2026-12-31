@@ -12,16 +12,19 @@ concurrency:
 permissions:
   contents: read
 
+# "&name" marks a step, and "*name" repeats it
 jobs:
   check:
     name: Types, lint, format
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - &node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -37,13 +40,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-          cache: npm
+      - *checkout
+      - *node
       - run: npm ci
       - run: npm run test:unit
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -57,13 +55,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-          cache: npm
+      - *checkout
+      - *node
       - run: npm ci
       - run: npm run build
       - run: npm run build:test
@@ -76,31 +69,30 @@ jobs:
           retention-days: 1
 
   browser:
-    name: Browser tests (${{ matrix.part }} of 8)
+    name: Browser tests (${{ matrix.part }} of ${{ strategy.job-total }})
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6, 7, 8]
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-          cache: npm
+      - *checkout
+      - *node
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - &chromium
+        run: npx playwright install --with-deps --only-shell chromium
+      - &site
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: site
-      # Every eighth test. The slowest ones stand next to each other in the list, so --shard would give them all to one part
+      # Deals the tests out like cards. Sorted by line, the copies of one test for every engine stand next to each other,
+      # so that each part gets its share of the slow ones
       - name: Choose the tests of this part
         run: |
-          npx playwright test --grep-invert @mobile --list | grep ' › ' | awk 'NR % 8 == ${{ matrix.part }} - 1' > part.txt
+          npx playwright test --grep-invert @mobile --list | grep ' › ' | sort -V |
+            awk 'NR % ${{ strategy.job-total }} == ${{ strategy.job-index }}' > part.txt
           test -s part.txt
       - run: npm run test:e2e -- --test-list part.txt
         env:
@@ -126,18 +118,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-          cache: npm
+      - *checkout
+      - *node
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: site
+      - *chromium
+      - *site
       - run: npm run test:mobile
         env:
           PREBUILT: 1
@@ -161,17 +146,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-          cache: npm
+      - *checkout
+      - *node
       - run: npm ci
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: site
+      - *site
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: coverage-unit
