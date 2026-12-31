@@ -148,3 +148,27 @@
   min-width: 8ch;
   text-align: center;
 }
+#body .takeOff {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-block: 7px 14px;
+  padding: 0;
+  list-style: none;
+}
+#body .takeOff li + li {
+  margin-top: 0;
+}
+.takeOff .tool {
+  background: var(--panel-2);
+  text-align: start;
+}
+@media (hover: hover) {
+  .takeOff .tool:hover {
+    background: var(--line);
+  }
+}
+#body .repair .small {
+  margin-top: 8px;
+  font-size: var(--text-m);
+}

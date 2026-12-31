@@ -3,7 +3,7 @@ export const en = {
   app: 'Engine Inspector',
   titleSuffix: '3D Exploded Inspector',
   description:
-    'Take apart a turbo-diesel inline-4, a BMW straight six, a BMW four-cylinder diesel, a turbocharged Audi four-cylinder, a gasoline motorcycle V-twin, a V12 tank diesel, a jet turbofan, an electric car drive, a Tesla rear drive unit, a two-stroke ship engine and a submarine diesel in 3D, part by part.',
+    'Take apart a turbo-diesel inline-4, a BMW straight six, a BMW four-cylinder diesel, a turbocharged Audi four-cylinder, a Volkswagen hybrid engine, a gasoline motorcycle V-twin, a V12 tank diesel, a jet turbofan, an electric car drive, a Tesla rear drive unit, a two-stroke ship engine and a submarine diesel in 3D, part by part.',
   language: 'Language',
   stage: 'Interactive 3D engine',
   canvas:
@@ -97,6 +97,12 @@ export const en = {
   whatItIs: 'What it is',
   purpose: 'Purpose and load path',
   wear: 'Failure and wear signs',
+  repair: 'Repair',
+  takeOffFirst: 'Take off first in this model:',
+  takeOffNothing: 'In this model, nothing has to come off first.',
+  basisPublished: 'Shape and place follow the maker’s documents. Sizes are estimated.',
+  basisPartly: 'Shape and place follow the maker’s documents only in part. The rest is estimated.',
+  basisEstimated: 'Shape, place and sizes are estimated.',
   offset: 'Offset',
   direction: 'Direction',
   highlight: 'Highlight',

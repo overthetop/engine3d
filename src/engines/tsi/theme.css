@@ -1,0 +1,17 @@
+body[data-engine='tsi'] {
+  --bg-1: #142630;
+  --bg-0: #070e13;
+  --panel: #0f1c24;
+  --panel-2: #182b36;
+  --line: #2a4452;
+  --line-2: #4a7084;
+  --ink: #f1f8fb;
+  --ink-2: #bfd2dc;
+  --ink-3: #92adba;
+  --accent: #5fd0f5;
+  --accent-ink: #03202b;
+  --rotating: #7fd8f7;
+  --topend: #b7e08a;
+  --fuel: #ffb37a;
+  --block: #b4c2ca;
+}

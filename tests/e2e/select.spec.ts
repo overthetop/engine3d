@@ -53,8 +53,12 @@ function clickableSpots(engine: EnginePage): Promise<Record<string, Spot>> {
   });
 }
 
-for (const engine of Object.keys(EXPECTED)) {
+for (const [engine, { parts }] of Object.entries(EXPECTED)) {
+  /** The camera travels to each part, so more parts take longer. */
+  const patience = Math.max(240_000, parts * 6_000);
+
   test(`${engine}: every part can be hovered and clicked in 3D`, async ({ open }) => {
+    test.setTimeout(patience);
     const view = await open({ engine });
     const { page } = view;
     await view.explode(100);
@@ -78,13 +82,14 @@ for (const engine of Object.keys(EXPECTED)) {
         await expect(page.locator('#partName')).toHaveText(name);
         await expect(page.locator('#drawer')).not.toHaveClass(/closed/);
         // The harness also lists its sensors
-        await expect(page.locator('#body h3')).toHaveCount(id === 'harness' ? 5 : 4);
+        await expect(page.locator('#body h3:not(.repair h3)')).toHaveCount(id === 'harness' ? 5 : 4);
       }
     }
     expect([...left], 'parts without a spot to click').toEqual([]);
   });
 
   test(`${engine}: Next and Previous go through all parts in order`, async ({ open }) => {
+    test.setTimeout(patience);
     const view = await open({ engine });
     const ids = await view.partIds();
     await view.page.locator('#openDrawer').click();
@@ -99,3 +104,28 @@ for (const engine of Object.keys(EXPECTED)) {
     expect(await view.selected()).toBe(ids.at(-1));
   });
 }
+
+test('a part says what has to come off first, and leads there', async ({ open }) => {
+  const view = await open({ engine: 'tsi' });
+  const { page } = view;
+  await view.run((app) => app.select('pumpbelt'));
+  const repair = page.locator('#body .repair');
+  const [first] = await view.run((app) => app.assembly.part('pumpbelt')?.definition.removeFirst ?? []);
+  const name = await view.nameOf(first);
+  await expect(repair.locator('.takeOff button')).toHaveText([name]);
+  await expect(repair).toContainText('erWin');
+  await repair.getByRole('button', { name }).click();
+  expect(await view.selected()).toBe(first);
+  await expect(page.locator('#partName')).toHaveText(name);
+  // Nothing covers the oil filter
+  await view.run((app) => app.select('oilfilter'));
+  await expect(repair).toContainText('nothing has to come off first');
+  await expect(repair.locator('.takeOff')).toHaveCount(0);
+});
+
+test('an engine without repair advice shows no such section', async ({ open }) => {
+  const view = await open({ engine: 'vtwin' });
+  await view.run((app) => app.select('crank'));
+  await expect(view.page.locator('#body h3')).toHaveCount(4);
+  await expect(view.page.locator('#body .repair')).toHaveCount(0);
+});

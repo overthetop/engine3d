@@ -4,7 +4,7 @@ export const de: UiText = {
   app: 'Motor-Inspektor',
   titleSuffix: '3D-Explosionsansicht',
   description:
-    'Zerlege einen Turbodiesel-Reihenvierzylinder, einen BMW-Reihensechszylinder, einen BMW-Vierzylinderdiesel, einen Audi-Vierzylinder mit Turbolader, einen V2-Motorradmotor, einen V12-Panzerdiesel, ein Turbofan-Flugzeugtriebwerk, einen Elektroauto-Antrieb, einen Tesla-Heckantrieb, einen Zweitakt-Schiffsmotor und einen U-Boot-Diesel in 3D, Teil für Teil.',
+    'Zerlege einen Turbodiesel-Reihenvierzylinder, einen BMW-Reihensechszylinder, einen BMW-Vierzylinderdiesel, einen Audi-Vierzylinder mit Turbolader, einen Volkswagen-Hybridmotor, einen V2-Motorradmotor, einen V12-Panzerdiesel, ein Turbofan-Flugzeugtriebwerk, einen Elektroauto-Antrieb, einen Tesla-Heckantrieb, einen Zweitakt-Schiffsmotor und einen U-Boot-Diesel in 3D, Teil für Teil.',
   language: 'Sprache',
   stage: 'Interaktiver 3D-Motor',
   canvas:
@@ -98,6 +98,12 @@ export const de: UiText = {
   whatItIs: 'Was es ist',
   purpose: 'Aufgabe und Kraftfluss',
   wear: 'Ausfall- und Verschleißzeichen',
+  repair: 'Reparatur',
+  takeOffFirst: 'In diesem Modell zuerst ausbauen:',
+  takeOffNothing: 'In diesem Modell muss vorher nichts ausgebaut werden.',
+  basisPublished: 'Form und Lage folgen den Unterlagen des Herstellers. Die Maße sind geschätzt.',
+  basisPartly: 'Form und Lage folgen nur teilweise den Unterlagen des Herstellers. Der Rest ist geschätzt.',
+  basisEstimated: 'Form, Lage und Maße sind geschätzt.',
   offset: 'Abstand',
   direction: 'Richtung',
   highlight: 'Markierung',

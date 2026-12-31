@@ -34,7 +34,7 @@ If Chromium is missing, run `npx playwright install chromium`. A failed browser 
 - **The published code is obfuscated,** without source maps. `vite.config.ts` does it, for `npm run build` only. Three.js and the translations are left out, and names in `HOT` stay readable because loops use them millions of times. If a new loop slows the start, add its names there.
 - **Honest claims.** Only quote performance numbers you measured, and say on what hardware. The test browser has no GPU, so its FPS says nothing about real devices.
 - **Six languages, always complete.** Every text a person can see or hear from a screen reader exists in `en`, `bg`, `ja`, `zh`, `ar` and `de`. See [Text and languages](#text-and-languages).
-- **No real brands,** logos or product names. Engines are representative designs. The exceptions, by the owner's choice, are the names of the Tesla drive (`reardrive`), the BMW S54 (`bmw`), the BMW M47 (`m47`) and the Audi 2.0 TFSI (`audi`); never add their logos.
+- **No real brands,** logos or product names. Engines are representative designs. The exceptions, by the owner's choice, are the names of the Tesla drive (`reardrive`), the BMW S54 (`bmw`), the BMW M47 (`m47`), the Audi 2.0 TFSI (`audi`) and the Volkswagen 1.5 TSI (`tsi`); never add their logos.
 
 ## Code map
 
@@ -126,7 +126,7 @@ Interface text is in `src/i18n/ui/`, engine text in `src/engines/<id>/text/`. En
 
 ## Adding an engine
 
-Use one lowercase id everywhere, such as `boxer`. Closest example for a piston engine: `src/engines/audi`, `src/engines/bmw`, `src/engines/m47` for a diesel, or `src/engines/vtwin`, `src/engines/tank` for one with many cylinders, or `src/engines/ship` for a two-stroke or a very large one; for one with shafts and blades: `src/engines/jet`; for an electric motor with gears: `src/engines/electric` or `src/engines/reardrive`. Smallest complete example, without cylinders: `tests/fixtures/motor`.
+Use one lowercase id everywhere, such as `boxer`. Closest example for a piston engine: `src/engines/audi`, `src/engines/bmw`, `src/engines/m47` for a diesel, `src/engines/tsi` for one with very many parts and a timing belt, or `src/engines/vtwin`, `src/engines/tank` for one with many cylinders, or `src/engines/ship` for a two-stroke or a very large one; for one with shafts and blades: `src/engines/jet`; for an electric motor with gears: `src/engines/electric` or `src/engines/reardrive`. Smallest complete example, without cylinders: `tests/fixtures/motor`.
 
 ### 1. Research and fix the numbers
 
@@ -160,6 +160,17 @@ For any other engine, check the same kind of facts, such as speeds, ratios, blad
 | `sides`     | Two halves that leave to +X and -X, such as doors on both sides of an engine. Build them with `p.addBank(0 or 1)`               |
 | `clear`     | Parts to turn to glass when this one is selected and exploded (`hiddenBy` does it when assembled)                               |
 
+An engine meant to help with repairs also fills in these. The inspector then shows a section "Repair":
+
+| Field         | Content                                                                                                 |
+| ------------- | ------------------------------------------------------------------------------------------------------- |
+| `removeFirst` | Catalog: the parts that come off before this one, in order                                              |
+| `basis`       | Catalog: whether its shape is `published` by the maker, `partly` published or `estimated`               |
+| `service`     | Text: facts from the maker's own documents. Never a torque, clearance or quantity without such a source |
+| `repairNote`  | Text, once per engine: what the advice rests on, and what is missing                                    |
+
+`compact: true` in the catalog draws a part in one go instead of two. Use it only if an engine has so many parts that it exceeds the draw calls.
+
 **Explode layout:** exactly one part stays fixed, with distance 0. The others leave in the order a mechanic would remove them; use `stage` to delay inner layers. At 100% nothing should overlap or hide another part.
 
 **Text:** plain English for a curious beginner, factual and specific.
@@ -185,7 +196,7 @@ Each file in `parts/` exports a function `(p, moving)`:
 - `p.addHidden()` instead of `p.addGroup()` for pieces deep inside a part that is itself visible, such as vanes inside a case. Like `internal` parts, they are not drawn while the engine is closed.
 - `p.anchors` for the points that name labels attach to. Every part needs at least one.
 
-Look for a helper before you write a shape. `src/modeling/kit/` has rounded boxes, tubes, bolts, springs, gears and more. `Kit.boltAt` puts a bolt in its place, `Kit.holeOf` cuts any outline out of a shape, and `Kit.meshed` turns a gear so that its teeth fall into the gaps of the one that drives it. `src/motion/piston.ts` shapes and moves piston rings and skirts, and `crank.ts` says where a piston is. `src/modeling/chain.ts` lays a chain with real links around its wheels, `chain-guides.ts` makes its guides and tensioners, and `withFlow` in `src/motion/flow.ts` lets gas stream through the manifolds.
+Look for a helper before you write a shape. `src/modeling/kit/` has rounded boxes, tubes, bolts, springs, gears and more. `Kit.boltAt` puts a bolt in its place, `Kit.holeOf` cuts any outline out of a shape, and `Kit.meshed` turns a gear so that its teeth fall into the gaps of the one that drives it. `src/motion/piston.ts` shapes and moves piston rings and skirts, and `crank.ts` says where a piston is. `src/modeling/chain.ts` lays a chain with real links around its wheels, `chain-guides.ts` makes its guides and tensioners, `toothed-belt.ts` does the same for a toothed belt, and `withFlow` in `src/motion/flow.ts` lets gas stream through the manifolds.
 
 ### 5. Make it move
 
@@ -204,7 +215,7 @@ An engine with a wiring harness has the part `harness` and a `wiring.ts`; closes
 
 ### 7. Level of detail
 
-Match the existing engines. They have 19 to 27 parts, without the harness, at 350k to 450k triangles. All parts count, hidden ones too, so an engine with many cylinders needs few segments on each repeated piece. Large pieces count twice on the page, because contact shading draws them again: check `npm run bench`.
+Match the existing engines. They have 19 to 27 parts, without the harness, and `tsi` has 69, at 350k to 450k triangles. All parts count, hidden ones too, so an engine with many cylinders needs few segments on each repeated piece. Large pieces count twice on the page, because contact shading draws them again: check `npm run bench`.
 
 - **All main systems:** housings, rotating parts, top end, valve drive, fuel or ignition, intake, exhaust, lubrication, starting and drive.
 - **Real shapes:** pistons with ring grooves and pin bosses, rods with split caps and bolts, crank webs with counterweights, coils on springs, teeth on gears. Never a bare box or cylinder.
@@ -221,7 +232,7 @@ Match the existing engines. They have 19 to 27 parts, without the harness, at 35
 | State                | Draw calls            | Triangles |
 | -------------------- | --------------------- | --------- |
 | At rest              | ≤ 160 (today 45–98)   | ≤ 450k    |
-| Moving, with shadows | ≤ 260 (today 118–248) | –         |
+| Moving, with shadows | ≤ 260 (today 118–259) | –         |
 
 If you exceed it, merge more and cut hidden detail. Do not raise the limit.
 
