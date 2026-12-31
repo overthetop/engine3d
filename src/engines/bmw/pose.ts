@@ -1,12 +1,13 @@
 import { Matrix4 } from 'three';
 import { RAD } from '../../math';
+import { poseChain } from '../../modeling/chain';
 import { crankAt } from '../../motion/crank';
 import { valveLift } from '../../motion/four-stroke';
 import { poseRings } from '../../motion/piston';
 import type { Pose } from '../types';
 import { CRANK_TEETH, PUMP_DRIVE, PUMP_TEETH, TIMING } from './chain';
 import { dims, FINGER } from './dims';
-import type { BmwMoving, Links } from './moving';
+import type { BmwMoving } from './moving';
 import { bore, fingerTurn, rowOf, SIDES, valveFrame } from './shapes';
 
 /** Above the piston pin. */
@@ -18,11 +19,9 @@ export const SPRING = { y: 0.5, length: 0.44 };
 export function createPose(moving: BmwMoving): Pose {
   const m = new Matrix4();
   const { piston, rods, rings, valves, timingChain, pumpChain } = moving;
-  const instances = [piston, rods, rings.compression, rings.oil, ...Object.values(valves), ...[timingChain, pumpChain].flatMap(({ inner, outer }) => [inner, outer])]; // prettier-ignore
+  const instances = [piston, rods, rings.compression, rings.oil, ...Object.values(valves)]; // prettier-ignore
   const frames = dims.bores.map((_, i) => bore(i));
   const seats = SIDES.map((side) => dims.bores.map((z) => [-1, 1].map((s) => valveFrame(side, z + s * rowOf(side).z))));
-  const from = { x: 0, y: 0 };
-  const to = { x: 0, y: 0 };
 
   const poseValves = (phase: number, row: number, cylinder: number) => {
     const intake = row === 0;
@@ -48,17 +47,6 @@ export function createPose(moving: BmwMoving): Pose {
     poseValves(phase, 1, i);
   };
 
-  const poseChain = ({ inner, outer }: Links, { z, loop }: typeof TIMING, travel: number) => {
-    loop.joint(travel, from);
-    for (let i = 0; i < loop.links; i++) {
-      loop.joint(travel + i + 1, to);
-      m.makeRotationZ(Math.atan2(to.y - from.y, to.x - from.x)).setPosition(from.x, from.y, z);
-      (i % 2 ? outer : inner).setMatrixAt(i >> 1, m);
-      from.x = to.x;
-      from.y = to.y;
-    }
-  };
-
   return (phase, explode) => {
     const turn = -phase * RAD;
     moving.crank.rotation.z = moving.flywheel.rotation.z = turn;
@@ -66,8 +54,8 @@ export function createPose(moving: BmwMoving): Pose {
     for (const { spin, ratio } of moving.timingWheels) spin.rotation.z = turn * ratio;
     for (const { spin, ratio } of moving.accessory) spin.rotation.z = turn * ratio;
     for (const wheel of moving.pumpWheels) wheel.rotation.z = turn;
-    poseChain(timingChain, TIMING, (phase / 360) * CRANK_TEETH);
-    poseChain(pumpChain, PUMP_DRIVE, (phase / 360) * PUMP_TEETH);
+    poseChain(timingChain, TIMING.loop, TIMING.z, (phase / 360) * CRANK_TEETH);
+    poseChain(pumpChain, PUMP_DRIVE.loop, PUMP_DRIVE.z, (phase / 360) * PUMP_TEETH);
     moving.liners.position.y = 0.2 * explode;
     for (let i = 0; i < dims.bores.length; i++) poseCylinder(phase, explode, i);
     for (const mesh of instances) mesh.instanceMatrix.needsUpdate = true;

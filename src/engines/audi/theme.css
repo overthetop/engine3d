@@ -1,0 +1,17 @@
+body[data-engine='audi'] {
+  --bg-1: #1b1828;
+  --bg-0: #0a0910;
+  --panel: #151321;
+  --panel-2: #221f33;
+  --line: #383352;
+  --line-2: #5c5482;
+  --ink: #f6f4fc;
+  --ink-2: #cac4de;
+  --ink-3: #a199bd;
+  --accent: #b9a2ff;
+  --accent-ink: #160a36;
+  --rotating: #c4b1ff;
+  --topend: #9fd0e8;
+  --fuel: #ff9e8a;
+  --block: #bdbbc9;
+}

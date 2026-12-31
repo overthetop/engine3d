@@ -1,9 +1,9 @@
-import { type BufferGeometry, Shape } from 'three';
+import { chainLinks, sprocket } from '../../../modeling/chain';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import type { Vec2, Vec3 } from '../../../types';
-import { type ChainLoop, TIMING } from '../chain';
-import type { BmwMoving, Links } from '../moving';
+import { TIMING } from '../chain';
+import type { BmwMoving } from '../moving';
 
 const { z, loop } = TIMING;
 const ROWS = [-0.035, 0.035];
@@ -20,48 +20,9 @@ export function chain(p: Part, moving: BmwMoving): void {
     }
     return { spin, ratio: large ? 0.5 : 1 };
   });
-  moving.timingChain = links(p, loop, ROWS);
+  moving.timingChain = chainLinks(p, loop, ROWS);
   guides(p);
   p.anchors.push([0, 0.2, z], [loop.wheels[1].x, loop.wheels[1].y, z], [loop.wheels[2].x, loop.wheels[2].y, z]);
-}
-
-/** Links of a chain with one row of rollers at each z in "rows". */
-export function links(p: Part, { links: count, pitch }: ChainLoop, rows: readonly number[]): Links {
-  const plate = linkPlate(pitch);
-  const width = rows[rows.length - 1] - rows[0];
-  const plates = (gap: number) => rows.flatMap((dz) => [-gap, gap].map((g) => Kit.at(Kit.ext(plate, 0.008, { bevel: 0, curve: 2 }), 0, 0, dz + g))); // prettier-ignore
-  const both = (make: () => BufferGeometry) => [0, pitch].map((x) => Kit.at(make(), x, 0, 0));
-  return {
-    inner: p.instanced({ forged: plates(0.0165), steel: rows.flatMap((dz) => both(() => Kit.at(Kit.cyl(pitch * 0.3, 0.025, 'z', 7, 0), 0, 0, dz))) }, count / 2), // prettier-ignore
-    outer: p.instanced({ satin: plates(0.0255), steel: both(() => Kit.cyl(0.012, width + 0.068, 'z', 5, 0)) }, count / 2), // prettier-ignore
-  };
-}
-
-/** Wheel whose gaps hold the rollers of the chain. */
-export function sprocket({ wheels, pitch }: ChainLoop, index: number, inner: number, light: boolean): BufferGeometry {
-  const { r, teeth, turn } = wheels[index];
-  const step = (Math.PI * 2) / teeth;
-  const seat = pitch * 0.3 + 0.001;
-  const outline = Array.from({ length: teeth }, (_, i): Vec2[] => {
-    const a = turn + i * step;
-    const gap = [-1.1, -0.4, 0.4, 1.1].map((b): Vec2 => [Math.cos(a) * r + Math.cos(a + Math.PI + b) * seat, Math.sin(a) * r + Math.sin(a + Math.PI + b) * seat]); // prettier-ignore
-    const tip = [0.42, 0.58].map((share): Vec2 => [Math.cos(a + step * share) * (r + 0.02), Math.sin(a + step * share) * (r + 0.02)]); // prettier-ignore
-    return [...gap, ...tip];
-  }).flat();
-  const s = Kit.poly(outline);
-  Kit.hole(s, 0, 0, inner);
-  if (light) for (const [x, y] of Kit.circle(6, 0.23, 0.5)) Kit.hole(s, x, y, 0.05);
-  return Kit.ext(s, 0.022, { bevel: 0, curve: 5 });
-}
-
-function linkPlate(pitch: number): Shape {
-  const s = new Shape();
-  const h = pitch * 0.36;
-  s.absarc(0, 0, h, Math.PI / 2, Math.PI * 1.5, false);
-  s.quadraticCurveTo(pitch / 2, -h * 0.55, pitch, -h);
-  s.absarc(pitch, 0, h, -Math.PI / 2, Math.PI / 2, false);
-  s.quadraticCurveTo(pitch / 2, h * 0.55, 0, h);
-  return s;
 }
 
 /** Rails beside the three runs. The one on the slack side is pressed on by the tensioner. */
