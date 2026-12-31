@@ -26,6 +26,13 @@ export const EXPECTED: Readonly<Record<string, Expected>> = {
     heroes: ['throttles', 'crank', 'chain', 'exhaust'],
     running: ['Power1', 'Exhaust2 · 4', 'Intake6', 'Compression3 · 5'],
   },
+  m47: {
+    parts: 28,
+    devices: 20,
+    title: 'BMW M47 (204D4)',
+    heroes: ['injectors', 'turbo', 'chain', 'balancers'],
+    running: ['Cylinder 1Power', 'Cylinder 2Exhaust', 'Cylinder 3Compression', 'Cylinder 4Intake'],
+  },
   audi: {
     parts: 28,
     devices: 25,

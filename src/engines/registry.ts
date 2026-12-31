@@ -7,6 +7,7 @@ import { tank } from './tank/entry';
 import { jet } from './jet/entry';
 import { reardrive } from './reardrive/entry';
 import { submarine } from './submarine/entry';
+import { m47 } from './m47/entry';
 import type { EngineEntry } from './types';
 import { vtwin } from './vtwin/entry';
 
@@ -14,6 +15,7 @@ import { vtwin } from './vtwin/entry';
 export const ENGINES: readonly EngineEntry[] = [
   diesel,
   bmw,
+  m47,
   audi,
   vtwin,
   tank,

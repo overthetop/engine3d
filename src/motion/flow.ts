@@ -20,11 +20,11 @@ const SPREAD = 0.6180339887;
 const SAMPLES = 48;
 const COLORS = { air: 0x3f9dff, hot: 0xff8a2c, cool: 0xb0341c, spark: 0xcfe4ff };
 
-/** The ways of the gas of one cylinder, to its intake valves and away from its exhaust valves, and its spark. */
+/** The ways of the gas of one cylinder, to its intake valves and away from its exhaust valves, and its spark if it has one. */
 export interface GasWays {
   intake: readonly Vec3[];
   exhaust: readonly Vec3[];
-  spark: Vec3;
+  spark?: Vec3;
 }
 
 /** Adds the gas on its way in and out to what the engine already shows: one pulse per cylinder, in firing order. */
@@ -89,10 +89,11 @@ function createFlow(assembly: Assembly, dims: FourStrokeDims, ways: readonly Gas
       set(first + INTAKE + i, 0.13 * valveLift(dims, phase - share * LAG, c, false));
     }
     // The spark jumps a little before top dead center
+    const { spark } = ways[c];
     const since = wrap(sinceFiring(dims, phase, c) + 30, 720);
-    place.set(...ways[c].spark);
+    if (spark) place.set(...spark);
     color.set(COLORS.spark).multiplyScalar(2);
-    set(first + PER_CYLINDER - 1, since < 40 ? 0.14 * (1 - since / 40) : 0);
+    set(first + PER_CYLINDER - 1, spark && since < 40 ? 0.14 * (1 - since / 40) : 0);
   };
 
   const update = (state: MotionState) => {
