@@ -14,6 +14,8 @@ const COLUMN = { names: 190, numbers: 50 };
 const ROOM_FOR_NAMES = 760;
 /** The drawing never gets wider than this times its height. */
 const WIDEST = 1.7;
+/** Pixels of the sheet that a drawing leaves free. */
+const SPARE = 1;
 
 /** The window with the harness layout and the wiring diagram of the engine on show. */
 export class WiringSheet {
@@ -94,9 +96,12 @@ export class WiringSheet {
   }
 
   private draw(): void {
-    const { clientWidth: width, clientHeight: height } = this.sheet;
+    const { clientWidth, clientHeight } = this.sheet;
+    // On a zoomed page these are rounded. A drawing that is a hair too large brings up scrollbars, which shrink the
+    // sheet, so that the next one fits without them, and so on with every frame
+    const [width, height] = [clientWidth - SPARE, clientHeight - SPARE];
     const { devices } = this.context.state.assembly.engine.wiring ?? {};
-    if (!this.dialog.open || !width || !devices) return;
+    if (!this.dialog.open || !clientWidth || !devices) return;
     if (this.tab === 'layout') this.drawLayout(devices, width, height);
     else this.drawDiagram(devices, width);
     this.mark();
