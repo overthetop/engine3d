@@ -182,7 +182,6 @@ export function fuel(p: Part): void {
           [0.39, 0.225],
           [0.36, 0.225],
           [0.35, 0.235],
-          [0, 0.245],
         ],
         72,
         'z',
@@ -192,6 +191,8 @@ export function fuel(p: Part): void {
       cz,
     ),
   );
+  // Brushed, so that the marking stays readable: on chrome it would drown in reflections
+  p.add('satin', Kit.at(Kit.lathe([[0.35, 0.235], [0, 0.245]], 72, 'z'), 0, y, cz)); // prettier-ignore
   p.add('gloss', Kit.at(Kit.ring(0.355, 0.395, 0.012, 'z', 64), 0, y, cz + 0.225));
   boltsOn(
     p,

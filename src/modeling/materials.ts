@@ -17,6 +17,8 @@ export interface SharedUniforms {
   uBrush: IUniform<Texture>;
   uWearMap: IUniform<Texture>;
   uAO: IUniform<Texture>;
+  /** Repeats of the grain: large engines have finer grain for their size. */
+  uGrain: IUniform<number>;
   uAOInv: IUniform<Vector2>;
   uAOOn: IUniform<number>;
 }
@@ -37,25 +39,26 @@ function resources(): Shared {
 
 function createShared(): Shared {
   const cast = normalTexture(
-    128,
-    noise(128, [
-      [16, 16, 0.5],
-      [32, 32, 0.8],
-      [64, 64, 1],
+    256,
+    noise(256, [
+      [40, 40, 0.5],
+      [80, 80, 1],
+      [128, 128, 0.8],
     ]),
-    0.55,
+    0.8,
   );
   const brushed = normalTexture(
-    128,
+    256,
     noise(
-      128,
+      256,
       [
-        [2, 64, 0.7],
-        [5, 128, 1],
+        [3, 64, 0.4],
+        [4, 128, 1],
+        [2, 256, 0.8],
       ],
       91,
     ),
-    0.5,
+    0.6,
   );
   const wear = heightTexture(
     256,
@@ -80,47 +83,50 @@ function createShared(): Shared {
       uBrush: { value: brushed },
       uWearMap: { value: wear },
       uAO: { value: white },
+      uGrain: { value: 1 },
       uAOInv: { value: new Vector2(1, 1) },
       uAOOn: { value: 0 },
     },
   };
 }
 
-/** Color and metalness, then roughness, wear and signed normal strength (+ cast, - brushed). */
-function paletteEntry(finish: FinishDefinition): [Vector4, Vector4] {
+/** The three vectors of a finish, as the shader expects them. */
+function paletteEntry(finish: FinishDefinition): [Vector4, Vector4, Vector4] {
   const { r, g, b } = new Color(finish.color);
-  const normal = (finish.grain ?? -(finish.brush ?? 0)) * NORMAL_STRENGTH;
-  return [new Vector4(r, g, b, finish.metalness), new Vector4(finish.roughness, finish.wear ?? 0, normal, 0)];
+  return [new Vector4(r, g, b, finish.metalness), ...surface(finish)];
+}
+
+function surface({ color, roughness, wear = 0, edges = 0, grain, brush = 0, patina }: FinishDefinition) {
+  const { r, g, b } = new Color(patina?.color ?? color);
+  const normal = (grain ?? -brush) * NORMAL_STRENGTH;
+  return [new Vector4(roughness, wear, normal, edges), new Vector4(r, g, b, patina?.amount ?? 0)] as const;
 }
 
 export const sharedUniforms = (): SharedUniforms => resources().uniforms;
 
 /** Material of a single finish. */
 export function finishMaterial(finish: Finish, part: PartUniforms): MeshStandardMaterial {
-  const { grain, brush, wear = 0, ...look }: FinishDefinition = FINISHES[finish];
-  const material = create(look, wear, part);
-  const strength = grain ?? brush;
-  if (strength) {
-    material.normalMap = grain ? resources().cast : resources().brushed;
-    material.normalScale.setScalar(strength * NORMAL_STRENGTH);
-  }
-  return material;
+  const definition: FinishDefinition = FINISHES[finish];
+  const { color, metalness, roughness, emissive = 0, emissiveIntensity = 1 } = definition;
+  const [fxB, fxC] = surface(definition);
+  const material = new MeshStandardMaterial({ color, metalness, roughness, emissive, emissiveIntensity });
+  if (definition.grain ?? definition.brush) material.normalMap = resources().cast;
+  return extend(material, { ...part, fxB: { value: fxB }, fxC: { value: fxC } });
 }
 
 /** Material for merged geometry, where each vertex carries the number of its finish. */
 export function mixedMaterial(part: PartUniforms): MeshStandardMaterial {
-  const material = create({}, 0, part);
+  const material = new MeshStandardMaterial();
   // Three.js reads this, but its types leave it out
-  Object.assign(material, { defines: { STANDARD: '', FX_PAL: FINISH_IDS.length * 2 } });
+  Object.assign(material, { defines: { STANDARD: '', FX_PAL: FINISH_IDS.length * 3 } });
   material.normalMap = resources().cast;
-  return material;
+  return extend(material, { ...part });
 }
 
-function create(look: Partial<FinishDefinition>, wear: number, part: PartUniforms): MeshStandardMaterial {
-  const material = new MeshStandardMaterial(look);
+function extend(material: MeshStandardMaterial, own: Record<string, IUniform>): MeshStandardMaterial {
   const { uniforms } = resources();
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, part, uniforms, { uWear: { value: wear } });
+    Object.assign(shader.uniforms, uniforms, own);
     extendShader(shader);
   };
   material.customProgramCacheKey = () => 'engine-fx';

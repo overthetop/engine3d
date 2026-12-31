@@ -198,3 +198,39 @@ describe('belt', () => {
     expect([y, z]).toEqual([0.86, 0.2]);
   });
 });
+
+describe('marks of a lathe', () => {
+  const at = (g: BufferGeometry, corner: number) => {
+    const { array } = g.getAttribute('uv');
+    return Math.hypot(array[corner * 2], array[corner * 2 + 1]);
+  };
+
+  it('finds the axis and the middle of round pieces, wherever they are', () => {
+    for (const [axis, name] of (['x', 'y', 'z'] as const).entries()) {
+      const spin = Kit.turnedAround(Kit.at(Kit.cyl(0.5, 0.2, name), 1, 2, 3));
+      expect(spin?.axis).toBe(axis);
+      [1, 2, 3].forEach((middle, k) => expect(spin?.center[k]).toBeCloseTo(middle));
+    }
+  });
+
+  it('leaves square and hexagonal pieces alone', () => {
+    expect(Kit.turnedAround(Kit.box(1, 1, 1, 0))).toBeNull();
+    expect(Kit.turnedAround(Kit.hex(0.5, 0.2))).toBeNull();
+  });
+
+  it('lays circles around the axis on faces, and lines on the outside', () => {
+    const disc = Kit.at(Kit.cyl(0.5, 0.2, 'z'), 1, 2, 3);
+    const spin = Kit.turnedAround(disc);
+    if (!spin) throw new Error('A disc is round');
+    const corners = disc.getAttribute('position').count;
+    const faces = Kit.turnedUV(Kit.boxUV(disc), spin, 0, corners);
+    expect(faces.length).toBeGreaterThan(0);
+    expect(faces.length).toBeLessThan(corners);
+    const { array } = disc.getAttribute('position');
+    const ratios = faces
+      .map((c) => ({ r: Math.hypot(array[c * 3] - 1, array[c * 3 + 1] - 2), uv: at(disc, c) }))
+      .filter(({ r }) => r > 0.1)
+      .map(({ r, uv }) => uv / r);
+    for (const ratio of ratios) expect(ratio).toBeCloseTo(ratios[0]);
+  });
+});

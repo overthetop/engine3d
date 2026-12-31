@@ -45,7 +45,7 @@ const SAMPLE = `${POSITION}
   uniform float uScale;
   void main() {
     float d = texture2D(tD, v).x;
-    if (d > 0.99999) { gl_FragColor = vec4(1.0); return; }
+    if (d > 0.99999) { gl_FragColor = vec4(1.0, 0.0, 0.0, 1.0); return; }
     vec3 p = pos(v), l = pos(v - vec2(uPx.x, 0.0)), r = pos(v + vec2(uPx.x, 0.0));
     vec3 b = pos(v - vec2(0.0, uPx.y)), t = pos(v + vec2(0.0, uPx.y));
     vec3 dx = abs(r.z - p.z) < abs(p.z - l.z) ? r - p : p - l;
@@ -53,32 +53,36 @@ const SAMPLE = `${POSITION}
     vec3 n = normalize(cross(dx, dy));
     float R = ${aoRadius.toFixed(3)};
     float rot = 6.2832 * fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(0.06711, 0.00584))));
-    float sum = 0.0, px = min(uScale * R / -p.z, 90.0);
+    float sum = 0.0, edge = 0.0, px = min(uScale * R / -p.z, 90.0);
     for (int i = 0; i < ${SAMPLES}; i++) {
       float f = (float(i) + 0.5) / ${SAMPLES}.0, a = rot + float(i) * 2.39996;
       vec2 o = vec2(cos(a), sin(a)) * max(1.5, px * f);
       vec3 q = pos(v + o * uPx) - p;
       float dd = dot(q, q), fall = max(0.0, 1.0 - dd / (R * R));
-      sum += fall * max(0.0, dot(q, n) - 0.012) / sqrt(dd + 1e-4);
+      float rise = dot(q, n), l = sqrt(dd + 1e-4);
+      sum += fall * max(0.0, rise - 0.012) / l;
+      edge += fall * fall * fall * max(0.0, -rise / l - 0.2);
     }
-    gl_FragColor = vec4(vec3(clamp(1.0 - sum * ${((aoStrength * 2) / SAMPLES).toFixed(4)}, 0.0, 1.0)), 1.0);
+    gl_FragColor = vec4(clamp(1.0 - sum * ${((aoStrength * 2) / SAMPLES).toFixed(4)}, 0.0, 1.0), clamp(edge * ${(6 / SAMPLES).toFixed(4)}, 0.0, 1.0), 0.0, 1.0);
   }`;
 
 const BLUR = `${POSITION}
   uniform sampler2D tA;
   void main() {
-    float z = pos(v).z, s = 0.0, w = 0.0;
+    float z = pos(v).z, w = 0.0;
+    vec2 s = vec2(0.0);
     for (int y = -2; y < 2; y++) for (int x = -2; x < 2; x++) {
       vec2 q = v + (vec2(x, y) + 0.5) * uPx;
       float k = max(1e-3, 1.0 - abs(pos(q).z - z) * 6.0);
-      s += texture2D(tA, q).r * k;
+      s += texture2D(tA, q).rg * k;
       w += k;
     }
-    gl_FragColor = vec4(vec3(s / w), 1.0);
+    gl_FragColor = vec4(s / w, 0.0, 1.0);
   }`;
 
 /**
  * Half-resolution ambient occlusion: a depth-only pass, one sampling pass and one blur.
+ * Red holds the light that reaches a point, and green how much it sticks out, which is where edges wear.
  * Materials apply the result to ambient light, so antialiasing and highlights stay intact.
  */
 export class ContactShading {
