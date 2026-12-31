@@ -3,7 +3,7 @@ export const en = {
   app: 'Engine Inspector',
   titleSuffix: '3D Exploded Inspector',
   description:
-    'Take apart a turbo-diesel inline-4, a BMW straight six, a gasoline motorcycle V-twin, a V12 tank diesel, a jet turbofan, an electric car drive, a Tesla rear drive unit, a two-stroke ship engine and a submarine diesel in 3D, part by part.',
+    'Take apart a turbo-diesel inline-4, a BMW straight six, a turbocharged Audi four-cylinder, a gasoline motorcycle V-twin, a V12 tank diesel, a jet turbofan, an electric car drive, a Tesla rear drive unit, a two-stroke ship engine and a submarine diesel in 3D, part by part.',
   language: 'Language',
   stage: 'Interactive 3D engine',
   canvas:

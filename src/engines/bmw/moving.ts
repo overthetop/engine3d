@@ -1,4 +1,5 @@
 import type { Group } from 'three';
+import type { ChainLinks } from '../../modeling/chain';
 import type { PartInstances } from '../../modeling/part';
 import type { PistonRings } from '../../motion/piston';
 
@@ -6,12 +7,6 @@ import type { PistonRings } from '../../motion/piston';
 export interface Wheel {
   spin: Group;
   ratio: number;
-}
-
-/** Links of a chain in turn: rollers between inner plates, then pins with outer plates. */
-export interface Links {
-  inner: PartInstances;
-  outer: PartInstances;
 }
 
 /** Pieces the pose moves. Each is set by the builder of its part. */
@@ -23,8 +18,8 @@ export interface BmwMoving {
   timingWheels: Wheel[];
   pumpWheels: Group[];
   accessory: Wheel[];
-  timingChain: Links;
-  pumpChain: Links;
+  timingChain: ChainLinks;
+  pumpChain: ChainLinks;
   piston: PartInstances;
   rods: PartInstances;
   rings: PistonRings;

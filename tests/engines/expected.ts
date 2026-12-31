@@ -26,6 +26,13 @@ export const EXPECTED: Readonly<Record<string, Expected>> = {
     heroes: ['throttles', 'crank', 'chain', 'exhaust'],
     running: ['Power1', 'Exhaust2 · 4', 'Intake6', 'Compression3 · 5'],
   },
+  audi: {
+    parts: 28,
+    devices: 25,
+    title: 'Audi 2.0 TFSI (EA888)',
+    heroes: ['turbo', 'balancers', 'cams', 'chain'],
+    running: ['Cylinder 1Power', 'Cylinder 2Exhaust', 'Cylinder 3Compression', 'Cylinder 4Intake'],
+  },
   vtwin: {
     parts: 20,
     devices: 16,

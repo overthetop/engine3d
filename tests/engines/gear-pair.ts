@@ -10,12 +10,14 @@ interface Gear {
   teeth: number;
   /** Radius that lies below its teeth and above everything else at that height. */
   root: number;
+  /** Number of its moving group, if other gears belong to the same part. */
+  group?: number;
 }
 
 /** Outline of a gear's teeth at a height, taken from the built geometry. */
-function toothOutline(assembly: Assembly, { part, center, root }: Gear, z: number): Vec2[] {
+function toothOutline(assembly: Assembly, { part, center, root, group }: Gear, z: number): Vec2[] {
   const seen = new Map<string, Vec2>();
-  for (const corner of cornersOf(assembly, part)) {
+  for (const corner of cornersOf(assembly, part, group)) {
     if (Math.abs(corner.z - z) > 1e-4 || fromAxis(corner, center) < root) continue;
     seen.set(`${corner.x.toFixed(5)} ${corner.y.toFixed(5)}`, [corner.x, corner.y]);
   }

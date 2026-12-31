@@ -1,9 +1,9 @@
+import { chainLinks, sprocket } from '../../../modeling/chain';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import type { Vec3 } from '../../../types';
 import { PUMP, PUMP_DRIVE } from '../chain';
 import type { BmwMoving } from '../moving';
-import { links, sprocket } from './chain';
 
 const { z, loop } = PUMP_DRIVE;
 /** Where the main pickup draws its oil, in the deep part of the pan. */
@@ -31,7 +31,7 @@ export function oilpump(p: Part, moving: BmwMoving): void {
     if (i) p.mesh('bolt', [Kit.at(Kit.hex(0.05, 0.05, 'z'), 0, 0, z + 0.03)], spin);
     return spin;
   });
-  moving.pumpChain = links(p, loop, [0]);
+  moving.pumpChain = chainLinks(p, loop, [0]);
   // Long pipe to the main sump, short one at the front, and the pipe that carries that oil back
   p.add('satin', Kit.tube([[x - 0.06, y - 0.06, 2.32], [x - 0.08, y - 0.08, 2.1], [0, -1.08, 1.2], [0.06, -1.08, -0.4], [0.1, -1.16, -1.25], [0.1, -1.32, -1.62], SUMP], 0.075, 60, 14)); // prettier-ignore
   p.add('satin', Kit.tube([[x + 0.08, y - 0.06, 2.32], [x + 0.16, y - 0.09, 2.1], [0.3, -1.1, 1.9], [0.32, -1.18, 1.75]], 0.05, 18, 12)); // prettier-ignore

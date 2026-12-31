@@ -68,7 +68,7 @@ test('an unknown link opens the first engine', async ({ open }) => {
 });
 
 test('a running engine goes on running after the switch', async ({ open }) => {
-  const view = await open({ engine: 'bmw' });
+  const view = await open({ engine: 'audi' });
   await view.page.locator('#btnCycle').click();
   await view.page.keyboard.press('e');
   await view.page.waitForFunction(() => window.__engine?.assembly.engine.id === 'vtwin' && !window.__engine.swapping);

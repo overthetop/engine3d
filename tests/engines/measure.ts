@@ -24,9 +24,11 @@ export function matrixAt(mesh: InstancedMesh, i: number): Matrix4 {
   return matrix;
 }
 
-/** Every corner of a part's plain meshes in engine coordinates, assembled, as it is posed now. */
-export function cornersOf(assembly: Assembly, part: string): Vector3[] {
+/** Every corner of a part's plain meshes in engine coordinates, as it is posed now. "group" picks one moving group. */
+export function cornersOf(assembly: Assembly, part: string, group?: number): Vector3[] {
+  const own = group === undefined ? undefined : movingGroups(assembly, part)[group];
   return meshesOf(assembly, part).flatMap((mesh) => {
+    if (own && mesh.parent !== own) return [];
     mesh.updateWorldMatrix(true, false);
     const position = mesh.geometry.getAttribute('position');
     return Array.from({ length: position.count }, (_, i) =>
