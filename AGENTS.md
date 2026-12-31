@@ -34,7 +34,7 @@ If Chromium is missing, run `npx playwright install chromium`. A failed browser 
 - **The published code is obfuscated,** without source maps. `vite.config.ts` does it, for `npm run build` only. Three.js and the translations are left out, and names in `HOT` stay readable because loops use them millions of times. If a new loop slows the start, add its names there.
 - **Honest claims.** Only quote performance numbers you measured, and say on what hardware. The test browser has no GPU, so its FPS says nothing about real devices.
 - **Six languages, always complete.** Every text a person can see or hear from a screen reader exists in `en`, `bg`, `ja`, `zh`, `ar` and `de`. See [Text and languages](#text-and-languages).
-- **No real brands,** logos or product names. Engines are representative designs. The exceptions, by the owner's choice, are the names of the Tesla drive (`reardrive`), the BMW S54 (`bmw`) and the Audi 2.0 TFSI (`audi`); never add their logos.
+- **No real brands,** logos or product names. Engines are representative designs. The exceptions, by the owner's choice, are the names of the Tesla drive (`reardrive`), the BMW S54 (`bmw`), the BMW M47 (`m47`) and the Audi 2.0 TFSI (`audi`); never add their logos.
 
 ## Code map
 
@@ -126,7 +126,7 @@ Interface text is in `src/i18n/ui/`, engine text in `src/engines/<id>/text/`. En
 
 ## Adding an engine
 
-Use one lowercase id everywhere, such as `boxer`. Closest example for a piston engine: `src/engines/audi`, `src/engines/bmw` or `src/engines/vtwin`, `src/engines/tank` for one with many cylinders, or `src/engines/ship` for a two-stroke or a very large one; for one with shafts and blades: `src/engines/jet`; for an electric motor with gears: `src/engines/electric` or `src/engines/reardrive`. Smallest complete example, without cylinders: `tests/fixtures/motor`.
+Use one lowercase id everywhere, such as `boxer`. Closest example for a piston engine: `src/engines/audi`, `src/engines/bmw`, `src/engines/m47` for a diesel, or `src/engines/vtwin`, `src/engines/tank` for one with many cylinders, or `src/engines/ship` for a two-stroke or a very large one; for one with shafts and blades: `src/engines/jet`; for an electric motor with gears: `src/engines/electric` or `src/engines/reardrive`. Smallest complete example, without cylinders: `tests/fixtures/motor`.
 
 ### 1. Research and fix the numbers
 
@@ -142,7 +142,7 @@ For any other engine, check the same kind of facts, such as speeds, ratios, blad
 
 - **`entry.ts`:** id, name and note for the engine menu in six languages, and an icon on a 32 × 32 grid in the style of the others.
 - **`theme.css`:** a `body[data-engine='boxer']` rule that is clearly different from the others, with readable contrast. The accessibility tests check it.
-- **`index.ts`:** `defineEngine({...})`. `heroes` are four part ids for keys `6`–`9`. Set `bankDeg` only for a V engine with two banks.
+- **`index.ts`:** `defineEngine({...})`. `heroes` are four part ids for keys `6`–`9`; the second must be a `rotating` part, because the browser tests select it together with that filter. Set `bankDeg` only for a V engine with two banks.
 - **Filters:** the subsystem ids are always `rotating`, `topend`, `fuel` and `block`, and all four must have parts. The engine's text gives them labels that fit, such as "Combustor" or "Windings".
 - **`registry.ts`:** add the entry to `ENGINES`. The menu entry, `#boxer` link, parts list, specs, read-out and `E` key then work by themselves.
 
@@ -185,7 +185,7 @@ Each file in `parts/` exports a function `(p, moving)`:
 - `p.addHidden()` instead of `p.addGroup()` for pieces deep inside a part that is itself visible, such as vanes inside a case. Like `internal` parts, they are not drawn while the engine is closed.
 - `p.anchors` for the points that name labels attach to. Every part needs at least one.
 
-Look for a helper before you write a shape. `src/modeling/kit/` has rounded boxes, tubes, bolts, springs, gears and more. `Kit.boltAt` puts a bolt in its place, `Kit.holeOf` cuts any outline out of a shape, and `Kit.meshed` turns a gear so that its teeth fall into the gaps of the one that drives it. `src/motion/piston.ts` shapes and moves piston rings and skirts, and `crank.ts` says where a piston is. `src/modeling/chain.ts` lays a chain with real links around its wheels, and `withFlow` in `src/motion/flow.ts` lets gas stream through the manifolds.
+Look for a helper before you write a shape. `src/modeling/kit/` has rounded boxes, tubes, bolts, springs, gears and more. `Kit.boltAt` puts a bolt in its place, `Kit.holeOf` cuts any outline out of a shape, and `Kit.meshed` turns a gear so that its teeth fall into the gaps of the one that drives it. `src/motion/piston.ts` shapes and moves piston rings and skirts, and `crank.ts` says where a piston is. `src/modeling/chain.ts` lays a chain with real links around its wheels, `chain-guides.ts` makes its guides and tensioners, and `withFlow` in `src/motion/flow.ts` lets gas stream through the manifolds.
 
 ### 5. Make it move
 
@@ -221,7 +221,7 @@ Match the existing engines. They have 19 to 27 parts, without the harness, at 35
 | State                | Draw calls            | Triangles |
 | -------------------- | --------------------- | --------- |
 | At rest              | ≤ 160 (today 45–98)   | ≤ 450k    |
-| Moving, with shadows | ≤ 260 (today 118–241) | –         |
+| Moving, with shadows | ≤ 260 (today 118–248) | –         |
 
 If you exceed it, merge more and cut hidden detail. Do not raise the limit.
 

@@ -52,6 +52,8 @@ describe.each([...ENGINES, motorEntry])('$id', (entry) => {
       if (boreShell) expect(shell).toBe(true);
     }
     expect(engine.heroes).toEqual(engine.heroes.map(() => known));
+    // The browser tests select the second hero together with the filter of the rotating parts.
+    expect(engine.catalog.find(({ id }) => id === engine.heroes[1])?.subsystem).toBe('rotating');
     expect(new Set(engine.catalog.map(({ subsystem }) => subsystem)).size).toBe(SUBSYSTEMS.length);
   });
 

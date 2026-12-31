@@ -23,7 +23,7 @@ const text: AudiText = {
     ],
     noteTitle: 'Why it needs two balance shafts',
     note: 'In a four-cylinder engine all pistons stop at the same moment, and this shakes the engine twice per turn. Two shafts with off-center weights spin at double speed and push back against it.',
-    hint: 'Drag the “Take Apart” slider, then select any part to see what it does and how it wears.',
+    hint: 'Pull the Explode slider, then select any part to see what it does and how it wears.',
   },
   parts: {
     block: {

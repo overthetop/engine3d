@@ -1,0 +1,17 @@
+body[data-engine='m47'] {
+  --bg-1: #251a17;
+  --bg-0: #0f0a09;
+  --panel: #1f1614;
+  --panel-2: #30231f;
+  --line: #4c3a34;
+  --line-2: #7d6259;
+  --ink: #fbf5f2;
+  --ink-2: #dbcbc4;
+  --ink-3: #b7a198;
+  --accent: #ff9d86;
+  --accent-ink: #350d03;
+  --rotating: #ffb3a1;
+  --topend: #a5cbe6;
+  --fuel: #eecb6c;
+  --block: #c9bdb8;
+}
