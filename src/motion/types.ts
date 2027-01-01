@@ -34,6 +34,6 @@ export interface Motion {
   stepsTitle: TextKey;
   /** Names of the readings. The first one is narrow, and small phones leave it out. */
   channels: (t: Translate, text: EngineText) => readonly string[];
-  read: (phase: number, channel: number, t: Translate) => Reading;
+  read: (phase: number, channel: number, t: Translate, text: EngineText) => Reading;
   createEffect?: (assembly: Assembly) => MotionEffect;
 }

@@ -2,110 +2,114 @@ import type { TankText } from '../../catalog';
 
 export const wiring: TankText['wiring'] = {
   unit: {
-    name: 'Klemmenkasten',
-    what: 'Ein abgedichteter Metallkasten vorn am Rädergehäuse. Jede Leitung des Motors endet darin an einer Klemme.',
+    name: 'Motor-Trennstecker',
+    what: 'Der Stecker auf dem Deck, der die Signalleitungen des Motors mit dem Panzer verbindet. Ein Motorsteuergerät gibt es nicht.',
     signal:
-      'Er misst nichts und entscheidet nichts. Er verbindet nur jede Leitung mit einem Pin der beiden Stecker zur Wanne des Panzers. So prüft ein Mechaniker alle Stromkreise an einer Stelle.',
-    fault:
-      'Mehrere Instrumente fallen zugleich aus. Nach Wasser, einer losen Klemme oder einer korrodierten Masseschraube suchen.',
+      'Er reicht Signale nur weiter. Das Handbuch bezeichnet seine Pins mit Buchstaben, sie stehen hier bei jedem Gerät. Die Pinnummern dieser Zeichnung dienen nur zum Zählen.',
+    fault: 'Mehrere Anzeigen fallen zugleich aus. Suche nach verbogenen oder grünen Pins.',
   },
-  tacho: {
-    name: 'Drehzahlgeber',
-    what: 'Ein kleiner Generator am vorderen Ende einer Nockenwelle der rechten Bank. Er dreht halb so schnell wie die Kurbelwelle.',
+  oilpressure: {
+    name: 'Öldruckgeber',
+    what: 'Ein Geber auf einem Winkelstück am Ölkanal des Kurbelgehäuses, rechts.',
     signal:
-      'Sein Magnet erzeugt drei Wechselspannungen. Sie steigen mit der Drehzahl bis auf etwa 24 V und treiben einen kleinen Motor im Instrument an. Eine eigene Versorgung braucht er nicht.',
-    fault: 'Der Drehzahlmesser fällt auf null oder zittert, obwohl der Motor gleichmäßig läuft.',
-  },
-  coolant: {
-    name: 'Kühlmitteltemperatur-Sensoren',
-    what: 'Zwei Messingfühler, je einer im vordersten Zylinderkopf jeder Bank, wo das Kühlmittel heiß austritt.',
-    signal:
-      'Der Widerstand sinkt beim Erwärmen: etwa 2.500 Ω bei 20 °C und 300 Ω bei 80 °C. Jede Bank hat ihren eigenen Messwert, weil sie auch ihre eigene Pumpe hat.',
+      'Stromkreis 36, Pin F. Die Anzeige soll mindestens 15 psi bei 700/min zeigen und 40 bis 70 psi bei 2.400/min.',
     fault:
-      'Eine Bank scheint zu heiß oder zu kalt. Die beiden Stecker tauschen: Wandert der Fehler mit, ist der Sensor in Ordnung.',
+      'Die Anzeige zeigt nichts oder Vollausschlag. Prüfe mit einem mechanischen Manometer, bevor du den Motor öffnest.',
   },
-  boost: {
-    name: 'Ladedrucksensor',
-    what: 'Eine Druckzelle am Saugrohr der rechten Bank, hinter Turboladern und Ladeluftkühler.',
+  oillow: {
+    name: 'Öldruckschalter',
+    what: 'Ein Schalter auf einem Reduzierstück, seitlich im Dämpfergehäuse.',
     signal:
-      'Er meldet den Druck der Ladeluft, von null im Leerlauf bis etwa 2 bar über der Außenluft bei voller Leistung.',
-    fault:
-      'Ein niedriger Wert mit schwarzem Rauch deutet auf ein Luftleck oder einen verschlissenen Turbolader hin, nicht auf den Sensor.',
-  },
-  oil: {
-    name: 'Öldrucksensor',
-    what: 'Eine Druckzelle aus Stahl am Filterhalter, links am Motor. Sie misst hinter den Filtern, kurz vor den Lagern.',
-    signal:
-      'Er meldet etwa 5 bar bei hoher Drehzahl und mindestens 2 bar im heißen Leerlauf. Der Fahrer liest den Wert an einem Instrument ab.',
-    fault:
-      'Fällt die Anzeige, den Motor sofort abstellen. Mit einem mechanischen Manometer nachmessen, bevor der Sensor als Ursache gilt.',
-  },
-  clogging: {
-    name: 'Ölfilterschalter',
-    what: 'Ein Schalter am Filterhalter. Er vergleicht den Öldruck vor und hinter den vier Filtern.',
-    signal:
-      'Er kennt nur zwei Zustände. Hebt verstopftes Papier den Unterschied über etwa 2 bar, schließt er, und eine Warnleuchte geht an.',
-    fault:
-      'Brennt die Leuchte auch bei warmem Öl, sind neue Filter fällig. Nach einem Kaltstart kann sie kurz aufleuchten, weil das Öl zäh ist.',
+      'Stromkreis 509L, Pin N. Er schließt bei 11 ± 2 psi und schaltet die Warnlampe ein, zusammen mit dem Schalter für heißes Öl.',
+    fault: 'Lampe an bei gutem Druck: defekter Schalter oder eine durchgescheuerte Leitung, die Metall berührt.',
   },
   oiltemp: {
-    name: 'Öltemperatursensor',
-    what: 'Ein Messingfühler in der linken Wand der Ölwanne. Das Öl, das von Lagern und Kolben tropft, läuft darüber.',
+    name: 'Öltemperatur-Geber',
+    what: 'Ein Fühler in einer Buchse, seitlich im Dämpfergehäuse.',
+    signal: 'Stromkreis 33, Pin H. Normal sind 180 °F (82 °C), höchstens erlaubt sind 250 °F (121 °C).',
+    fault: 'Kalte Anzeige bei warmem Motor. Auch vertauschte Leitungen zeigen falsch an, also beschrifte sie.',
+  },
+  oilhot: {
+    name: 'Öltemperatur-Schalter',
+    what: 'Ein Schalter, seitlich ins Dämpfergehäuse geschraubt, neben dem Geber.',
     signal:
-      'Sein Widerstand sinkt, wenn sich das Öl erwärmt. Etwa 80 bis 100 °C sind normal, über 115 °C muss der Fahrer die Last verringern.',
+      'Stromkreis 509L, Pin N. Er schließt bei 245 ± 5 °F (118 °C) und schaltet dieselbe Lampe ein wie der zu niedrige Öldruck.',
+    fault: 'Lampe an: Lies beide Anzeigen ab, um zu sehen, was von beiden es ist.',
+  },
+  dust: {
+    name: 'Staubwarn-Schalter',
+    what: 'Ein Druckschalter auf einem Halter an jedem Turbolader.',
+    signal:
+      'Luft aus dem Einlass strömt durch einen Filterstreifen. Setzt Staub ihn zu, ändert sich der Druck, ein kleiner Stift springt heraus, und eine Lampe geht an.',
+    fault: 'Lampe an: Reinige den Streifen und suche ein Leck vor dem Turbolader.',
+  },
+  water: {
+    name: 'Wasserablass-Steuerung',
+    what: 'Ein kleiner Kasten am Wasserabscheider. Seine zwei Fühler spüren das Wasser, und er öffnet das Ablassventil.',
+    signal:
+      'Stromkreis 531 und Masse. Bei der Prüfung nach WP 0042 schaltet er 24 V auf das Ventil und hält es 18 ± 3 Sekunden offen.',
+    fault: 'Wasser gelangt zur Einspritzpumpe, oder Kraftstoff läuft ständig ab. Ziehe die Fühler nie vom Kasten.',
+  },
+  fuelstop: {
+    name: 'Kraftstoff-Abschaltung',
+    what: 'Ein Magnet in der Einspritzpumpe, der den Kraftstoff sperrt und so den Motor abstellt.',
+    signal: 'Stromkreis 54A, Pin B, mit 24 V. Beim Betätigen des Schalters hört man ein Klicken.',
     fault:
-      'Ein falscher Wert verdeckt einen überhitzten Motor oder hält den Fahrer davon ab, die volle Leistung zu nutzen.',
+      'Kein Klicken: Der Motor geht über den Schalter nicht aus. Nimm die Abschaltung von Hand. Laut WP 0013 wird die Pumpe ersetzt.',
   },
-  oillevel: {
-    name: 'Ölstandsschalter',
-    what: 'Ein Schwimmerschalter in der rechten Wand der Ölwanne. Sie soll fast leer sein, denn Pumpen fördern das Öl in einen eigenen Tank.',
+  heatercoil: {
+    name: 'Zündspulen der Heizer',
+    what: 'Je eine Spule für die Zündkerze jedes Ansaugluft-Heizers.',
     signal:
-      'Er ist offen, solange die Wanne leer ist. Sammelt sich Öl, steigt der Schwimmer, schließt den Kontakt, und eine Leuchte geht an.',
-    fault:
-      'Leuchtet sie auf ebenem Boden, ist eine Saugpumpe ausgefallen. Ein klemmender Schwimmer warnt überhaupt nicht.',
+      'Stromkreis 486 an Pin A des Steckers, und Masse. 24 V gehen hinein. Die Ausgangsspannung kann verletzen oder töten.',
+    fault: 'Kein bläulich weißer Funke über 1/4 Zoll: Ersetze die Spule und ihr Kabel.',
   },
-  exhaust: {
-    name: 'Abgastemperatur-Sensoren',
-    what: 'Je ein langer Fühler in jedem Abgasrohr, kurz vor der Turbine. Er ragt in das Abgas von sechs Zylindern.',
+  heatervalve: {
+    name: 'Heizer-Kraftstoffventil',
+    what: 'Ein Magnetventil vorn, das Kraftstoff zu beiden Ansaugluft-Heizern lässt.',
     signal:
-      'Zwei verschiedene Metalle, an der Spitze verbunden, liefern etwa 0,04 mV pro Grad, also 30 mV bei 750 °C. An zwei Instrumenten vergleicht der Fahrer die Bänke.',
-    fault:
-      'Ein niedriger Wert bedeutet einen toten Zylinder oder einen verbrannten Fühler. Zwei hohe bedeuten Überlast oder einen verstopften Ladeluftkühler.',
+      'Stromkreis 486, wie die Spulen. Es klickt beim Betätigen des Heizschalters. Ein zweites Ventil hinten hängt am Kabelbaum des Getriebes.',
+    fault: 'Keine Flamme in den Heizern, oder Kraftstoff im Einlass, wenn das Ventil undicht ist.',
   },
-  stop: {
-    name: 'Stoppmagnet',
-    what: 'Ein Elektromagnet hinten am Regler, am Ende der Einspritzpumpe.',
-    signal:
-      'Ein Druck auf den Stoppknopf schickt 24 V durch seine Spule. Er zieht die Regelstange der Pumpe auf null, es wird nicht mehr eingespritzt, und der Motor läuft aus.',
-    fault: 'Der Motor geht mit dem Knopf nicht aus. Dann muss der Fahrer den mechanischen Stopphebel ziehen.',
+  hours: {
+    name: 'Stundenzähler',
+    what: 'Ein Zähler auf dem Deck, der die Laufzeit des Motors addiert.',
+    signal: 'Stromkreis 530 und Masse. Er läuft, sobald der Generator Strom liefert.',
+    fault: 'Er steht: Prüfe zuerst den Generator, dann die Leitung und zuletzt den Zähler.',
   },
-  heater: {
-    name: 'Ansaugluft-Heizungen',
-    what: 'Je ein Heizelement in jedem Saugrohr. Zurück fließt der Strom über das Motormetall.',
+  lowvoltage: {
+    name: 'Unterspannungs-Modul',
+    what: 'Ein Kasten auf dem Deck, der Anlasser und Batterien schützt.',
     signal:
-      'Bei 24 V zieht jedes vor einem Kaltstart bis zu eine Minute lang etwa 20 A. Die erwärmte Luft hilft dem ersten Kraftstoff beim Zünden.',
-    fault: 'Weißer Rauch und langes Durchdrehen bei Frost. Oft ist nur die Mutter am Anschluss lose.',
+      'Stromkreis 14 fordert den Start an. Unter 12,3 V verweigert er ihn. Seine Pins B und D, Stromkreis 14A, gehen direkt zum Anlasser und fehlen in dieser Zeichnung.',
+    fault: 'Bei schwachen Batterien ist es normal, dass der Anlasser nicht dreht. Bei guten prüfe Stecker und Masse.',
   },
   starter: {
-    name: 'Anlasseranschlüsse',
-    what: 'Ein dickes Kabel direkt von den Batterien und eine dünne Leitung, die den Magnetschalter einrücken lässt.',
+    name: 'Anlasser',
+    what: 'Der Motor hinten links, mit seinem Magnetschalter obendrauf.',
     signal:
-      'Die dünne Leitung führt wenige Ampere. Das 70 mm² starke Kabel liefert dann viele Hundert Ampere bei 24 V, jeder schlechte Kontakt kostet also Drehzahl.',
-    fault:
-      'Nur ein Klicken oder langsames Drehen. Oft ist eine lose Mutter oder ein korrodiertes Kabel schuld, nicht der Motor.',
+      'Zwei Kabel von Stromkreis 81 bringen den Strom der Batterien, zwei weitere führen ihn zurück. Die dünne Leitung, Stromkreis 14A, schaltet den Magnetschalter und kommt vom Unterspannungs-Modul.',
+    fault: 'Er klickt, dreht aber nicht: schlechter Kontakt oder schwache Batterien.',
   },
-  instruments: {
-    name: 'Instrumentenstecker',
-    what: 'Der runde Metallstecker rechts am Rädergehäuse. Von ihm führt ein Kabel zu den Instrumenten und Leuchten des Fahrers.',
+  power: {
+    name: 'Anlasser-Trennstecker',
+    what: 'Die Stecker auf dem Deck, an denen die dicken Kabel des Anlassers enden.',
     signal:
-      'Jede Sensorleitung läuft hier unverändert durch: drei Phasen für den Drehzahlmesser, vier Leitungen für die Abgasfühler, je eine für jeden anderen Messwert und eine gemeinsame Masse.',
-    fault: 'Springen alle Instrumente auf Bodenwellen, prüfen, ob der Überwurfring dieses Steckers fest sitzt.',
+      'Die Pins B und E des einen Steckers bringen Stromkreis 81, die des anderen sind Masse. Je zwei Kabel teilen sich den Strom.',
+    fault: 'Langsames Durchdrehen und ein heißer Stecker: lose oder verbrannte Kontakte.',
   },
-  vehicle: {
-    name: 'Versorgungsstecker',
-    what: 'Der runde Metallstecker links am Rädergehäuse. Er verbindet den Motor mit Batterien und Schaltern in der Wanne des Panzers.',
+  generator: {
+    name: 'Generator',
+    what: 'Der bürstenlose Generator hinten rechts, für 28 V und 650 A. Der Regler sitzt im Panzer.',
     signal:
-      'Er bringt 24 V über eine Sicherung mit 50 A und die geschalteten Leitungen für Anlasser, Heizungen und Stoppmagnet. Den Generator, der die Batterien lädt, treibt das Getriebe an.',
-    fault: 'Der Anlasser bleibt stumm und der Stoppknopf wirkungslos, aber ein laufender Motor läuft weiter.',
+      'Stromkreis 1 speist sein Feld. Die Stromkreise 533 und 534 melden dem Regler Spannung und Strom. Ein dickes Kabel führt den erzeugten Strom ab.',
+    fault: 'Die Nadel bleibt im gelben Feld. Prüfe Kabel und Regler, bevor du den Generator tauschst.',
+  },
+  transmission: {
+    name: 'Getriebe-Stecker',
+    what: 'Der Stecker, an dem der Kabelbaum des Getriebes auf den des Motors trifft.',
+    signal:
+      'Er reicht die Stromkreise 321 und 324 für Öldruck und Öltemperatur weiter, 509L für die Lampe, 486 für das hintere Heizerventil und 14 für den Leerlaufschalter.',
+    fault: 'Der Anlasser dreht im Leerlauf nicht: Sieh auch nach diesem Stecker.',
   },
 };

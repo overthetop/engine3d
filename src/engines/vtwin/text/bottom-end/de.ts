@@ -84,7 +84,7 @@ export const bottomEnd = {
     material: 'Geschmiedeter Stahl',
     what: 'Zwei Pleuel auf einem Kurbelzapfen. Das untere Ende des hinteren ist eine Gabel, und das vordere läuft zwischen ihren Zinken.',
     purpose: 'Sie leiten die Kraft der Kolben zum Kurbelzapfen. Oben trägt eine Bronzebuchse den Kolbenbolzen.',
-    note: 'Weil ein Pleuel im anderen sitzt, stehen beide Zylinder in einer Ebene. Beim V12 des Panzers hängt stattdessen ein Pleuel am anderen.',
+    note: 'Weil ein Pleuel im anderen sitzt, stehen beide Zylinder in einer Ebene. Beim V12 des Panzers sitzen die beiden Pleuel stattdessen nebeneinander.',
     wear: [
       ['Klopfen beim Gasgeben', 'Spiel am unteren Ende.'],
       ['Leises Rasseln im Leerlauf', 'eine verschlissene Buchse am Kolbenbolzen.'],

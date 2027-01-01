@@ -20,12 +20,12 @@ export function cylinderReadout<Stage extends TextKey>(
         ? stages.map((stage) => t(stage))
         : cylinders.map((i) => text.cylinderNames?.[i] ?? t('cylinder', { n: i + 1 }))),
     ],
-    read: (phase, channel, t) => {
+    read: (phase, channel, t, text) => {
       if (channel === 0) return { text: `${Math.floor(phase % cycleDeg)}°` };
       if (byStage) {
         const tone = stages[channel - 1];
         const members = cylinders.filter((i) => stageOf(phase, i) === tone);
-        return { text: members.map((i) => i + 1).join(' · ') || '–', tone };
+        return { text: members.map((i) => text.cylinderNames?.[i] ?? i + 1).join(' · ') || '–', tone };
       }
       const stage = stageOf(phase, channel - 1);
       return { text: t(stage), tone: stage };

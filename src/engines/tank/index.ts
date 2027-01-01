@@ -1,77 +1,135 @@
 import { buildHarness } from '../../modeling/harness/build';
-import { fourStroke } from '../../motion/four-stroke-motion';
 import { defineEngine } from '../define';
 import { catalog } from './catalog';
 import { dims } from './dims';
-import { block } from './parts/block';
-import { cams } from './parts/cams';
-import { caps } from './parts/caps';
-import { cooler } from './parts/cooler';
-import { covers } from './parts/covers';
-import { crank } from './parts/crank';
-import { damper } from './parts/damper';
-import { exhaust } from './parts/exhaust';
-import { filters } from './parts/filters';
-import { flywheel } from './parts/flywheel';
-import { flywheelcase } from './parts/flywheelcase';
-import { gears } from './parts/gears';
-import { heads } from './parts/heads';
-import { injectionpump } from './parts/injectionpump';
-import { injectors } from './parts/injectors';
-import { intake } from './parts/intake';
-import { liners } from './parts/liners';
-import { oilpump } from './parts/oilpump';
-import { pan } from './parts/pan';
-import { pistons } from './parts/pistons';
-import { rings } from './parts/rings';
-import { rods } from './parts/rods';
-import { starter } from './parts/starter';
-import { timingcase } from './parts/timingcase';
-import { turbos } from './parts/turbos';
-import { valves } from './parts/valves';
-import { waterpumps } from './parts/waterpumps';
+import { motion } from './motion';
+import { heaters, intakemanifolds, intaketubes, turbos } from './parts/air';
+import { cambearings, camhousings, camshafts, camsleeves } from './parts/camshafts';
+import { crankcase, mainbearings, maincaps, oilseal, tierods } from './parts/case';
+import {
+  coolerframes,
+  coolerscreens,
+  deflectors,
+  endshrouds,
+  enginecoolers,
+  topshroud,
+  transcoolers,
+} from './parts/cooling';
+import { accessorygear, adapter, crank, damper, flywheel } from './parts/crank';
+import { adjustcovers, basenuts, cylinders, draintubes, rockercovers } from './parts/cylinders';
+import { fireextinguisher, generator, generatordrive, starter, starterdrive } from './parts/electrics';
+import { dustejector, exhaustmanifolds, exhaustoutlets, exhaustpipes } from './parts/exhaust';
+import { fanclutches, fanhousings, fans, fanshafts, fantowers, fanvanes } from './parts/fans';
+import {
+  injectionpump,
+  injectiontubes,
+  injectors,
+  linkage,
+  primaryfilter,
+  pumpbase,
+  returnhoses,
+  separator,
+  supplypump,
+} from './parts/fuel';
+import { accessoryhousing, accessoryshaft, advance, camgears, quillshafts } from './parts/gears';
+import { damperhousing, fillertube, filtercover, oilfilters, oilhoses, oilvalves } from './parts/oil';
+import { pins, pistons, rings, rodbearings, rods, sprayers } from './parts/pistons';
+import { oilpump, pan, panbaffle } from './parts/sump';
+import { exhaustvalves, intakevalves, retainers, rockerarms, rockershafts, springs } from './parts/valves';
 import { createPose } from './pose';
-import { bore } from './shapes';
 import { wiring } from './wiring';
 
 export default defineEngine({
   id: 'tank',
   accent: 0xc3cf6a,
   backdrop: { inner: '#2a2d22', mid: '#1a1c16', outer: '#0c0d0a' },
-  view: [36, 20],
+  view: [40, 20],
   mmPerUnit: 200,
-  heroes: ['pistons', 'crank', 'turbos', 'gears'],
+  heroes: ['cylinders', 'crank', 'turbos', 'fans'],
   bankDeg: dims.bankDeg,
   catalog,
-  motion: fourStroke(dims, bore),
+  motion,
   parts: {
-    block,
+    crankcase,
+    maincaps,
+    tierods,
+    mainbearings,
     crank,
-    caps,
+    damper,
+    accessorygear,
+    oilseal,
+    flywheel,
+    adapter,
     rods,
+    rodbearings,
+    pins,
     pistons,
     rings,
-    liners,
-    heads,
-    valves,
-    cams,
-    covers,
-    gears,
-    timingcase,
-    damper,
-    waterpumps,
-    intake,
-    cooler,
-    injectionpump,
-    injectors,
-    turbos,
-    exhaust,
-    flywheel,
-    flywheelcase,
+    sprayers,
+    basenuts,
+    cylinders,
+    intakevalves,
+    exhaustvalves,
+    springs,
+    retainers,
+    rockerarms,
+    rockershafts,
+    rockercovers,
+    adjustcovers,
+    camshafts,
+    cambearings,
+    camsleeves,
+    draintubes,
+    camhousings,
+    camgears,
+    quillshafts,
+    accessoryshaft,
+    advance,
+    accessoryhousing,
+    fanshafts,
+    fantowers,
+    fanclutches,
+    fans,
+    fanhousings,
+    fanvanes,
+    topshroud,
+    coolerframes,
+    enginecoolers,
+    transcoolers,
+    coolerscreens,
+    deflectors,
+    endshrouds,
     pan,
+    panbaffle,
     oilpump,
-    filters,
+    damperhousing,
+    oilfilters,
+    filtercover,
+    oilvalves,
+    oilhoses,
+    fillertube,
+    supplypump,
+    primaryfilter,
+    separator,
+    injectionpump,
+    pumpbase,
+    injectiontubes,
+    injectors,
+    returnhoses,
+    linkage,
+    intakemanifolds,
+    intaketubes,
+    heaters,
+    exhaustmanifolds,
+    exhaustpipes,
+    turbos,
+    exhaustoutlets,
+    dustejector,
     starter,
+    starterdrive,
+    generator,
+    generatordrive,
+    fireextinguisher,
     harness: (p) => buildHarness(p, wiring),
   },
   wiring,

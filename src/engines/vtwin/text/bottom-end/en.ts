@@ -84,7 +84,7 @@ export const bottomEnd = {
     material: 'Forged steel',
     what: 'Two rods on one crankpin. The lower end of the rear rod is a fork, and the front one runs between its prongs.',
     purpose: 'They pass the force of the pistons to the crankpin. A bronze bushing at the top carries the piston pin.',
-    note: 'Because one rod sits inside the other, both cylinders stand in one plane. In the V12 of the tank, one rod hangs on the other instead.',
+    note: 'Because one rod sits inside the other, both cylinders stand in one plane. In the V12 of the tank, the two rods sit side by side instead.',
     wear: [
       ['Knock when you open the throttle', 'play at the lower end.'],
       ['Light rattle at idle', 'a worn bushing at the piston pin.'],

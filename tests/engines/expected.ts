@@ -55,11 +55,11 @@ export const EXPECTED: Readonly<Record<string, Expected>> = {
     running: ['FrontPower', 'RearIntake'],
   },
   tank: {
-    parts: 28,
-    devices: 14,
-    title: 'V12 Tank Diesel',
-    heroes: ['pistons', 'crank', 'turbos', 'gears'],
-    running: ['Power1 · 8 · 12', 'Exhaust2 · 4 · 9', 'Intake6 · 7 · 11', 'Compression3 · 5 · 10'],
+    parts: 81,
+    devices: 16,
+    title: 'AVDS-1790 Tank V12',
+    heroes: ['cylinders', 'crank', 'turbos', 'fans'],
+    running: ['Power1R · 2L · 6L', 'Exhaust2R · 4R · 3L', 'Intake6R · 1L · 5L', 'Compression3R · 5R · 4L'],
   },
   jet: {
     parts: 26,

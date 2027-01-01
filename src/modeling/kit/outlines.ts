@@ -5,10 +5,10 @@ import { at, faceOut, geo } from './buffer';
 import { ext, holeOf, poly } from './extrude';
 import { circle } from './hardware';
 
-/** Tight outline around circles given as x, y and radius, counterclockwise. */
-export function hull(circles: readonly Vec3[], grow = 0): Vec2[] {
+/** Tight outline around circles given as x, y and radius, counterclockwise. Small pieces need fewer steps per circle. */
+export function hull(circles: readonly Vec3[], grow = 0, steps = 64): Vec2[] {
   const points = circles
-    .flatMap(([x, y, r]) => circle(64, r + grow).map(([dx, dy]): Vec2 => [x + dx, y + dy]))
+    .flatMap(([x, y, r]) => circle(steps, r + grow).map(([dx, dy]): Vec2 => [x + dx, y + dy]))
     .toSorted((a, b) => a[0] - b[0] || a[1] - b[1]);
   const half = (list: readonly Vec2[]) => {
     const chain: Vec2[] = [];
