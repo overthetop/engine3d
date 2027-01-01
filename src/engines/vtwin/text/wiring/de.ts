@@ -36,7 +36,7 @@ export const wiring: VTwinText['wiring'] = {
     fault: 'Kleine Fehler im Gemisch, vor allem bei Kälte.',
   },
   headtemp: {
-    name: 'Zylinderkopf-Temperatursensor',
+    name: 'Kopftemperatur-Sensor',
     what: 'Ein Fühler in einem Auge des vorderen Zylinderkopfs, nahe dem Einlasskanal.',
     signal: 'Er ersetzt den Kühlmittelsensor anderer Motoren. S&S verlangt 10 bis 12 ft-lb und etwas Montagepaste.',
     fault: 'Schlechter Kaltstart oder fettes Gemisch im warmen Zustand.',
@@ -62,7 +62,7 @@ export const wiring: VTwinText['wiring'] = {
     fault: 'Der hintere Zylinder läuft zu fett oder zu mager. Suche auch nach Lecks am Flansch.',
   },
   speed: {
-    name: 'Geschwindigkeits-Sensor',
+    name: 'Tachosensor',
     what: 'Ein Hallsensor am Getriebe, über den Zähnen eines Zahnrads.',
     signal:
       'Er sendet Impulse, solange das Motorrad rollt. Das Steuergerät braucht sie, um zu wissen, wann es den Leerlauf regeln darf.',

@@ -187,9 +187,9 @@ export function caseplugs(p: Part): void {
 /** Jets that spray oil at the underside of the pistons. */
 export function oiljets(p: Part): void {
   for (const s of [1, -1]) {
-    p.add('steel', Kit.at(Kit.box(0.13, 0.05, 0.02, 0.005), s * 0.115, 1.2, 0.545, 0, 0, s * -0.4));
-    p.add('brass', Kit.tube([[s * 0.1, 1.2, 0.54], [s * 0.1, 1.2, 0.47], [s * 0.14, 1.235, 0.43]], 0.014, 8, 8)); // prettier-ignore
-    for (const dx of [-0.045, 0.045]) p.add('bolt', Kit.at(Kit.cyl(0.014, 0.012, 'z', 10), s * 0.115 + dx, 1.2 - s * dx * 0.42, 0.53)); // prettier-ignore
+    p.add('steel', Kit.at(Kit.box(0.19, 0.085, 0.025, 0.01), s * 0.115, 1.2, 0.545, 0, 0, s * -0.4));
+    p.add('brass', Kit.tube([[s * 0.1, 1.2, 0.54], [s * 0.1, 1.2, 0.46], [s * 0.14, 1.25, 0.41]], 0.022, 8, 8)); // prettier-ignore
+    for (const dx of [-0.065, 0.065]) p.add('bolt', Kit.at(Kit.cyl(0.021, 0.016, 'z', 10), s * 0.115 + dx, 1.2 - s * dx * 0.42, 0.525)); // prettier-ignore
     p.anchors.push([s * 0.1, 1.2, 0.5]);
   }
 }
