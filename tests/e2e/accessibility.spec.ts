@@ -53,7 +53,7 @@ for (const [name, width, height] of [
     await expect(view.page.locator('.layout button')).toHaveCount(EXPECTED.diesel.devices ?? 0);
     expect(await violations(view), 'layout and list').toEqual([]);
     await view.page.locator('#tabDiagram').click();
-    await view.page.locator('.diagram [data-device=rail] >> visible=true').last().click();
+    await view.page.locator('.diagram [data-device=railpressure] >> visible=true').last().click();
     expect(await violations(view), 'diagram and details').toEqual([]);
   });
 }
@@ -61,7 +61,8 @@ for (const [name, width, height] of [
 test('everything can be reached with the Tab key', async ({ open }) => {
   const { page } = await open({ width: 1500, height: 900 });
   const reached = new Set<string>();
-  for (let i = 0; i < 60; i++) {
+  // The list of parts comes first, then the rest of the page
+  for (let i = 0; i < EXPECTED.diesel.parts + 40; i++) {
     await page.keyboard.press('Tab');
     reached.add(await page.evaluate(() => document.activeElement?.id || document.activeElement?.tagName || ''));
   }

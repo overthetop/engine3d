@@ -108,14 +108,14 @@ test('a click on a sensor in 3D explains it, and a click beside it leads back', 
   const spot = await view.run((app) => {
     app.viewer.scene.updateMatrixWorld();
     const harness = app.assembly.part('harness');
-    const rail = app.assembly.engine.wiring?.devices.find(({ id }) => id === 'rail');
+    const rail = app.assembly.engine.wiring?.devices.find(({ id }) => id === 'railpressure');
     if (!harness || !rail) throw new Error('No rail pressure sensor');
     return app.viewer.project(harness, rail.spots[0].at);
   });
   await page.mouse.click(spot.x, spot.y);
   await view.idle();
-  expect(await device(view)).toBe('rail');
-  const text = await textOf(view, 'rail');
+  expect(await device(view)).toBe('railpressure');
+  const text = await textOf(view, 'railpressure');
   await expect(page.locator('#leader text')).toHaveText(text?.name ?? '-');
   await expect(page.locator('#body')).toContainText(text?.signal ?? '-');
   await page.locator('#body .back').click();
@@ -145,9 +145,11 @@ test('a sensor picked with the keyboard moves the view and its name at once', as
   const { page } = view;
   await view.run((app) => app.select('harness'));
   await view.idle();
-  await page.locator('#body [data-device=rail]').focus();
+  await page.locator('#body [data-device=railpressure]').focus();
   await page.keyboard.press('Enter');
-  await expect(page.locator('#leader text')).toHaveText((await textOf(view, 'rail'))?.name ?? '-', { timeout: 10_000 });
+  await expect(page.locator('#leader text')).toHaveText((await textOf(view, 'railpressure'))?.name ?? '-', {
+    timeout: 10_000,
+  });
 });
 
 test('the layout shows the engine in lines and the harness in color, whatever the state', async ({ open }) => {
