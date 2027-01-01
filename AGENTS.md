@@ -196,7 +196,7 @@ Each file in `parts/` exports a function `(p, moving)`:
 - `p.addHidden()` instead of `p.addGroup()` for pieces deep inside a part that is itself visible, such as vanes inside a case. Like `internal` parts, they are not drawn while the engine is closed.
 - `p.anchors` for the points that name labels attach to. Every part needs at least one.
 
-Look for a helper before you write a shape. `src/modeling/kit/` has rounded boxes, tubes, bolts, springs, gears and more. `Kit.boltAt` puts a bolt in its place, `Kit.holeOf` cuts any outline out of a shape, and `Kit.meshed` turns a gear so that its teeth fall into the gaps of the one that drives it. `src/motion/piston.ts` shapes and moves piston rings and skirts, and `crank.ts` says where a piston is. `src/modeling/chain.ts` lays a chain with real links around its wheels, `chain-guides.ts` makes its guides and tensioners, `toothed-belt.ts` does the same for a toothed belt, and `withFlow` in `src/motion/flow.ts` lets gas stream through the manifolds.
+Look for a helper before you write a shape. `src/modeling/kit/` has rounded boxes, tubes, bolts, springs, gears and more. `Kit.boltAt` puts a bolt in its place, `Kit.holeOf` cuts any outline out of a shape, and `Kit.meshed` turns a gear so that its teeth fall into the gaps of the one that drives it. `src/motion/piston.ts` shapes and moves piston rings and skirts, and `crank.ts` says where a piston is. `src/modeling/chain.ts` lays a chain with real links around its wheels, `chain-guides.ts` makes its guides and tensioners, `toothed-belt.ts` does the same for a toothed belt, `serpentine.ts` for a ribbed belt that bends both ways, and `withFlow` in `src/motion/flow.ts` lets gas stream through the manifolds.
 
 ### 5. Make it move
 
@@ -215,7 +215,7 @@ An engine with a wiring harness has the part `harness` and a `wiring.ts`; closes
 
 ### 7. Level of detail
 
-Match the existing engines. They have 19 to 27 parts, without the harness, `tsi` has 69, `audi` 81 and `m47` 84, at 350k to 450k triangles. All parts count, hidden ones too, so an engine with many cylinders needs few segments on each repeated piece. Large pieces count twice on the page, because contact shading draws them again: check `npm run bench`.
+Match the existing engines. They have 19 to 27 parts, without the harness, `tsi` has 69, `audi` 81, `bmw` 82 and `m47` 84, at 350k to 450k triangles. All parts count, hidden ones too, so an engine with many cylinders needs few segments on each repeated piece. Large pieces count twice on the page, because contact shading draws them again: check `npm run bench`.
 
 - **All main systems:** housings, rotating parts, top end, valve drive, fuel or ignition, intake, exhaust, lubrication, starting and drive.
 - **Real shapes:** pistons with ring grooves and pin bosses, rods with split caps and bolts, crank webs with counterweights, coils on springs, teeth on gears. Never a bare box or cylinder.

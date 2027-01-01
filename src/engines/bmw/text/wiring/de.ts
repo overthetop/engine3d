@@ -3,14 +3,14 @@ import type { BmwText } from '../../catalog';
 export const wiring: BmwText['wiring'] = {
   unit: {
     name: 'Motorsteuergerät',
-    what: 'Ein Steuergerät MS S54 mit 134 Kontakten und zwei Prozessoren, die jeweils mit 32 Bit arbeiten. Alle Signalleitungen enden an seinen Steckern.',
+    what: 'Ein Steuergerät vom Typ MS S54 mit zwei Prozessoren, die jeweils mit 32 Bit arbeiten. Alle Signalleitungen enden an seinen Steckern.',
     signal:
       'Ein Prozessor kümmert sich um Luft, Drosselklappen und Zündung. Der andere regelt Gemisch und Abgas und achtet auf Aussetzer. Beide nutzen dieselben Signale, bis 8.000 U/min.',
     fault: 'Der Motor springt nicht an oder läuft mit Ersatzwerten und weniger Leistung.',
   },
   crank: {
     name: 'Kurbelwellen-Sensor',
-    what: 'Eine Spule mit Magnet hinten am Block. Sie blickt auf ein Stahlrad mit Platz für 60 Zähne, von denen zwei fehlen.',
+    what: 'Eine Spule mit Magnet hinten am Block. Sie blickt auf ein Stahlrad am letzten Gegengewicht mit Platz für 60 Zähne, von denen zwei fehlen.',
     signal:
       'Jeder der 58 Zähne erzeugt eine Welle Wechselspannung. Die Lücke verrät dem Steuergerät, wo Kolben 1 steht.',
     fault: 'Ohne dieses Signal gibt es weder Funken noch Kraftstoff. Der Anlasser dreht, aber nichts passiert.',
@@ -64,7 +64,7 @@ export const wiring: BmwText['wiring'] = {
     signal:
       'Klopfen lässt den Block mit mehreren Tausend Schwingungen pro Sekunde klingen, und die Keramik macht daraus eine winzige Spannung. Das Steuergerät zündet diesen Zylinder dann später.',
     fault:
-      'Weniger Leistung, denn die Zündung bleibt vorsorglich spät. Die Schraube muss mit genau 20 Nm angezogen sein.',
+      'Weniger Leistung, denn die Zündung bleibt vorsorglich spät. Ein Sensor, der locker oder auf Schmutz sitzt, hört nichts.',
   },
   lambda: {
     name: 'Lambdasonden vor den Katalysatoren',
@@ -96,7 +96,7 @@ export const wiring: BmwText['wiring'] = {
   },
   vanos: {
     name: 'VANOS-Magnetventile',
-    what: 'Vier Ventile oben auf der VANOS-Einheit, zwei je Nockenwelle. Eines verstellt sie nach früh, das andere nach spät.',
+    what: 'Vier Ventile in einem Block an der Vorderkante der VANOS-Einheit, zwei je Nockenwelle. Eines lässt Öl ein, das andere lässt es ab.',
     signal:
       'Das Steuergerät taktet den Strom viele Male pro Sekunde. Die Ventile lassen Öl mit 100 bar auf die eine oder andere Seite eines Kolbens.',
     fault:
@@ -104,14 +104,14 @@ export const wiring: BmwText['wiring'] = {
   },
   throttle: {
     name: 'Drosselklappen-Motor',
-    what: 'Ein Elektromotor mit Getriebe zwischen Zylinder 3 und 4. Er dreht die Welle aller sechs Drosselklappen.',
+    what: 'Ein Elektromotor mit Getriebe unter den Zylindern 4 und 5. Er dreht die Welle aller sechs Drosselklappen.',
     signal:
       'Zwei Leitungen treiben ihn in beide Richtungen, drei weitere melden seinen Winkel. Er öffnet die Klappen in etwa 0,11 s vollständig.',
     fault: 'Warnleuchte und weniger Leistung, meist durch verschlissene Kunststoffzahnräder.',
   },
   idle: {
     name: 'Leerlauf-Steller',
-    what: 'Ein Drehventil hinten unter den Drosselklappen. Es führt Luft durch ein eigenes Rohr an ihnen vorbei.',
+    what: 'Ein Drehventil unter den Drosselklappen der Zylinder 2 und 3. Es führt Luft durch ein eigenes Rohr an ihnen vorbei.',
     signal:
       'Zwei Wicklungen ziehen einen Drehschieber in entgegengesetzte Richtungen. Das Verhältnis ihrer Pulse bestimmt die Öffnung und damit eine Leerlaufdrehzahl um 900 U/min.',
     fault: 'Der Motor geht an der Ampel aus oder dreht im Leerlauf zu hoch. Reinigen hilft oft.',

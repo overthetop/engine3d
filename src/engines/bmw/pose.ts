@@ -18,8 +18,9 @@ export const SPRING = { y: 0.5, length: 0.44 };
 /** Sets every moving piece. Nothing is allocated per frame. */
 export function createPose(moving: BmwMoving): Pose {
   const m = new Matrix4();
-  const { piston, rods, rings, valves, timingChain, pumpChain } = moving;
-  const instances = [piston, rods, rings.compression, rings.oil, ...Object.values(valves)]; // prettier-ignore
+  const { piston, pins, rods, rodShells, rings, intakeValves, exhaustValves, springs, fingers, shims } = moving;
+  const { timingChain, pumpChain } = moving;
+  const instances = [piston, pins, rods, rodShells, rings.compression, rings.oil, intakeValves, exhaustValves, springs, fingers, shims]; // prettier-ignore
   const frames = dims.bores.map((_, i) => bore(i));
   const seats = SIDES.map((side) => dims.bores.map((z) => [-1, 1].map((s) => valveFrame(side, z + s * rowOf(side).z))));
 
@@ -29,11 +30,12 @@ export function createPose(moving: BmwMoving): Pose {
     for (const [s, frame] of seats[row][cylinder].entries()) {
       const i = cylinder * 2 + s;
       const j = i + row * dims.bores.length * 2;
-      (intake ? valves.intake : valves.exhaust).setMatrixAt(i, m.makeTranslation(0, -lift, 0).premultiply(frame));
+      (intake ? intakeValves : exhaustValves).setMatrixAt(i, m.makeTranslation(0, -lift, 0).premultiply(frame));
+      shims.setMatrixAt(j, m);
       m.makeScale(1, (SPRING.length - lift) / SPRING.length, 1).setPosition(0, SPRING.y, 0);
-      valves.spring.setMatrixAt(j, m.premultiply(frame));
+      springs.setMatrixAt(j, m.premultiply(frame));
       m.makeRotationZ(-fingerTurn(lift)).setPosition(FINGER.pivot[0], FINGER.pivot[1], 0);
-      valves.finger.setMatrixAt(j, m.premultiply(frame));
+      fingers.setMatrixAt(j, m.premultiply(frame));
     }
   };
 
@@ -41,7 +43,9 @@ export function createPose(moving: BmwMoving): Pose {
     const { x, y, pin, tilt } = crankAt(dims, phase, i);
     const z = dims.bores[i];
     piston.setMatrixAt(i, m.makeTranslation(0, pin, z));
+    pins.setMatrixAt(i, m);
     rods.setMatrixAt(i, m.makeRotationZ(tilt).setPosition(x, y, z));
+    rodShells.setMatrixAt(i, m);
     poseRings(rings, i, frames[i], pin, RING_HEIGHTS, explode, 0.2);
     poseValves(phase, 0, i);
     poseValves(phase, 1, i);
@@ -49,11 +53,7 @@ export function createPose(moving: BmwMoving): Pose {
 
   return (phase, explode) => {
     const turn = -phase * RAD;
-    moving.crank.rotation.z = moving.flywheel.rotation.z = turn;
-    for (const cam of moving.cams) cam.rotation.z = turn / 2;
-    for (const { spin, ratio } of moving.timingWheels) spin.rotation.z = turn * ratio;
-    for (const { spin, ratio } of moving.accessory) spin.rotation.z = turn * ratio;
-    for (const wheel of moving.pumpWheels) wheel.rotation.z = turn;
+    for (const { spin, ratio } of moving.wheels) spin.rotation.z = turn * ratio;
     poseChain(timingChain, TIMING.loop, TIMING.z, (phase / 360) * CRANK_TEETH);
     poseChain(pumpChain, PUMP_DRIVE.loop, PUMP_DRIVE.z, (phase / 360) * PUMP_TEETH);
     moving.liners.position.y = 0.2 * explode;

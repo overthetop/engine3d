@@ -28,10 +28,11 @@ export const dims = {
   intake: { x: 0.18, z: 0.182, r: 0.175 } satisfies ValveRow,
   exhaust: { x: 0.2, z: 0.165, r: 0.1525 } satisfies ValveRow,
   valveLift: 0.12,
-  evoDeg: 118,
-  evcDeg: 382,
-  ivoDeg: 338,
-  ivcDeg: 602,
+  /** Both camshafts hold their valves open for 260° of the crankshaft. VANOS shifts them; here both stand at 110°. */
+  evoDeg: 120,
+  evcDeg: 380,
+  ivoDeg: 340,
+  ivcDeg: 600,
 } satisfies FourStrokeDims & Record<string, unknown>;
 
 /**

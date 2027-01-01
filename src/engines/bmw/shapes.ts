@@ -16,10 +16,14 @@ export const SLOPE = Math.tan(TILT);
 
 /** Half the length of block and head. */
 export const HALF = 2.93;
+/** Front of the timing case, and of the head's chamber for the chain above it. */
+export const CASE_Z = 3.35;
 /** Outer half width of the head's upper part and of the cover. */
 export const HEAD_W = 0.8;
 /** Joint of head and valve cover. */
 export const COVER_Y = 3.42;
+/** Distance of the head bolts from the middle. */
+export const BOLT_X = 0.36;
 /** Floor of the space around the camshafts. */
 export const FLOOR_Y = 2.66;
 

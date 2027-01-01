@@ -1,6 +1,6 @@
 /* A ribbed belt that also runs around rollers with its smooth back. */
-import * as Kit from '../../modeling/kit';
-import type { Vec2 } from '../../types';
+import * as Kit from './kit';
+import type { Vec2 } from '../types';
 
 /** "back" marks a roller outside of the loop, which presses on the back of the belt. */
 export interface BeltWheel {

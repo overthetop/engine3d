@@ -162,6 +162,7 @@
 .takeOff .tool {
   background: var(--panel-2);
   text-align: start;
+  white-space: normal; /* long names on a small phone */
 }
 @media (hover: hover) {
   .takeOff .tool:hover {

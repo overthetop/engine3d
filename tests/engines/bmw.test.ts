@@ -1,5 +1,5 @@
 /* Sampled over the 720° cycle. Lengths in units of 100 mm, stated here on purpose. */
-import { InstancedMesh, Mesh, Vector3 } from 'three';
+import { Box3, InstancedMesh, Mesh, Vector3 } from 'three';
 import { expect, it } from 'vitest';
 import bmw from '../../src/engines/bmw';
 import { build, copies, cornersOf, fromAxis, madeOf, matrixAt, movingGroups, peaks } from './measure';
@@ -15,11 +15,20 @@ const PAD = { x: 0.225, y: -0.11, r: 0.18 };
 const APART = [0.182, 0.165];
 const PITCH = 0.08;
 const ROLLER = 0.3 * PITCH;
+/** Plane of each row of rollers, and the parts that hold its wheels. */
+const CHAINS = [
+  { chain: 'timingchain', z: 3.095, wheels: ['crankwheel', 'camwheels'] },
+  { chain: 'timingchain', z: 3.165, wheels: ['crankwheel', 'camwheels'] },
+  { chain: 'pumpchain', z: 2.985, wheels: ['crankwheel', 'oilpump'] },
+];
 
 const assembly = build(bmw);
 const [pistons] = copies(assembly, 'pistons');
 const [rods] = copies(assembly, 'rods');
-const [intake, exhaust, , fingers] = copies(assembly, 'valves');
+const [intake] = copies(assembly, 'intakevalves');
+const [exhaust] = copies(assembly, 'exhaustvalves');
+const [fingers] = copies(assembly, 'fingers');
+const [shims] = copies(assembly, 'shims');
 const pinHeight = (cylinder: number) => matrixAt(pistons, cylinder).elements[13];
 const every = (step: number, check: (phase: number) => void) => {
   for (let phase = 0; phase < 720; phase += step) {
@@ -101,7 +110,7 @@ it('the pistons reach the top in pairs, a third of a turn apart', () => {
 });
 
 it('every lobe touches the pad of its finger, and opens the valve by 12 mm', () => {
-  const lobes = madeOf(assembly, 'cams', 'lobe');
+  const lobes = ['intakecam', 'exhaustcam'].flatMap((id) => madeOf(assembly, id, 'lobe'));
   const outline = lobes.map((lobe, row) =>
     BORES.map((z) => {
       const ring = pointsOf(lobe).filter((p) => Math.abs(p.z - z - APART[row]) < 0.0555 && Math.hypot(p.x, p.y) > 0.1);
@@ -137,14 +146,27 @@ it('every lobe touches the pad of its finger, and opens the valve by 12 mm', () 
   }
 });
 
+it('the valves are open for 260° of the crankshaft, and a shim stays on every tip', () => {
+  for (const [row, valves] of [intake, exhaust].entries()) {
+    const rest = Math.max(...[0, 240, 480].map((phase) => (assembly.pose(phase, 0), matrixAt(valves, 0).elements[13])));
+    let open = 0;
+    every(1, () => {
+      const { elements } = matrixAt(valves, 0);
+      if (elements[13] < rest - 1e-6) open++;
+      expect(matrixAt(shims, row * 12).elements).toEqual(elements);
+    });
+    expect(Math.abs(open - 260)).toBeLessThan(3);
+  }
+});
+
 it('the rollers of both chains sit in the gaps of their wheels, and the camshafts turn at half speed', () => {
-  const [crank, inlet, outlet] = movingGroups(assembly, 'chain');
   assembly.pose(360, 0);
-  const whole = [crank, inlet, outlet].map(({ rotation }) => rotation.z);
-  expect(whole[1] / whole[0]).toBeCloseTo(0.5, 6);
-  expect(whole[2] / whole[0]).toBeCloseTo(0.5, 6);
-  for (const part of ['chain', 'oilpump']) {
-    const [inner, outer] = copies(assembly, part);
+  const turn = (part: string, group = 0) => movingGroups(assembly, part)[group].rotation.z;
+  const half = [turn('camwheels', 0), turn('camwheels', 1), ...['intakecam', 'exhaustcam', 'vanosshafts', 'sensorwheels'].map((part) => turn(part))]; // prettier-ignore
+  for (const angle of half) expect(angle / turn('crank')).toBeCloseTo(0.5, 6);
+  for (const part of ['crankwheel', 'oilpump', 'damper']) expect(turn(part)).toBeCloseTo(turn('crank'), 6);
+  CHAINS.forEach(({ chain, z, wheels }) => {
+    const [inner, outer] = copies(assembly, chain);
     for (const phase of [0, 7, 100, 333]) {
       assembly.pose(phase, 0);
       const joints = Array.from({ length: inner.count * 2 }, (_, i) =>
@@ -153,17 +175,85 @@ it('the rollers of both chains sit in the gaps of their wheels, and the camshaft
       joints.forEach((joint, i) =>
         expect(Math.abs(joint.distanceTo(joints[(i + 1) % joints.length]) - PITCH)).toBeLessThan(0.002),
       );
-      const wheels = movingGroups(assembly, part).flatMap((group) =>
-        group.children.filter((child) => child instanceof Mesh),
-      );
-      const teeth = wheels.flatMap((mesh) => {
+      const teeth = wheels.flatMap(movingPoints).filter((p) => Math.abs(p.z - z) < 0.012);
+      const near = joints.map((joint) => Math.sqrt(teeth.reduce((best, { x, y }) => Math.min(best, (x - joint.x) ** 2 + (y - joint.y) ** 2), Infinity))); // prettier-ignore
+      expect(Math.min(...near), `${chain} at ${phase}°`).toBeGreaterThan(ROLLER - 0.002);
+      expect(Math.min(...near), `${chain} at ${phase}°`).toBeLessThan(ROLLER + 0.004);
+    }
+  });
+});
+
+/** Every corner of the turning pieces of a part, as it is posed now. */
+function movingPoints(part: string): Vector3[] {
+  return movingGroups(assembly, part).flatMap((group) =>
+    group.children
+      .filter((child) => child instanceof Mesh)
+      .flatMap((mesh) => {
         mesh.updateWorldMatrix(true, false);
         return pointsOf(mesh).map((p) => p.applyMatrix4(mesh.matrixWorld));
-      });
-      const near = joints.map((joint) => Math.sqrt(teeth.reduce((best, { x, y }) => Math.min(best, (x - joint.x) ** 2 + (y - joint.y) ** 2), Infinity))); // prettier-ignore
-      expect(Math.min(...near), `${part} at ${phase}°`).toBeGreaterThan(ROLLER - 0.002);
+      }),
+  );
+}
+
+it('the oil jets clear the turning crankshaft, the rods and the pistons at the bottom', () => {
+  const jets = cornersOf(assembly, 'jets');
+  const reach = most(movingPoints('crank'), (p) => fromAxis(p));
+  expect(-most(jets, (p) => -fromAxis(p))).toBeGreaterThan(reach + 0.01);
+  const near = jets.filter(({ z }) => Math.abs(z - BORES[0]) < 0.42);
+  const around = new Box3().setFromPoints(near).expandByScalar(0.05);
+  const corner = new Vector3();
+  let gap = Infinity;
+  every(20, () => {
+    for (const mesh of [pistons, rods]) {
+      const place = matrixAt(mesh, 0);
+      for (const point of pointsOf(mesh)) {
+        if (!around.containsPoint(corner.copy(point).applyMatrix4(place))) continue;
+        for (const jet of near) gap = Math.min(gap, corner.distanceToSquared(jet));
+      }
     }
+  });
+  expect(Math.sqrt(gap)).toBeGreaterThan(0.012);
+});
+
+it('crankshaft and rods clear the pipes in the oil pan', () => {
+  const foot = pointsOf(rods).filter((p) => p.y < 0.4);
+  let reach = most(movingPoints('crank'), (p) => fromAxis(p));
+  const corner = new Vector3();
+  every(15, () => {
+    const place = matrixAt(rods, 0);
+    for (const p of foot) reach = Math.max(reach, fromAxis(corner.copy(p).applyMatrix4(place)));
+  });
+  for (const part of ['oilpipes', 'pan', 'pancover'])
+    expect(-most(cornersOf(assembly, part), (p) => -fromAxis(p)), part).toBeGreaterThan(reach);
+});
+
+it('both belts are as long as those in the parts catalog, 1,460 and 829 mm', () => {
+  for (const [part, length] of [
+    ['ribbedbelt', 14.6],
+    ['acbelt', 8.29],
+  ] as const) {
+    // Half of the area of both flat faces, divided by the thickness, is the length along the middle
+    const [mesh] = assembly.part(part)?.meshes ?? [];
+    const points = pointsOf(mesh as Mesh);
+    const [a, b, c] = [new Vector3(), new Vector3(), new Vector3()];
+    let area = 0;
+    for (let i = 0; i < points.length; i += 3) {
+      const cross = b.subVectors(points[i + 1], points[i]).cross(c.subVectors(points[i + 2], points[i]));
+      if (Math.abs(a.copy(cross).normalize().z) > 0.99) area += cross.length() / 2;
+    }
+    expect(Math.abs(area / 2 / 0.036 - length), part).toBeLessThan(0.03);
   }
+});
+
+it('the chain rails and the belts stay off everything that turns beside them', () => {
+  // The slack side of the chain is on the exhaust side, and so are both tension rails and the tensioner
+  for (const [part, side] of [
+    ['guiderail', 1],
+    ['tensionrails', -1],
+    ['tensioner', -1],
+  ] as const)
+    for (const { x } of cornersOf(assembly, part)) expect(x * side, part).toBeGreaterThan(0.1);
+  expect(-most(cornersOf(assembly, 'timingcase'), (p) => p.y)).toBeCloseTo(-2.135, 3);
 });
 
 it('shows gas in the pipes of the cylinder that breathes, only in X-ray and only while it runs', () => {
