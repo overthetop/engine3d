@@ -3,32 +3,33 @@ import { defineEngine } from '../define';
 import { catalog } from './catalog';
 import { motion } from './motion';
 import { baffle } from './parts/baffle';
-import { bearings } from './parts/bearings';
-import { busbars } from './parts/busbars';
+import { groundring, innerbearing, pinionbearing, rearbearing } from './parts/bearings';
+import { busbars, phaselugs } from './parts/busbars';
 import { capacitor } from './parts/capacitor';
-import { connectors } from './parts/connectors';
-import { controlboard } from './parts/controlboard';
-import { coolant } from './parts/coolant';
-import { countershaft } from './parts/countershaft';
-import { differential } from './parts/differential';
-import { endcover } from './parts/endcover';
-import { gearcase } from './parts/gearcase';
-import { gearcover } from './parts/gearcover';
-import { heatexchanger } from './parts/heatexchanger';
-import { invertercase } from './parts/invertercase';
-import { invertercover } from './parts/invertercover';
+import { dcheader, hvcable, signalplug } from './parts/connectors';
+import { bleeder, controlboard, gappad, pyrofuse } from './parts/controlboard';
+import { couplings, inlethose, linkhose, outlethose } from './parts/coolant';
+import { bigwheel, counterbearings, countershaft } from './parts/countershaft';
+import { diffbearings, differential, finalwheel, pinions, sidegears, wheelbolts } from './parts/differential';
+import { endbolts, endcover, endseal, rightbushing, sensorlid } from './parts/endcover';
+import { axleseals, casesealant, gearcase, rearbushing } from './parts/gearcase';
+import { casebolts, gearcover } from './parts/gearcover';
+import { coolerseals, heatexchanger } from './parts/heatexchanger';
+import { coolantplate, inverterbolts, invertercase, inverterseal } from './parts/inverter';
+import { leftmount, mountbolts } from './parts/leftmount';
 import { magnets } from './parts/magnets';
-import { motorcase } from './parts/motorcase';
-import { oilpump } from './parts/oilpump';
+import { motorbolts, motorcase } from './parts/motorcase';
+import { breather, fillplug, groundstrap, oilfilter, oilpump, pumpseals } from './parts/oil';
 import { oilrings } from './parts/oilrings';
-import { outputs } from './parts/outputs';
-import { phasebars } from './parts/phasebars';
-import { resolver } from './parts/resolver';
+import { circlips, leftshaft, rightshaft } from './parts/outputs';
+import { currentsensors, phasebars } from './parts/phasebars';
+import { phasebolts, phasecover, phaseseals } from './parts/phasecover';
+import { resolver, resolverplug, senderwheel } from './parts/resolver';
 import { rotor } from './parts/rotor';
-import { shaft } from './parts/shaft';
+import { endplates, shaft } from './parts/shaft';
 import { sicmodules } from './parts/sicmodules';
 import { stator } from './parts/stator';
-import { windings } from './parts/windings';
+import { leads, liners, windings, windingsensor } from './parts/windings';
 import { createPose } from './pose';
 import { wiring } from './wiring';
 
@@ -42,32 +43,82 @@ export default defineEngine({
   motion,
   parts: {
     gearcase,
+    casesealant,
+    gearcover,
+    casebolts,
+    axleseals,
+    baffle,
+    breather,
+    fillplug,
+    oilfilter,
+    oilpump,
+    pumpseals,
+    heatexchanger,
+    coolerseals,
     motorcase,
+    motorbolts,
     endcover,
+    endseal,
+    endbolts,
+    leftmount,
+    mountbolts,
+    rearbushing,
+    rightbushing,
+    groundstrap,
+    couplings,
+    inlethose,
+    linkhose,
+    outlethose,
     stator,
+    liners,
     windings,
+    leads,
+    windingsensor,
     oilrings,
     rotor,
     magnets,
+    endplates,
     shaft,
-    bearings,
-    resolver,
-    gearcover,
+    innerbearing,
+    rearbearing,
+    pinionbearing,
+    groundring,
+    senderwheel,
+    bigwheel,
     countershaft,
+    counterbearings,
+    finalwheel,
+    wheelbolts,
     differential,
-    baffle,
-    outputs,
-    oilpump,
-    heatexchanger,
+    sidegears,
+    pinions,
+    diffbearings,
+    leftshaft,
+    rightshaft,
+    circlips,
+    sensorlid,
+    resolver,
+    resolverplug,
+    phasecover,
+    phaseseals,
+    phasebolts,
     phasebars,
     invertercase,
+    inverterbolts,
+    inverterseal,
+    coolantplate,
     sicmodules,
     busbars,
+    phaselugs,
+    currentsensors,
     capacitor,
     controlboard,
-    invertercover,
-    connectors,
-    coolant,
+    bleeder,
+    gappad,
+    pyrofuse,
+    dcheader,
+    hvcable,
+    signalplug,
     harness: (p) => buildHarness(p, wiring),
   },
   wiring,

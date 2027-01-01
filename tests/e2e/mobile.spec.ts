@@ -50,6 +50,8 @@ class Finger {
 
 for (const language of Object.keys(LANGUAGES)) {
   test(`${language}: every engine fits every phone and tablet, for fingers too`, { tag }, async ({ open }) => {
+    // Every engine on nine screens. The slowest machines of CI need about 20 seconds for each.
+    test.setTimeout(Object.keys(EXPECTED).length * 30_000);
     const view = await open({ query: `ao=0&lang=${language}`, width: 390, height: 844, touch: true });
     const { page } = view;
     const faults: string[] = [];

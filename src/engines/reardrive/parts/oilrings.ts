@@ -1,6 +1,7 @@
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import { dims } from '../dims';
+import { brick } from '../layout';
 
 const { stackZ } = dims;
 const NOZZLES = 18;
@@ -28,9 +29,9 @@ export function oilrings(p: Part): void {
     for (let i = 0; i < NOZZLES; i++) {
       const a = ((i + 0.5) / NOZZLES) * Math.PI * 2;
       const place = (g: ReturnType<typeof Kit.box>) => g.rotateZ(a);
-      p.add('nylon', place(Kit.at(Kit.box(0.02, 0.09, 0.09, 0), 1.09, 0, side * (stackZ + 0.15))));
+      p.add('nylon', place(Kit.at(brick(0.02, 0.09, 0.09), 1.09, 0, side * (stackZ + 0.15))));
       p.add('dark', place(Kit.at(Kit.cyl(0.013, 0.006, 'x', 10, 0), 1.0785, 0, side * (stackZ + 0.15))));
-      p.add('nylon', place(Kit.at(Kit.box(0.012, 0.025, 0.2, 0), 1.128, 0.12, side * (stackZ + 0.13))));
+      p.add('nylon', place(Kit.at(brick(0.012, 0.025, 0.2), 1.128, 0.12, side * (stackZ + 0.13))));
     }
     p.add('rubber', Kit.at(Kit.torus(1.105, 0.01, 'z', 80, 6), 0, 0, side * (stackZ + 0.003)));
   }

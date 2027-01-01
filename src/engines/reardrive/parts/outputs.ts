@@ -1,24 +1,41 @@
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
-import type { Vec2 } from '../../../types';
+import type { Vec2, Vec3 } from '../../../types';
 import { dims } from '../dims';
-import type { RearDriveMoving } from '../moving';
+import { type RearDriveMoving, turnWith } from '../moving';
 
 const { axle, diffZ } = dims;
 /** Folds of a rubber boot. */
 const FOLDS = 5;
 
-/** The inner ends of both half shafts: splined stubs, joints under rubber boots, and the bars to the wheels. */
-export function outputs(p: Part, moving: RearDriveMoving): void {
-  moving.outputs = p.addGroup(...axle);
+/** Inner end of the half shaft to the right wheel, past the motor. */
+export function rightshaft(p: Part, moving: RearDriveMoving): void {
   halfShaft(p, moving, -0.98, 1.05, 1);
+  p.anchors.push([axle[0], axle[1] + 0.2, 0.6]);
+}
+
+/** Inner end of the half shaft to the left wheel. */
+export function leftshaft(p: Part, moving: RearDriveMoving): void {
   halfShaft(p, moving, -2.56, -4.25, -1);
-  p.anchors.push([axle[0], axle[1] + 0.2, 0.6], [axle[0], axle[1] + 0.4, -2.8]);
+  p.anchors.push([axle[0], axle[1] + 0.4, -2.8]);
+}
+
+/** Open rings that snap into the side gears and hold the half shafts in. */
+export function circlips(p: Part, moving: RearDriveMoving): void {
+  const group = turnWith(moving, 'axle', p.addGroup(...axle));
+  for (const z of [diffZ + 0.19, diffZ - 0.19]) {
+    const arc = Array.from({ length: 25 }, (_, i): Vec3 => {
+      const a = -Math.PI / 2 + 0.35 + (i / 24) * (Math.PI * 2 - 0.7);
+      return [Math.cos(a) * 0.127, Math.sin(a) * 0.127, z];
+    });
+    p.mesh('steel', [Kit.tube(arc, 0.008, 48, 6)], group);
+  }
+  p.anchors.push([axle[0], axle[1] + 0.13, diffZ + 0.19]);
 }
 
 /** "from" is the back of the joint, and "end" is where the bar is cut. */
 function halfShaft(p: Part, moving: RearDriveMoving, from: number, end: number, side: 1 | -1): void {
-  const group = moving.outputs;
+  const group = turnWith(moving, 'axle', p.addGroup(...axle));
   const place = (points: readonly Vec2[], seg = 48) =>
     Kit.at(Kit.lathe(points, seg, 'z'), 0, 0, from, side > 0 ? 0 : Math.PI);
   const inside = Math.abs(from - diffZ) - 0.15;

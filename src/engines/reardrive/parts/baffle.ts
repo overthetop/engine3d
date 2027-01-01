@@ -3,6 +3,7 @@ import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import type { Vec3 } from '../../../types';
 import { dims } from '../dims';
+import { brick } from '../layout';
 
 const { axle, gearZ, gears } = dims;
 /** The shroud leaves a gap where the counter shaft's gear meets the final gear. */
@@ -26,14 +27,14 @@ export function baffle(p: Part): void {
   for (let a = FROM + 0.12; a < TO; a += 0.22) {
     p.add(
       'nylon',
-      Kit.at(Kit.box(0.24, 0.014, 0.03, 0.003), 0.9, 0, z0 - 0.018)
+      Kit.at(brick(0.24, 0.014, 0.03), 0.9, 0, z0 - 0.018)
         .rotateZ(a)
         .translate(...axle, 0),
     );
-    p.add('nylon', Kit.at(Kit.box(0.018, 0.014, 0.42, 0.003), INNER + 0.03, 0, gearZ[1]).rotateZ(a).translate(...axle, 0)); // prettier-ignore
+    p.add('nylon', Kit.at(brick(0.018, 0.014, 0.42), INNER + 0.03, 0, gearZ[1]).rotateZ(a).translate(...axle, 0)); // prettier-ignore
     p.add(
       'dark',
-      Kit.at(Kit.box(0.1, 0.03, 0.004, 0), 0.97, 0, z0 - 0.0125)
+      Kit.at(brick(0.1, 0.03, 0.004), 0.97, 0, z0 - 0.0125)
         .rotateZ(a + 0.11)
         .translate(...axle, 0),
     );

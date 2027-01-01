@@ -3,7 +3,7 @@ import type { RearDriveText } from '../../catalog';
 export const wiring: RearDriveText['wiring'] = {
   unit: {
     name: 'Wechselrichter-Steuerung',
-    what: 'Die Steuerplatine unter dem Deckel des Wechselrichters. Leitungen von außen erreichen sie über den schwarzen Stecker oben, gezeichnet als X1 und X2. Hochvolt endet an Schrauben, gezeichnet als X3.',
+    what: 'Die Steuerplatine im Wechselrichter, den Zahnrädern zugewandt. Leitungen von außen erreichen sie über den schwarzen Stecker oben, gezeichnet als X1 und X2. Hochvolt endet an Schrauben, gezeichnet als X3.',
     signal:
       'Sie vergleicht den Fahrerwunsch mit Rotorwinkel und Strömen und stellt die Pulse der sechs Modulgruppen etwa 10.000-mal pro Sekunde neu ein.',
     fault:
@@ -33,7 +33,7 @@ export const wiring: RearDriveText['wiring'] = {
   },
   coolant: {
     name: 'Kühlmittel-Temperatur-Sensor',
-    what: 'Ein Messingfühler in der Seitenwand des Wechselrichters, zwischen seinen beiden Schläuchen.',
+    what: 'Ein Messingfühler in der Seitenwand des Wechselrichters, unter dem Zulaufschlauch.',
     signal:
       'Sein Widerstand sinkt beim Erwärmen: etwa 2.500 Ω bei 20 °C und 500 Ω bei 65 °C. Das Auto regelt Kühlmittelpumpe und Lüfter nach diesem Wert.',
     fault: 'Lüfter und Pumpe laufen ständig, und die Leistung wird womöglich vorsorglich begrenzt.',

@@ -3,7 +3,7 @@ import type { RearDriveText } from '../../catalog';
 export const wiring: RearDriveText['wiring'] = {
   unit: {
     name: 'Inverter control',
-    what: 'The control board under the inverter lid. Outside wires reach it through the black plug on top, drawn as X1 and X2. High voltage ends on screws, drawn as X3.',
+    what: 'The control board inside the inverter, facing the gears. Outside wires reach it through the black plug on top, drawn as X1 and X2. High voltage ends on screws, drawn as X3.',
     signal:
       'It compares the wish of the driver with rotor angle and currents, and sets the pulses of the six groups of modules anew about 10,000 times a second.',
     fault: 'The drive does not switch on, or runs with reduced power. Other systems of the car keep working.',
@@ -31,7 +31,7 @@ export const wiring: RearDriveText['wiring'] = {
   },
   coolant: {
     name: 'Coolant temperature sensor',
-    what: 'A brass probe in the side wall of the inverter, between its two hoses.',
+    what: 'A brass probe in the side wall of the inverter, below the inlet hose.',
     signal:
       'Its resistance falls as it warms: about 2,500 Ω at 20 °C and 500 Ω at 65 °C. The car sets coolant pump and radiator fan by this value.',
     fault: 'Fan and pump run all the time, and power may be limited as a precaution.',

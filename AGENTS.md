@@ -215,7 +215,7 @@ An engine with a wiring harness has the part `harness` and a `wiring.ts`; closes
 
 ### 7. Level of detail
 
-Match the existing engines. They have 19 to 27 parts, without the harness, `tsi` has 69, `electric` 70, `vtwin` 79, `tank` 80, `audi` 81, `bmw` and `diesel` 82, `jet` 83, `m47` and `ship` 84, and `submarine` 90, at 350k to 450k triangles. All parts count, hidden ones too, so an engine with many cylinders needs few segments on each repeated piece. Large pieces count twice on the page, because contact shading draws them again: check `npm run bench`.
+Match the existing engines. Without the harness, `tsi` has 69 parts, `electric` 70, `reardrive` 77, `vtwin` 79, `tank` 80, `audi` 81, `bmw` and `diesel` 82, `jet` 83, `m47` and `ship` 84, and `submarine` 90, at 350k to 450k triangles. All parts count, hidden ones too, so an engine with many cylinders needs few segments on each repeated piece. Large pieces count twice on the page, because contact shading draws them again: check `npm run bench`.
 
 - **All main systems:** housings, rotating parts, top end, valve drive, fuel or ignition, intake, exhaust, lubrication, starting and drive.
 - **Real shapes:** pistons with ring grooves and pin bosses, rods with split caps and bolts, crank webs with counterweights, coils on springs, teeth on gears. Never a bare box or cylinder.
@@ -231,8 +231,8 @@ Match the existing engines. They have 19 to 27 parts, without the harness, `tsi`
 
 | State                | Draw calls            | Triangles |
 | -------------------- | --------------------- | --------- |
-| At rest              | ≤ 160 (today 45–141)  | ≤ 450k    |
-| Moving, with shadows | ≤ 260 (today 118–260) | –         |
+| At rest              | ≤ 160 (today 55–141)  | ≤ 450k    |
+| Moving, with shadows | ≤ 260 (today 147–260) | –         |
 
 If you exceed it, merge more and cut hidden detail. Do not raise the limit.
 

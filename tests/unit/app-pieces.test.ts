@@ -6,6 +6,9 @@ import { I18n } from '../../src/i18n/i18n';
 import { errorText, hideCover, showDiagnostic } from '../../src/ui/diagnostic';
 import { byId, make } from '../../src/ui/dom';
 import { placeLeader } from '../../src/ui/leader';
+import { repairSection } from '../../src/ui/repair';
+import type { UiContext } from '../../src/ui/types';
+import engine, { text } from '../fixtures/motor';
 import { motor } from '../fixtures/motor/entry';
 
 describe('EngineLibrary', () => {
@@ -24,6 +27,24 @@ describe('EngineLibrary', () => {
     const library = new EngineLibrary([motor, { ...motor, id: 'other' }], new I18n([motor], 'en'));
     expect([library.after('motor'), library.after('other')]).toEqual(['other', 'motor']);
     await expect(library.load('boat')).rejects.toThrow('Unknown engine');
+  });
+});
+
+describe('repairSection', () => {
+  const context = { i18n: new I18n([motor], 'en'), commands: { select: vi.fn() } } as unknown as UiContext;
+  const [, rotor] = engine.catalog;
+
+  it('is missing in an engine without repair advice', () =>
+    expect(repairSection(context, rotor, text.parts.rotor, text)).toEqual([]));
+
+  it('names what comes off first', () => {
+    const [section] = repairSection(
+      context,
+      { ...rotor, basis: 'partly', removeFirst: ['cap'] },
+      text.parts.rotor,
+      text,
+    );
+    expect(section.querySelector('.takeOff')?.textContent).toBe('End Cap');
   });
 });
 
