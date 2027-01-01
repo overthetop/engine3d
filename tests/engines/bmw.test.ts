@@ -1,7 +1,9 @@
 /* Sampled over the 720° cycle. Lengths in units of 100 mm, stated here on purpose. */
-import { Box3, InstancedMesh, Mesh, Vector3 } from 'three';
+import { Box3, InstancedMesh, Mesh, Raycaster, Vector3 } from 'three';
 import { expect, it } from 'vitest';
 import bmw from '../../src/engines/bmw';
+import { toward } from '../../src/scene/camera-rig';
+import { spotOf } from '../../src/scene/devices';
 import { build, copies, cornersOf, fromAxis, madeOf, matrixAt, movingGroups, peaks } from './measure';
 
 const STROKE = 0.91;
@@ -287,4 +289,26 @@ it('shows gas in the pipes of the cylinder that breathes, only in X-ray and only
   expect(puffs.visible).toBe(false);
   block.setGhost(0);
   effect.dispose();
+});
+
+it('nothing solid stands between the camera and a sensor or valve that is shown closely', () => {
+  assembly.pose(0, 0);
+  for (const { meshes } of assembly.parts) for (const mesh of meshes) mesh.updateWorldMatrix(true, false);
+  const blocked = (bmw.wiring?.devices ?? []).flatMap(({ id }) => {
+    const spot = spotOf(assembly, id);
+    if (!spot) return [id];
+    const [x, y, z] = spot.out;
+    const level = Math.hypot(x, z);
+    const degrees = (angle: number) => (angle * 180) / Math.PI;
+    const isUpright = level < 0.3 * Math.abs(y);
+    const elevation = Math.max(26, Math.min(50, degrees(Math.atan2(y, level))));
+    const way = toward([isUpright ? 52 : degrees(Math.atan2(x, z)), elevation]);
+    const camera = new Vector3(...spot.middle).addScaledVector(way, 4);
+    const ray = new Raycaster(camera, way.negate(), 0, 3.85);
+    return assembly.parts
+      .filter((part) => part.id !== 'harness' && !part.definition.internal && !spot.hiddenBy.includes(part.id))
+      .filter((part) => ray.intersectObjects([...part.meshes], false).length)
+      .map((part) => `${id} behind ${part.id}`);
+  });
+  expect(blocked).toEqual([]);
 });
