@@ -98,10 +98,10 @@ export function separator(p: Part): void {
 /** Pipe that leads the oil from the separator back to the pan, between the two exhaust manifolds. */
 export function oilreturn(p: Part): void {
   const z = -0.06;
-  p.add('satin', Kit.tube([[-0.6, TOP + 0.06, z], [-0.78, TOP + 0.05, z], [-0.92, 3.7, z], [-0.95, 3.2, z], [-0.95, 2.5, z], [-0.9, 1.9, z], [-0.88, 1.3, z], [-1.02, 0.55, z], [-1.08, 0, z], [-1.08, -0.3, z], [-1.0, -0.62, z]], 0.034, 70, 9)); // prettier-ignore
-  p.add('rubber', Kit.at(Kit.cyl(0.05, 0.22, 'y', 14), -0.95, 2.9, z));
-  for (const dy of [-0.08, 0.08]) p.add('zinc', Kit.at(Kit.ring(0.05, 0.057, 0.03, 'y', 18, 0), -0.95, 2.9 + dy, z));
+  p.add('satin', Kit.tube([[-0.6, TOP + 0.06, z], [-0.78, TOP + 0.05, z], [-0.92, 3.7, z], [-0.95, 3.2, z], [-0.95, 2.5, z], [-0.9, 1.9, z], [-0.88, 1.3, z], [-1.02, 0.55, z], [-1.08, 0, z], [-1.08, -0.3, z], [-1.0, -0.62, z]], 0.056, 70, 10)); // prettier-ignore
+  p.add('rubber', Kit.at(Kit.cyl(0.074, 0.22, 'y', 14), -0.95, 2.9, z));
+  for (const dy of [-0.08, 0.08]) p.add('zinc', Kit.at(Kit.ring(0.074, 0.082, 0.03, 'y', 18, 0), -0.95, 2.9 + dy, z));
   p.add('zinc', Kit.at(Kit.box(0.28, 0.05, 0.012, 0.003), -0.74, 1.55, z), Kit.boltAt(0.026, 0.035, -0.64, 1.55, z + 0.006, Math.PI / 2)); // prettier-ignore
-  p.add('bolt', Kit.at(Kit.hex(0.05, 0.06, 'x'), -0.95, -0.64, z));
+  p.add('bolt', Kit.at(Kit.hex(0.075, 0.06, 'x'), -0.95, -0.64, z));
   p.anchors.push([-0.95, 2.6, z], [-0.9, 1, z]);
 }
