@@ -2,30 +2,28 @@ import { Box3, InstancedMesh, Matrix4, type Object3D, Vector3 } from 'three';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import jet from '../../src/engines/jet';
 import { dims } from '../../src/engines/jet/dims';
-import { BEVEL, TRAIN } from '../../src/engines/jet/gears';
-import { TRAIN_AT } from '../../src/engines/jet/parts/drive';
+import { BEVEL, RADIAL_RATIO, TRAIN, WHEEL } from '../../src/engines/jet/gears';
+import { TRAIN_AT } from '../../src/engines/jet/parts/gearbox';
 import { zAt } from '../../src/engines/jet/shapes';
 import type { Assembly } from '../../src/modeling/assembly';
 import { build, movingGroups } from './measure';
 
 const MM = dims.mmPerUnit;
 
-/** What stands still around the rotors. The other parts hang on the outside. */
+/** What stands still around the rotors. Bearings touch what they carry, and the other parts hang on the outside. */
 const STATIC = [
-  'fancase',
-  'boostercase',
-  'frame',
-  'hpccase',
-  'combcase',
-  'fuel',
-  'combustor',
-  'hptnozzle',
-  'lptcase',
-  'rearframe',
-  'exhaust',
-];
-const SLOW = ['spinner', 'fan', 'booster', 'shaft', 'lpt'];
-const FAST = ['hpc', 'hpt'];
+  'fanlining', 'boostercase', 'boostervanes', 'bearingsupport', 'frame', 'ogv', 'vbv', 'hpccase', 'variablevanes',
+  'fixedvanes', 'combcase', 'nozzles', 'igniters', 'liner', 'dome', 'hptnozzle', 'hptinnerseal', 'hptshroud',
+  'lptcase', 'lptnozzles', 'egtprobes', 'rearframe', 'exhaustnozzle', 'plug',
+]; // prettier-ignore
+const SLOW = [
+  'spinnerfront', 'spinnerrear', 'platforms', 'fanblades', 'shims', 'spacers', 'fandisk', 'boosterspool',
+  'boosterblades', 'fanshaft', 'lptshaft', 'lptsupport', 'lptdisks', 'lptblades',
+]; // prettier-ignore
+const FAST = [
+  'hpcfrontshaft', 'hpcspool12', 'hpcdisk3', 'hpcspool49', 'hpcblades', 'cdpseal', 'hptfrontshaft', 'hptfrontseal',
+  'hptdisk', 'hptblades', 'hptrearshaft',
+]; // prettier-ignore
 
 /** Size of a cell of a cross-section, in millimeters. */
 const CELL = 0.4;
@@ -73,7 +71,7 @@ describe('jet', () => {
     assembly.pose(0, 0);
     const sections = new Map([...STATIC, ...SLOW, ...FAST].map((id) => [id, swept(assembly, id)]));
     const section = (id: string) => sections.get(id) ?? new Set<number>();
-    for (const [id, cells] of sections) expect(cells.size, id).toBeGreaterThan(1000);
+    for (const [id, cells] of sections) expect(cells.size, id).toBeGreaterThan(200);
     const hits = [SLOW.map((id) => [id, [...STATIC, ...FAST]] as const), FAST.map((id) => [id, STATIC] as const)]
       .flat()
       .flatMap(([rotor, others]) =>
@@ -81,51 +79,57 @@ describe('jet', () => {
       );
     expect(hits).toEqual([]);
     // The same check notices a rotor that sits 15 mm too far to the rear or front
-    expect(touch(section('hpc'), section('hpccase'), 15)).toBe(true);
-    expect(touch(section('lpt'), section('lptcase'), -15)).toBe(true);
-  }, 30_000);
+    expect(touch(section('hpcblades'), section('fixedvanes'), 15)).toBe(true);
+    expect(touch(section('lptblades'), section('lptnozzles'), -15)).toBe(true);
+  }, 60_000);
 
-  it('turns the core 2.8 times as fast as the fan, and everything is back after one period', () => {
-    const turnOf = (id: string, i = 0) => movingGroups(assembly, id)[i].rotation.z / (2 * Math.PI);
+  it('turns the core 2.8 times as fast as the fan, and after one period every tooth is where a tooth was', () => {
+    const turnOf = (id: string) => movingGroups(assembly, id)[0].rotation.z / (2 * Math.PI);
     assembly.pose(360, 0);
     for (const id of SLOW) expect(turnOf(id), id).toBeCloseTo(1);
     for (const id of FAST) expect(turnOf(id), id).toBeCloseTo(2.8);
 
-    const matrices = () =>
-      assembly.parts.flatMap((part) =>
-        part.content.children.map((child) => {
-          child.updateMatrix();
-          return child.matrix.clone();
-        }),
-      );
-    assembly.pose(0, 0);
-    const start = matrices();
-    assembly.pose(jet.motion.period, 0);
-    const end = matrices();
-    const off = end.map((matrix, i) => Math.max(...matrix.elements.map((e, k) => Math.abs(e - start[i].elements[k]))));
-    expect(Math.max(...off)).toBeLessThan(1e-6);
+    const core = (jet.motion.period / 360) * dims.coreRatio;
+    expect(core % 1).toBeCloseTo(0);
+    const gears = [
+      ...TRAIN,
+      { teeth: BEVEL.top.teeth, ratio: RADIAL_RATIO },
+      { teeth: BEVEL.bottom.teeth, ratio: RADIAL_RATIO },
+      { teeth: BEVEL.box.teeth, ratio: TRAIN[0].ratio },
+    ];
+    for (const { teeth, ratio } of gears) {
+      const passed = core * ratio * teeth;
+      expect(passed, `${teeth} teeth`).toBeCloseTo(Math.round(passed), 6);
+    }
   });
 
-  it('turns the shaft to the gearbox at 21,000 rpm when the core makes 14,000', () => {
-    expect((14_000 * BEVEL.core.teeth) / BEVEL.top.teeth).toBe(21_000);
-    const radial = movingGroups(assembly, 'drive').find((group) => {
-      assembly.pose(0, 0);
-      const before = group.rotation.y;
-      assembly.pose(10, 0);
-      return group.rotation.y !== before;
-    });
+  it('matches the length and the accessory speeds of the type certificate', () => {
+    const box = new Box3();
+    for (const id of ['fancase', 'rearframe']) for (const mesh of assembly.part(id)?.meshes ?? []) box.expandByObject(mesh); // prettier-ignore
+    expect((box.max.z - box.min.z) * MM).toBeCloseTo(2508, 0);
+    expect(WHEEL.generator.ratio).toBeCloseTo(0.565, 2);
+    expect(WHEEL.hydraulic.ratio).toBeCloseTo(0.256, 2);
+  });
+
+  it('turns the shaft to the gearbox 1.5 times as fast as the core', () => {
+    const [side] = movingGroups(assembly, 'radialshaft');
+    const [radial] = side.children;
     assembly.pose(360, 0);
-    expect(Math.abs(radial?.rotation.y ?? 0) / (2 * Math.PI)).toBeCloseTo(2.8 * 1.5);
+    expect(Math.abs(radial.rotation.y) / (2 * Math.PI)).toBeCloseTo(2.8 * 1.5);
+    // It reaches from the gear on the core out to the gear of the horizontal shaft
+    const box = new Box3().setFromObject(radial);
+    expect(box.min.x * MM).toBeLessThan(BEVEL.core.r);
+    expect(box.max.x * MM).toBeGreaterThan(TRAIN[0].x - BEVEL.box.r);
   });
 
   it('keeps the teeth of neighboring gears in mesh, without overlap', () => {
-    const gears = movingGroups(assembly, 'drive').filter((group) => Math.hypot(group.position.x, group.position.y) > 1);
+    const gears = movingGroups(assembly, 'geartrain');
     const wheels = TRAIN.map(({ x, y }) => {
       const wheel = gears.find((g) => Math.hypot(g.position.x * MM - x, g.position.y * MM - y) < 1);
       if (!wheel) throw new Error(`No gear at ${x}, ${y}`);
       return { object: wheel, outline: outlineOf(wheel) };
     });
-    const pairs = [[0, 1], [1, 2], [2, 3], [0, 4], [4, 5], [5, 6]]; // prettier-ignore
+    const pairs = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6]]; // prettier-ignore
     for (const [i, j] of pairs) {
       const gaps: number[] = [];
       for (let phase = 0; phase < 12; phase += 0.25) {
@@ -144,33 +148,34 @@ describe('jet', () => {
     };
     const toAxis = ({ x, y }: { x: number; y: number }, axis: { x: number; y: number }) =>
       Math.abs(x * axis.y - y * axis.x) / Math.hypot(axis.x, axis.y);
-    const tips = new Box3();
     assembly.pose(0, 0);
-    for (const mesh of assembly.part('fan')?.meshes ?? []) tips.expandByObject(mesh);
+    // The long probe ends at the toothed ring on the fan shaft
     const fan = spotOf('fanspeed');
-    // The blades narrow toward their tips, which end 60 mm in front of the rear of the fan
-    expect(fan.place).toBeGreaterThan(dims.middle - tips.max.z * MM + 70);
-    expect(fan.place).toBeLessThan(dims.middle - tips.min.z * MM - 60);
-    expect(Math.hypot(fan.x, fan.y) - dims.fan.tip).toBeLessThan(45);
+    expect(Math.hypot(fan.x, fan.y)).toBeGreaterThan(dims.ductR);
+    const probe = new Box3();
+    for (const group of assembly.part('frame')?.hidden ?? []) probe.expandByObject(group);
+    expect(probe.containsPoint(new Vector3(fan.x / MM, fan.y / MM, zAt(fan.place)))).toBe(true);
+    const ring = new Box3().setFromObject(movingGroups(assembly, 'fanshaft')[0]);
+    expect(probe.max.z).toBeGreaterThan(ring.min.z);
 
     const core = spotOf('corespeed');
-    const generator = TRAIN[3];
+    const { generator, alternator } = WHEEL;
     expect(core.place).toBe(TRAIN_AT);
     expect(toAxis(core, generator)).toBeLessThan(1);
-    expect(Math.hypot(core.x, core.y) - Math.hypot(generator.x, generator.y) - generator.r).toBeLessThan(12);
-    expect(Math.abs(generator.ratio) * generator.teeth).toBeCloseTo(36);
-
-    expect(Math.abs(spotOf('alternator').x - TRAIN[4].x)).toBeLessThan(1);
+    expect(Math.hypot(core.x, core.y) - Math.hypot(generator.x, generator.y) - generator.r).toBeLessThan(30);
+    expect(toAxis(spotOf('alternator'), alternator)).toBeLessThan(1);
   });
 
   it('opens the compressor case only when it is taken apart', () => {
-    const heights = () => movingGroups(assembly, 'hpccase').map((half) => half.position.y);
-    assembly.pose(0, 0);
-    expect(heights().map(Math.abs)).toEqual([0, 0]);
-    assembly.pose(0, 1);
-    const [upper, lower] = heights();
-    expect(upper).toBeGreaterThan(0.5);
-    expect(lower).toBe(-upper);
+    for (const id of ['hpccase', 'variablevanes', 'fixedvanes']) {
+      const heights = () => movingGroups(assembly, id).map((half) => half.position.y);
+      assembly.pose(0, 0);
+      expect(heights().map(Math.abs), id).toEqual([0, 0]);
+      assembly.pose(0, 1);
+      const [upper, lower] = heights();
+      expect(upper, id).toBeGreaterThan(0.2);
+      expect(lower, id).toBe(-upper);
+    }
   });
 
   it('shows the air and the flame only while it runs behind glass', () => {

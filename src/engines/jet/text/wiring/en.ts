@@ -11,16 +11,16 @@ export const wiring: JetText['wiring'] = {
   },
   fanspeed: {
     name: 'Fan speed sensor',
-    what: 'A coil with a magnet in the fan case. It sits right over the tips of the fan blades.',
+    what: 'A coil with a magnet in a strut of the fan frame. Its tip looks at a toothed ring on the fan shaft.',
     signal:
-      'Every passing blade disturbs the magnetic field and makes one pulse, 24 per turn. At 5,000 rpm that is 2,000 pulses per second. Pilots read this speed as N1.',
+      'Every passing tooth disturbs the magnetic field and makes one pulse, 30 per turn. At 5,000 rpm that is 2,500 pulses per second. Pilots read this speed as N1.',
     fault: 'The computer estimates fan speed from other readings and sets thrust less exactly.',
   },
   corespeed: {
     name: 'Core speed sensor',
     what: 'A coil with a magnet in the wall of the gearbox. It looks at the teeth of the gear that drives the generator.',
     signal:
-      'The gears turn with the core, and 36 teeth pass for each of its turns. At 14,000 rpm that makes 8,400 pulses per second. Pilots read this speed as N2.',
+      'The gears turn with the core, and every tooth makes one pulse. At 14,000 rpm of the core that is about 5,400 pulses per second. Pilots read this speed as N2.',
     fault: 'The start is stopped, because the computer cannot tell when to add fuel or shut the starter valve.',
   },
   inlet: {
@@ -46,7 +46,7 @@ export const wiring: JetText['wiring'] = {
   },
   turbine: {
     name: 'Exhaust gas temperature probes',
-    what: 'Nine probes in the case of the rear turbine, behind its first wheel. One cable around the case joins them.',
+    what: 'Eight probes in the case of the rear turbine, at its second row of vanes. One cable around the case joins them.',
     signal:
       'Each makes about 37 mV at 900 °C. Joined together they give an average, so one hot streak does not mislead the pilots. They know this reading as EGT.',
     fault:
@@ -70,7 +70,7 @@ export const wiring: JetText['wiring'] = {
     name: 'Oil pressure sensor',
     what: 'A steel pressure cell on the outside of the gearbox, close to the oil pumps.',
     signal:
-      'It reports the pressure on the way to the bearings as 0.5 to 4.5 V. About 1 bar is normal at idle and 4 bar at take-off.',
+      'It reports the pressure on the way to the bearings as 0.5 to 4.5 V. Below 90 kPa the pressure is too low, and the crew gets a warning.',
     fault:
       'With low pressure and a falling oil level, pilots shut the engine down. If only the pressure looks wrong, suspect the sensor.',
   },
@@ -78,7 +78,7 @@ export const wiring: JetText['wiring'] = {
     name: 'Oil level sensor',
     what: 'A sensor on the oil tank at the side of the fan case. A float inside follows the oil.',
     signal:
-      'It reports the level as a voltage, from an empty tank to the full 20 liters. The level drops by a few liters after the start, because oil fills the pipes and bearings.',
+      'It reports the level as a voltage, from empty to full. The level drops a little after the start, because oil fills the pipes and bearings.',
     fault: 'A level that falls on every flight means a leak or a worn seal.',
   },
   vibration: {
@@ -111,7 +111,7 @@ export const wiring: JetText['wiring'] = {
   },
   igniters: {
     name: 'Ignition boxes',
-    what: 'Two metal boxes on the core, one for each igniter. A thick, screened lead runs from each box to its igniter.',
+    what: 'Two metal boxes on the fan case, one for each igniter. A thick, screened lead runs from each box to its igniter at the core.',
     signal:
       'Each box turns 115 V into several thousand volts and releases it as one or two strong sparks per second. Usually only one works, and they take turns from flight to flight.',
     fault: 'No light-up on one box, but a normal start on the other. You should hear the sparks clicking.',
@@ -125,7 +125,7 @@ export const wiring: JetText['wiring'] = {
   },
   alternator: {
     name: "Computer's own generator",
-    what: 'A small generator with permanent magnets on the front of the gearbox. It feeds only the engine computer.',
+    what: 'A small generator with permanent magnets on the rear of the gearbox. It feeds only the engine computer.',
     signal:
       'It makes three alternating voltages, about 28 V at idle and more at speed. The computer turns them into direct current for itself.',
     fault: 'The computer switches to power from the aircraft without a pause, and stores a message.',

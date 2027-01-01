@@ -48,12 +48,12 @@ const HEAT: readonly (readonly [place: number, color: number])[] = [
 ];
 
 /**
- * Both shafts, slowed down about 500 times. After five turns of the fan the core has made fourteen, and
- * everything they drive is back at its start.
+ * Both shafts, slowed down about 500 times. After ten turns of the fan the core has made 28, and the teeth of
+ * every gear they drive stand where they stood at the start.
  */
 export const motion: Motion = {
   degreesPerSecond: 60,
-  period: 360 * 5,
+  period: 360 * 10,
   stepsTitle: 'airPath',
   channels: (t) => [t('fan'), ...STATIONS.map(({ name }) => t(name))],
   read: (phase, channel, t) => {
@@ -66,7 +66,7 @@ export const motion: Motion = {
 
 const COUNT = { bypass: 110, core: 190 };
 /** Times each streak passes through the engine in one period. */
-const PASSES = 9;
+const PASSES = 18;
 const FROM = -320;
 const LENGTH = 3050 - FROM;
 /** Steps that spread any number of points evenly in three dimensions: along the engine, across the duct, around. */

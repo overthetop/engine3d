@@ -11,16 +11,16 @@ export const wiring: JetText['wiring'] = {
   },
   fanspeed: {
     name: 'Fan-Drehzahlsensor',
-    what: 'Eine Spule mit Magnet im Fangehäuse. Sie sitzt genau über den Spitzen der Fanschaufeln.',
+    what: 'Eine Spule mit Magnet in einer Strebe des Fanrahmens. Ihre Spitze blickt auf einen Zahnring an der Fanwelle.',
     signal:
-      'Jede Schaufel stört beim Vorbeilaufen das Magnetfeld und erzeugt einen Impuls, 24 pro Umdrehung. Bei 5.000 U/min sind das 2.000 Impulse pro Sekunde. Piloten nennen diese Drehzahl N1.',
+      'Jeder Zahn stört beim Vorbeilaufen das Magnetfeld und erzeugt einen Impuls, 30 pro Umdrehung. Bei 5.000 U/min sind das 2.500 Impulse pro Sekunde. Piloten nennen diese Drehzahl N1.',
     fault: 'Der Rechner schätzt die Fandrehzahl aus anderen Messwerten und stellt den Schub weniger genau ein.',
   },
   corespeed: {
     name: 'Kern-Drehzahlsensor',
     what: 'Eine Spule mit Magnet in der Wand des Getriebes. Sie blickt auf die Zähne des Rades, das den Generator antreibt.',
     signal:
-      'Die Räder drehen mit dem Kern, 36 Zähne ziehen je Umdrehung vorbei. Bei 14.000 U/min ergibt das 8.400 Impulse pro Sekunde. Piloten nennen diese Drehzahl N2.',
+      'Die Räder drehen mit dem Kern, und jeder Zahn erzeugt einen Impuls. Bei 14.000 U/min des Kerns sind das etwa 5.400 Impulse pro Sekunde. Piloten nennen diese Drehzahl N2.',
     fault:
       'Der Start wird abgebrochen, weil der Rechner nicht weiß, wann er Kraftstoff zugeben oder das Anlasserventil schließen soll.',
   },
@@ -48,7 +48,7 @@ export const wiring: JetText['wiring'] = {
   },
   turbine: {
     name: 'Abgas-Fühler',
-    what: 'Neun Temperaturfühler im Gehäuse der hinteren Turbine, hinter ihrem ersten Rad. Ein Kabel rund um das Gehäuse verbindet sie.',
+    what: 'Acht Temperaturfühler im Gehäuse der hinteren Turbine, an ihrer zweiten Leitschaufelreihe. Ein Kabel rund um das Gehäuse verbindet sie.',
     signal:
       'Jeder liefert etwa 37 mV bei 900 °C. Zusammen ergeben sie einen Mittelwert, damit eine einzelne heiße Strähne die Piloten nicht täuscht. Sie kennen den Wert als EGT.',
     fault:
@@ -72,7 +72,7 @@ export const wiring: JetText['wiring'] = {
     name: 'Öldrucksensor',
     what: 'Eine Druckmesszelle aus Stahl außen am Getriebe, nahe den Ölpumpen.',
     signal:
-      'Er meldet den Druck auf dem Weg zu den Lagern als 0,5 bis 4,5 V. Etwa 1 bar sind im Leerlauf normal, 4 bar beim Start.',
+      'Er meldet den Druck auf dem Weg zu den Lagern als 0,5 bis 4,5 V. Unter 90 kPa ist der Druck zu niedrig, und die Besatzung wird gewarnt.',
     fault:
       'Bei niedrigem Druck und sinkendem Ölstand stellen Piloten das Triebwerk ab. Wirkt nur der Druck falsch, ist der Sensor verdächtig.',
   },
@@ -80,7 +80,7 @@ export const wiring: JetText['wiring'] = {
     name: 'Ölstandssensor',
     what: 'Ein Sensor am Öltank seitlich am Fangehäuse. Ein Schwimmer im Inneren folgt dem Öl.',
     signal:
-      'Er meldet den Stand als Spannung, vom leeren Tank bis zu den vollen 20 Litern. Nach dem Start sinkt der Stand um einige Liter, weil Öl die Rohre und Lager füllt.',
+      'Er meldet den Stand als Spannung, von leer bis voll. Nach dem Start sinkt der Stand etwas, weil Öl die Rohre und Lager füllt.',
     fault: 'Ein Stand, der bei jedem Flug fällt, bedeutet ein Leck oder eine verschlissene Dichtung.',
   },
   vibration: {
@@ -114,7 +114,7 @@ export const wiring: JetText['wiring'] = {
   },
   igniters: {
     name: 'Zündgeräte',
-    what: 'Zwei Metallkästen am Kern, einer für jede Zündkerze. Ein dickes, geschirmtes Kabel führt von jedem Kasten zu seiner Kerze.',
+    what: 'Zwei Metallkästen am Fangehäuse, einer für jede Zündkerze. Ein dickes, geschirmtes Kabel führt von jedem Kasten zu seiner Kerze am Kern.',
     signal:
       'Jeder Kasten macht aus 115 V mehrere tausend Volt und entlädt sie als ein bis zwei kräftige Funken pro Sekunde. Meist arbeitet nur einer, im Wechsel von Flug zu Flug.',
     fault: 'Keine Zündung mit einem Gerät, aber normaler Start mit dem anderen. Die Funken sollten hörbar klicken.',
@@ -128,7 +128,7 @@ export const wiring: JetText['wiring'] = {
   },
   alternator: {
     name: 'Eigener Generator des Rechners',
-    what: 'Ein kleiner Generator mit Dauermagneten vorn am Getriebe. Er versorgt nur den Triebwerksrechner.',
+    what: 'Ein kleiner Generator mit Dauermagneten hinten am Getriebe. Er versorgt nur den Triebwerksrechner.',
     signal:
       'Er liefert drei Wechselspannungen, etwa 28 V im Leerlauf und mehr bei hoher Drehzahl. Der Rechner macht daraus Gleichstrom für sich.',
     fault: 'Der Rechner wechselt ohne Unterbrechung auf Strom aus dem Flugzeug und speichert eine Meldung.',

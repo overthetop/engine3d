@@ -8,16 +8,18 @@ import { mm } from './shapes';
 /** Height of a tooth above and below the pitch circle, per millimeter of module. */
 const TOOTH = 1;
 
-/** Two pairs of bevel gears: core to radial shaft, and radial shaft to gearbox. "r" is the pitch radius. */
+/** Two pairs of bevel gears: core to radial shaft, and radial shaft to horizontal shaft. "r" is the pitch radius. */
 export const BEVEL = {
   core: { teeth: 45, r: 66 },
   top: { teeth: 30, r: 44 },
-  bottom: { teeth: 20, r: 40 },
-  box: { teeth: 30, r: 60 },
+  bottom: { teeth: 20, r: 30 },
+  box: { teeth: 40, r: 60 },
 } as const;
 
-/** Turns of the radial shaft for one turn of the core. It turns the other way about +Y. */
+/** Turns of the radial shaft for one turn of the core, seen along it from outside. */
 export const RADIAL_RATIO = -BEVEL.core.teeth / BEVEL.top.teeth;
+/** Turns of the horizontal shaft for one turn of the core. */
+const HORIZONTAL_RATIO = (-RADIAL_RATIO * BEVEL.bottom.teeth) / BEVEL.box.teeth;
 
 export interface Wheel {
   teeth: number;
@@ -25,19 +27,23 @@ export interface Wheel {
   r: number;
   x: number;
   y: number;
+  /** Direction from the engine axis, in degrees from +X. */
+  angle: number;
   /** Turns for one turn of the core. */
   ratio: number;
   /** Angle at rest, so that its teeth fit the gaps of its neighbor. */
   phase: number;
 }
 
-/** Turns at rest of the bevel gears at both ends of the radial shaft, in radians. */
-export const TOP_TURN = Kit.meshed(BEVEL.core, BEVEL.top.teeth, -Math.PI / 2);
-export const BOX_TURN = Kit.meshed(BEVEL.bottom, BEVEL.box.teeth, Math.PI / 2, Math.PI / 2);
+/** Turn at rest of the gear at the inner end of the radial shaft, in radians. Both shafts lie on the +X side. */
+export const TOP_TURN = Kit.meshed(BEVEL.core, BEVEL.top.teeth, 0, Math.PI / 2);
+/** Turn at rest of the gear on the horizontal shaft. */
+export const BOX_TURN = Kit.meshed(BEVEL.bottom, BEVEL.box.teeth, Math.PI / 2, 0);
 
-const MODULE = 3;
-const TRAIN_R = 900;
-const MAIN: Wheel = { teeth: 36, r: 54, x: 0, y: -TRAIN_R, ratio: 1, phase: 0 };
+const MODULE = 2;
+/** Radius of the arc on which the gears of the accessory gearbox sit. */
+export const TRAIN_R = 930;
+const MAIN: Wheel = { teeth: 31, r: 31, x: TRAIN_R, y: 0, angle: 0, ratio: HORIZONTAL_RATIO, phase: 0 };
 
 /** Spur gears side by side, each driven by the one before, on an arc that follows the fan case. */
 function chain(side: 1 | -1, teeth: readonly number[]): Wheel[] {
@@ -45,28 +51,35 @@ function chain(side: 1 | -1, teeth: readonly number[]): Wheel[] {
   for (const count of teeth) {
     const last = wheels[wheels.length - 1];
     const r = (MODULE * count) / 2;
-    const step = 2 * Math.asin((last.r + r + 0.8) / 2 / TRAIN_R);
-    const angle = Math.atan2(last.y, last.x) + side * step;
+    const step = 2 * Math.asin((last.r + r + 0.5) / 2 / TRAIN_R);
+    const angle = last.angle * RAD + side * step;
     const [x, y] = [Math.cos(angle) * TRAIN_R, Math.sin(angle) * TRAIN_R];
     const contact = Math.atan2(y - last.y, x - last.x);
     const phase = Kit.meshed({ teeth: last.teeth, turn: last.phase * RAD }, count, contact) / RAD;
-    wheels.push({ teeth: count, r, x, y, ratio: (-last.ratio * last.teeth) / count, phase });
+    wheels.push({ teeth: count, r, x, y, angle: angle / RAD, ratio: (-last.ratio * last.teeth) / count, phase });
   }
   return wheels.slice(1);
 }
 
-/** The gear on the main shaft, then three to the +X side and three to the -X side. */
-export const TRAIN: readonly Wheel[] = [MAIN, ...chain(1, [42, 36, 42]), ...chain(-1, [42, 36, 42])];
+const [STARTER, HYDRAULIC, ALTERNATOR, GENERATOR] = chain(1, [73, 91, 30, 41]);
+const [LUBE, FUEL] = chain(-1, [45, 53]);
+/**
+ * Wheels of the accessory gearbox. The generator turns at 0.57 and the hydraulic pump at 0.26 of the core speed, as
+ * in the type certificate (0.565 and 0.256). The gearshafts with 73 and 41 teeth are named in FAA AD 2015-18-04.
+ */
+export const WHEEL = {
+  main: MAIN,
+  starter: STARTER,
+  hydraulic: HYDRAULIC,
+  alternator: ALTERNATOR,
+  generator: GENERATOR,
+  lube: LUBE,
+  fuel: FUEL,
+} as const;
+export const TRAIN: readonly Wheel[] = Object.values(WHEEL);
 
 export const spurGear = ({ teeth, r }: Wheel, width: number): BufferGeometry =>
-  Kit.gear(mm(r + MODULE * TOOTH), teeth, mm(width), {
-    bore: mm(14),
-    depth: mm(MODULE * 2.1 * TOOTH),
-    bevel: 0,
-    holes: 5,
-    holeR: mm(r * 0.17),
-    holeAt: mm(r * 0.58),
-  });
+  Kit.gear(mm(r + MODULE * TOOTH), teeth, mm(width), { bore: mm(13), depth: mm(MODULE * 2.1 * TOOTH), bevel: 0 });
 
 /** Bevel gear with its large end on z = 0, narrowing toward the crossing of the two axes on +z. */
 export function bevelGear(
