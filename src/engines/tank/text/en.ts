@@ -104,7 +104,7 @@ const text: TankText = {
       what: 'Twelve replaceable tubes in which the pistons run. A collar at the top hangs each one in the block, and three rubber rings seal the lower end.',
       purpose:
         'Coolant touches the outside directly, so heat has a short way out. The head clamps the collar and holds the liner still. The rubber rings keep the coolant out of the oil below.',
-      note: 'The liners of the car diesel stay in its block for life. Here a worn cylinder needs only a new liner, not a new engine, which matters for repairs far from a factory.',
+      note: 'The car diesel has no liners: its cylinders are bored straight into the block. Here a worn cylinder needs only a new liner, not a new engine, which matters for repairs far from a factory.',
       wear: [
         ['Coolant in the oil', 'a failed sealing ring at the lower end.'],
         ['Pitting on the outside', 'cavitation from vibration; check the coolant additive.'],

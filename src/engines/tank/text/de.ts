@@ -110,7 +110,7 @@ const text: TankText = {
       what: 'Zwölf austauschbare Rohre, in denen die Kolben laufen. Jedes hängt oben mit einem Bund im Block, unten dichten drei Gummiringe ab.',
       purpose:
         'Das Kühlmittel berührt die Außenseite direkt, die Wärme hat also einen kurzen Weg. Der Kopf klemmt den Bund und hält die Buchse fest. Die Gummiringe halten das Kühlmittel vom Öl darunter fern.',
-      note: 'Die Buchsen des Pkw-Diesels bleiben ein Leben lang im Block. Hier braucht ein verschlissener Zylinder nur eine neue Buchse und keinen neuen Motor. Das zählt bei Reparaturen fern vom Werk.',
+      note: 'Der Pkw-Diesel hat keine Buchsen, seine Zylinder sind direkt in den Block gebohrt. Hier braucht ein verschlissener Zylinder nur eine neue Buchse und keinen neuen Motor. Das zählt bei Reparaturen fern vom Werk.',
       wear: [
         ['Kühlmittel im Öl', 'ein undichter Ring am unteren Ende.'],
         ['Narben auf der Außenseite', 'Kavitation durch Schwingungen; Kühlmittelzusatz prüfen.'],

@@ -1,87 +1,27 @@
 import * as Kit from '../../../modeling/kit';
-import type { DieselMoving } from '../moving';
 import type { Part } from '../../../modeling/part';
+import { RING_GEAR } from './flywheel';
 
-/** Starter motor. */
-export function starter(p: Part, moving: DieselMoving): void {
-  const x = -1.18;
-  const y = 0.55;
-  const z = -2.41;
-  const spin = (moving.starter = p.addGroup(x, y));
-  p.mesh(
-    'steel',
-    [
-      Kit.at(Kit.gear(0.1, 10, 0.1, { bore: 0.02, depth: 0.04 }), 0, 0, z + 0.09),
-      Kit.at(Kit.cyl(0.035, 0.24, 'z', 16), 0, 0, z + 0.1),
-    ],
-    spin,
-  );
-  p.add(
-    'alu',
-    Kit.at(
-      Kit.lathe(
-        [
-          [0, -0.2],
-          [0.13, -0.2],
-          [0.18, -0.12],
-          [0.2, 0.02],
-          [0.2, 0.2],
-          [0, 0.2],
-        ],
-        36,
-        'z',
-      ).rotateX(0),
-      x,
-      y,
-      -2.05,
-    ),
-    Kit.at(Kit.ext(Kit.rect(0.6, 0.24, 0.11), 0.06), x, y + 0.12, -2.2),
-  );
-  for (const s of [-0.24, 0.24]) p.add('zinc', Kit.boltAt(0.034, 0.05, x + s, y + 0.12, -2.17, Math.PI / 2));
-  p.add('gloss', Kit.at(Kit.cyl(0.19, 0.62, 'z', 40), x, y, -1.56));
-  p.add(
-    'zinc',
-    Kit.at(
-      Kit.lathe(
-        [
-          [0, -0.03],
-          [0.192, -0.03],
-          [0.196, -0.01],
-          [0.17, 0.05],
-          [0.08, 0.075],
-          [0, 0.075],
-        ],
-        36,
-        'z',
-      ),
-      x,
-      y,
-      -1.24,
-    ),
-  );
-  for (const s of [-1, 1]) p.add('bolt', Kit.at(Kit.cyl(0.022, 0.04, 'z', 6), x + s * 0.12, y + s * 0.08, -1.18));
-  p.add('gloss', Kit.at(Kit.cyl(0.115, 0.4, 'z', 32), x - 0.06, y + 0.31, -1.86));
-  p.add('plastic', Kit.at(Kit.cyl(0.1, 0.09, 'z', 28), x - 0.06, y + 0.31, -1.62));
-  p.add(
-    'copper',
-    Kit.at(Kit.cyl(0.026, 0.1, 'z', 6), x - 0.1, y + 0.35, -1.54),
-    Kit.at(Kit.cyl(0.026, 0.1, 'z', 6), x - 0.1, y + 0.26, -1.54),
-    Kit.tube(
-      [
-        [x - 0.1, y + 0.26, -1.52],
-        [x - 0.12, y + 0.2, -1.46],
-        [x - 0.08, y + 0.16, -1.4],
-      ],
-      0.022,
-      14,
-      8,
-    ),
-  );
-  p.add('red', Kit.at(Kit.ring(0.026, 0.045, 0.04, 'z', 16), x - 0.1, y + 0.35, -1.49));
-  p.label(['12 V', '2.0 kW'], 0.22, 0.14, [x - 0.1915, y, -1.6, 0, -Math.PI / 2, 0], {
-    background: '#c9ced4',
-    color: '#14171c',
-    metalness: 0.4,
-  });
-  p.anchors.push([x, y, -2.2]);
+const TEETH = 11;
+const R = (RING_GEAR.r * TEETH) / RING_GEAR.teeth;
+/** Its shaft lies beside the ring gear. The pinion waits in front of it, as it does while the engine runs. */
+export const STARTER = { x: 1.29, y: -0.28 };
+
+/** Starter motor low on the intake side. */
+export function starter(p: Part): void {
+  const { x, y } = STARTER;
+  const put = (g: ReturnType<typeof Kit.cyl>, z: number) => Kit.at(g, x, y, z);
+  p.add('steel', put(Kit.gear(R + 0.004, TEETH, 0.09, { bore: 0.02, depth: 0.036 }), -2.08), put(Kit.cyl(0.035, 0.26, 'z', 14), -2.02)); // prettier-ignore
+  p.add('alu', put(Kit.lathe([[0, -0.18], [0.12, -0.18], [0.16, -0.1], [0.175, 0.02], [0.175, 0.18], [0, 0.18]], 32, 'z'), -1.8)); // prettier-ignore
+  p.add('alu', Kit.at(Kit.ext(Kit.rect(0.3, 0.62, 0.12), 0.06), x, y - 0.1, -1.94));
+  for (const s of [-0.25, 0.25]) p.add('zinc', Kit.boltAt(0.034, 0.05, x, y - 0.1 + s, -1.91, Math.PI / 2));
+  p.add('gloss', put(Kit.cyl(0.17, 0.56, 'z', 38), -1.35));
+  p.add('zinc', put(Kit.lathe([[0, -0.03], [0.172, -0.03], [0.176, -0.01], [0.15, 0.05], [0.08, 0.07], [0, 0.07]], 32, 'z'), -1.06)); // prettier-ignore
+  for (const s of [-1, 1]) p.add('bolt', Kit.at(Kit.hex(0.022, 0.04, 'z'), x + s * 0.11, y + s * 0.08, -1.0));
+  // Solenoid below, with its two terminals
+  p.add('gloss', Kit.at(Kit.cyl(0.105, 0.38, 'z', 30), x + 0.02, y - 0.285, -1.6));
+  p.add('plastic', Kit.at(Kit.cyl(0.092, 0.09, 'z', 26), x + 0.02, y - 0.285, -1.38));
+  p.add('copper', Kit.at(Kit.cyl(0.022, 0.1, 'z', 8), x - 0.03, y - 0.32, -1.3), Kit.at(Kit.cyl(0.022, 0.1, 'z', 8), x + 0.03, y - 0.24, -1.3), Kit.tube([[x + 0.03, y - 0.24, -1.28], [x + 0.04, y - 0.2, -1.2], [x + 0.02, y - 0.15, -1.12]], 0.02, 10, 8)); // prettier-ignore
+  p.label(['12 V', '2.0 kW'], 0.22, 0.13, [x - 0.1715, y, -1.36, 0, -Math.PI / 2, 0], { background: '#c9ced4', color: '#14171c', metalness: 0.4 }); // prettier-ignore
+  p.anchors.push([x, y, -1.5]);
 }

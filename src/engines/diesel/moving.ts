@@ -1,8 +1,8 @@
-import type { Group, Texture } from 'three';
+import type { Group } from 'three';
 import type { PartInstances } from '../../modeling/part';
 import type { PistonRings } from '../../motion/piston';
 
-/** A wheel and how fast it turns compared with the phase. */
+/** A piece that turns, and how fast compared with the crankshaft. Negative if it turns the other way. */
 export interface Wheel {
   spin: Group;
   ratio: number;
@@ -10,17 +10,24 @@ export interface Wheel {
 
 /** Pieces the pose moves. Each is set by the builder of its part. */
 export interface DieselMoving {
-  crank: Group;
-  flywheel: Group;
-  starter: Group;
-  liners: Group;
-  cams: Wheel[];
-  timing: Wheel[];
-  accessory: Wheel[];
-  turbo: Group[];
-  belt: { texture: Texture; scale: number };
+  /** Everything that turns, except for the turbocharger. */
+  wheels: Wheel[];
+  turbo: Group;
+  timingTeeth: PartInstances;
+  oilTeeth: PartInstances;
   piston: PartInstances;
-  rods: PartInstances;
+  pins: PartInstances;
   rings: PistonRings;
-  valves: Record<'intake' | 'exhaust' | 'spring' | 'arm' | 'roller' | 'lash', PartInstances>;
+  rods: PartInstances;
+  rodShells: PartInstances;
+  intakeValves: PartInstances;
+  exhaustValves: PartInstances;
+  springs: PartInstances;
+  fingers: PartInstances;
+}
+
+/** Remember a piece that turns with a fixed ratio. */
+export function turning(moving: DieselMoving, spin: Group, ratio: number): Group {
+  (moving.wheels ??= []).push({ spin, ratio });
+  return spin;
 }

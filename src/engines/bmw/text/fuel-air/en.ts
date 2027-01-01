@@ -202,7 +202,7 @@ export const fuelAir = {
     what: 'Three pipes that lead the gas of cylinders 1 to 3 into one catalytic converter.',
     purpose:
       'The pipes are almost equally long, so the pulses do not disturb each other. Each group of three fires every 240°.',
-    note: 'The converter sits so close to the engine that it is hot within seconds. The diesel uses the same gas to drive a turbocharger instead.',
+    note: 'The converter sits so close to the engine that it is hot within seconds. In the diesel the same gas drives a turbocharger first.',
     wear: [
       ['Rattling at certain speeds', 'a loose heat shield, or a broken converter core.'],
       ['Ticking when cold that fades', 'a crack or a leaking gasket.'],

@@ -1,69 +1,64 @@
 import { Matrix4 } from 'three';
 import { RAD } from '../../math';
-import type { PartInstances } from '../../modeling/part';
+import { poseBelt } from '../../modeling/toothed-belt';
 import { crankAt } from '../../motion/crank';
 import { valveLift } from '../../motion/four-stroke';
 import { poseRings } from '../../motion/piston';
 import type { Pose } from '../types';
-import { dims } from './dims';
+import { dims, FINGER } from './dims';
+import { OIL_DRIVE, OIL_TEETH, TEETH, TIMING } from './drives';
 import type { DieselMoving } from './moving';
-import { bore } from './shapes';
+import { bore, fingerTurn, KINDS, SIDES, valveAt } from './shapes';
 
-/** Underside of the open valves' heads, when closed. */
-export const VALVE_SEAT_Y = dims.headY + 0.004;
-
-const RING_HEIGHTS = [0.363, 0.291, 0.208]; // above the piston pin
-const SPRING_LENGTH = 0.26;
-const ROCKER_LENGTH = 0.28;
-const PIVOT_Y = 3.309;
+/** Above the piston pin. */
+export const RING_HEIGHTS = [0.35, 0.285, 0.225];
+/** Foot and length of the springs along the stem, with the valve closed. */
+export const SPRING = { y: 0.55, length: 0.37 };
+/** The real one turns about 40 times as fast as the crankshaft. That would only be a blur. */
+const TURBO_RATIO = 7;
 
 /** Sets every moving piece. Nothing is allocated per frame. */
 export function createPose(moving: DieselMoving): Pose {
   const m = new Matrix4();
-  const mirror = new Matrix4().makeRotationY(Math.PI);
+  const { piston, pins, rods, rodShells, rings, intakeValves, exhaustValves, springs, fingers } = moving;
+  const instances = [piston, pins, rods, rodShells, rings.compression, rings.oil, intakeValves, exhaustValves, springs, fingers]; // prettier-ignore
   const frames = dims.bores.map((_, i) => bore(i));
-  const { piston, rods, rings, valves } = moving;
-  const instances: PartInstances[] = [piston, rods, rings.compression, rings.oil, ...Object.values(valves)];
+  const seats = KINDS.map((kind) => dims.bores.map((z) => SIDES.map((side) => valveAt(side, z, kind))));
 
-  const poseValves = (phase: number, cylinder: number, z: number, side: 1 | -1) => {
-    const intake = side > 0;
-    const drop = valveLift(dims, phase, cylinder, intake) * dims.valveLift;
-    const x = side * dims.valveX;
-    const pivotX = side * dims.pivotX;
-    for (const s of [0, 1]) {
-      const zz = z + (s ? 1 : -1) * dims.valveZ;
-      const i = cylinder * 2 + s;
-      const j = i + (intake ? 0 : 8);
-      (intake ? valves.intake : valves.exhaust).setMatrixAt(i, m.makeTranslation(x, VALVE_SEAT_Y - drop, zz));
-      valves.spring.setMatrixAt(j, m.makeScale(1, (SPRING_LENGTH - drop) / SPRING_LENGTH, 1).setPosition(x, 2.934, zz));
-      m.makeRotationZ(Math.asin(drop / ROCKER_LENGTH));
-      if (!intake) m.premultiply(mirror);
-      m.setPosition(pivotX, PIVOT_Y, zz);
-      valves.arm.setMatrixAt(j, m);
-      valves.roller.setMatrixAt(j, m);
-      valves.lash.setMatrixAt(j, m.makeTranslation(pivotX, PIVOT_Y, zz));
+  /** Both valves of a kind stand under different camshafts, and open together. */
+  const poseValves = (phase: number, k: number, cylinder: number) => {
+    const lift = valveLift(dims, phase, cylinder, k === 0) * dims.valveLift;
+    for (const [s, frame] of seats[k][cylinder].entries()) {
+      const place = cylinder * 2 + s;
+      const i = k * dims.bores.length * 2 + place;
+      (k === 0 ? intakeValves : exhaustValves).setMatrixAt(place, m.makeTranslation(0, -lift, 0).premultiply(frame));
+      m.makeScale(1, (SPRING.length - lift) / SPRING.length, 1).setPosition(0, SPRING.y, 0);
+      springs.setMatrixAt(i, m.premultiply(frame));
+      m.makeRotationZ(fingerTurn(lift)).setPosition(FINGER.pivot[0], FINGER.pivot[1], 0);
+      fingers.setMatrixAt(i, m.premultiply(frame));
     }
   };
 
-  const poseCylinder = (phase: number, explode: number, cylinder: number, z: number) => {
-    const { x, y, pin, tilt } = crankAt(dims, phase, cylinder);
-    piston.setMatrixAt(cylinder, m.makeTranslation(0, pin, z));
-    rods.setMatrixAt(cylinder, m.makeRotationZ(tilt).setPosition(x, y, z));
-    poseRings(rings, cylinder, frames[cylinder], pin, RING_HEIGHTS, explode);
-    poseValves(phase, cylinder, z, 1);
-    poseValves(phase, cylinder, z, -1);
+  const poseCylinder = (phase: number, explode: number, i: number) => {
+    const { x, y, pin, tilt } = crankAt(dims, phase, i);
+    const z = dims.bores[i];
+    piston.setMatrixAt(i, m.makeTranslation(0, pin, z));
+    pins.setMatrixAt(i, m);
+    rods.setMatrixAt(i, m.makeRotationZ(tilt).setPosition(x, y, z));
+    rodShells.setMatrixAt(i, m);
+    poseRings(rings, i, frames[i], pin, RING_HEIGHTS, explode, 0.2);
+    poseValves(phase, 0, i);
+    poseValves(phase, 1, i);
   };
 
   return (phase, explode) => {
-    const turn = phase * RAD;
-    moving.crank.rotation.z = moving.flywheel.rotation.z = -turn;
-    for (const { spin, ratio } of moving.cams) spin.rotation.z = turn * ratio;
-    for (const { spin, ratio } of moving.accessory) spin.rotation.z = turn * ratio;
-    for (const { spin, ratio } of moving.timing) spin.rotation.z = turn * ratio;
-    for (const wheel of moving.turbo) wheel.rotation.x = turn * 9;
-    moving.belt.texture.offset.x = (turn * 0.2 * moving.belt.scale) % 1;
-    moving.liners.position.y = 0.22 * explode;
-    for (let i = 0; i < dims.bores.length; i++) poseCylinder(phase, explode, i, dims.bores[i]);
+    const turn = -phase * RAD;
+    const turns = phase / 360;
+    for (const { spin, ratio } of moving.wheels) spin.rotation.z = turn * ratio;
+    moving.turbo.rotation.z = turn * TURBO_RATIO;
+    poseBelt(moving.timingTeeth, TIMING.loop, TIMING.z, turns * TEETH.crank);
+    poseBelt(moving.oilTeeth, OIL_DRIVE.loop, OIL_DRIVE.z, turns * OIL_TEETH.crank);
+    for (let i = 0; i < dims.bores.length; i++) poseCylinder(phase, explode, i);
     for (const mesh of instances) mesh.instanceMatrix.needsUpdate = true;
   };
 }

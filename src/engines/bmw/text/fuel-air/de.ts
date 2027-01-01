@@ -210,7 +210,7 @@ export const fuelAir = {
     what: 'Drei Rohre, die das Gas der Zylinder 1 bis 3 in einen Katalysator führen.',
     purpose:
       'Die Rohre sind fast gleich lang, darum stören sich die Druckstöße nicht. Jede Dreiergruppe zündet alle 240°.',
-    note: 'Der Katalysator sitzt so nah am Motor, dass er in Sekunden heiß ist. Der Diesel treibt mit demselben Gas stattdessen einen Turbolader an.',
+    note: 'Der Katalysator sitzt so nah am Motor, dass er in Sekunden heiß ist. Beim Diesel treibt dasselbe Gas zuerst einen Turbolader an.',
     wear: [
       ['Rasseln bei bestimmten Drehzahlen', 'lockeres Hitzeblech oder gebrochener Kern im Katalysator.'],
       ['Ticken im kalten Zustand, das nachlässt', 'Riss oder undichte Dichtung.'],
