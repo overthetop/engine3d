@@ -1,27 +1,24 @@
 import { RAD } from '../../math';
 import type { Device, Spot, WiringDefinition } from '../../modeling/wiring';
 import type { Vec3 } from '../../types';
-import { TRAIN } from './gears';
-import { TRAIN_AT } from './parts/drive';
-import { type Around, mm, point, zAt } from './shapes';
+import { WHEEL, type Wheel } from './gears';
+import { TRAIN_AT } from './parts/gearbox';
+import { type Around, byWheel, mm, point, zAt } from './shapes';
 
-const [, , oilPumps, generator, alternator, pump] = TRAIN;
-const starter = oilPumps; // they share a shaft, one in front of the gearbox and one behind it
 const away = (angle: number): Vec3 => [Math.cos(angle * RAD), Math.sin(angle * RAD), 0];
-const angleOf = ({ x, y }: { x: number; y: number }) => Math.atan2(y, x) / RAD;
 const way = (...points: Around[]): Vec3[] => points.map(point);
 /** A sensor that stands on the engine and points outward. */
 const on = (place: Around, ...lead: Around[]): Spot => ({ at: point(place), out: away(place[1]), lead: way(...lead) });
-/** Something that hangs under an accessory of the gearbox, "x" and "y" millimeters from the middle of its gear. */
-const under = (gear: { x: number; y: number }, x: number, y: number, place: number, ...lead: Around[]): Spot => ({
-  at: [mm(gear.x + x), mm(gear.y + y), zAt(place)],
-  out: [0, -1, 0],
+/** On an accessory of the gearbox, as in byWheel(). "turn" swings it away from the direction of the gear. */
+const under = (wheel: Wheel, [x, y, place]: readonly [number, number, number], turn: number, ...lead: Around[]): Spot => ({
+  at: byWheel(wheel, [x, y, place]),
+  out: away(wheel.angle + turn),
   lead: way(...lead),
-});
-/** Radius of the loom on the fan case, and on the core. */
-const CASE = 824;
-/** The nine probes in the turbine share one cable; it leaves at the first. */
-const probes = Array.from({ length: 9 }, (_, i) => on([1912, 10 + i * 40, 518], ...(i ? [] : ([[1890, 8, 560], [1840, 5, 535]] as Around[])))); // prettier-ignore
+}); // prettier-ignore
+/** Radius of the loom on the fan case. */
+const CASE = 828;
+/** The eight probes in the turbine share one cable; it leaves at the first. */
+const probes = Array.from({ length: 8 }, (_, i) => on([1926, 170 - i * 45, 528], ...(i ? [] : ([[1895, 172, 566], [1845, 175, 535]] as Around[])))); // prettier-ignore
 
 const devices = [
   {
@@ -29,7 +26,7 @@ const devices = [
     kind: 'unit',
     shape: 'none',
     symbol: 'plug',
-    spots: [on([180, 34, 912])],
+    spots: [on([150, 143, 936])],
     wires: [],
   },
   {
@@ -37,8 +34,7 @@ const devices = [
     kind: 'sensor',
     shape: 'flange',
     symbol: 'coil',
-    // Between two ribs of the case, right over the tips of the blades
-    spots: [{ ...on([107, 142, 812], [160, 142, 905], [240, 142, 842], [327, 140, CASE]), turn: 0 }],
+    spots: [on([752, 240, 810], [752, 237, 876], [752, 231, 864])],
     wires: [
       ['GN', 'SIG'],
       ['WH', 'SIG'],
@@ -51,7 +47,7 @@ const devices = [
     kind: 'sensor',
     shape: 'flange',
     symbol: 'coil',
-    spots: [on([TRAIN_AT, angleOf(generator), 972], [890, -58, 1000], [880, -56.5, 895])],
+    spots: [on([TRAIN_AT, WHEEL.generator.angle, 996], [470, 33, 1000], [492, 36, 910], [512, 37.5, 833])],
     wires: [
       ['BU', 'SIG'],
       ['WH', 'SIG'],
@@ -64,7 +60,7 @@ const devices = [
     kind: 'sensor',
     shape: 'thread',
     symbol: 'thermistor',
-    spots: [on([-48, 60, 796], [20, 62, 860], [80, 64, 828], [250, 64, 828], [327, 62, CASE])],
+    spots: [on([-33, 120, 796], [0, 122, 862], [60, 122, 838], [230, 122, 838], [284, 121, CASE])],
     wires: [
       ['RD', 'EXC'],
       ['WH', 'SIG'],
@@ -76,7 +72,7 @@ const devices = [
     kind: 'sensor',
     shape: 'thread',
     symbol: 'thermistor',
-    spots: [on([1000, 24, 273], [1025, 20, 380], [1040, 10, 345], [1050, 5, 330])],
+    spots: [on([1000, 156, 273], [1025, 160, 380], [1040, 170, 345], [1050, 175, 330])],
     wires: [
       ['RD', 'EXC'],
       ['WH', 'SIG'],
@@ -88,7 +84,7 @@ const devices = [
     kind: 'sensor',
     shape: 'probe',
     symbol: 'thermocouple',
-    spots: [on([1480, 0, 410], [1470, 1, 534], [1450, 4, 518], [1445, 5, 494])],
+    spots: [on([1480, 180, 410], [1470, 179, 534], [1450, 176, 518], [1445, 175, 494])],
     wires: [
       ['GN', '+'],
       ['WH', '−'],
@@ -110,13 +106,16 @@ const devices = [
     kind: 'sensor',
     shape: 'round',
     symbol: 'slider',
-    // Beside the two cylinders that turn the vanes
     spots: [
-      { at: point([1200, 28.8, 304]), out: away(-58), lead: way([1190, 9, 325], [1165, 5, 324]) },
       {
-        at: point([1200, 215.2, 304]),
-        out: away(302),
-        lead: way([1150, 236, 345], [1090, 238, 350], [1056, 240, 345]),
+        at: point([1200, 121.2, 304]),
+        out: away(208),
+        lead: way([1185, 145, 335], [1165, 165, 326], [1160, 175, 324]),
+      },
+      {
+        at: point([1200, 294.8, 304]),
+        out: away(238),
+        lead: way([1150, 290, 345], [1090, 280, 350], [1052, 274, 338]),
       },
     ],
     wires: [
@@ -131,8 +130,7 @@ const devices = [
     kind: 'sensor',
     shape: 'thread',
     symbol: 'thermistor',
-    // On the pumps that bring the oil back from the bearings
-    spots: [on([992, angleOf(oilPumps), 950], [975, -78, 1080], [962, -80, 1046])],
+    spots: [under(WHEEL.lube, [-12, -38, 323], 0, [298, -5.5, 1000], [284, -6, 930], [286, -6, 832])],
     wires: [
       ['RD', 'EXC'],
       ['WH', 'SIG'],
@@ -144,7 +142,7 @@ const devices = [
     kind: 'sensor',
     shape: 'pressure',
     symbol: 'pressure',
-    spots: [on([855, -74, 972], [880, -66, 1040], [900, -58, 930])],
+    spots: [under(WHEEL.lube, [28, -28.5, 371], 45, [345, 0, 985], [315, 0.5, 930], [288, 0.3, 832])],
     wires: [
       ['RD/WH', '5 V'],
       ['GY', 'SIG'],
@@ -156,7 +154,7 @@ const devices = [
     kind: 'sensor',
     shape: 'flange',
     symbol: 'slider',
-    spots: [on([400, -33, 948], [310, -34, 1030], [276, -34, 930], [274, -32, CASE])],
+    spots: [on([440, 190, 960], [505, 190, 975], [512, 188, 860], [512, 178, 836], [505, 164.6, 833])],
     wires: [
       ['RD/WH', '5 V'],
       ['YE', 'SIG'],
@@ -168,7 +166,7 @@ const devices = [
     kind: 'sensor',
     shape: 'knock',
     symbol: 'piezo',
-    spots: [on([1010, -16, 275], [1030, -5, 310], [1045, 3, 330])],
+    spots: [on([1010, 196, 275], [1030, 185, 310], [1045, 177, 330])],
     wires: [
       ['BK', 'SIG'],
       ['WH', 'SIG'],
@@ -181,7 +179,18 @@ const devices = [
     kind: 'sensor',
     shape: 'round',
     symbol: 'flow',
-    spots: [under(pump, 34, -48, 1062, [1050, -95, 1040], [1035, -93, 1010])],
+    spots: [
+      under(
+        WHEEL.fuel,
+        [44, -46, 650],
+        0,
+        [690, -6, 995],
+        [703, -4.5, 900],
+        [690, -3.5, 850],
+        [600, -3, 840],
+        [527, -3, 837],
+      ),
+    ],
     wires: [
       ['GN', 'SIG'],
       ['WH', 'SIG'],
@@ -194,7 +203,18 @@ const devices = [
     kind: 'actuator',
     shape: 'round',
     symbol: 'motor',
-    spots: [under(pump, -30, -48, 1062, [1050, -99, 1040], [1032, -96, 1015])],
+    spots: [
+      under(
+        WHEEL.fuel,
+        [-22, -46, 664],
+        0,
+        [690, -8, 1010],
+        [712, -5.5, 920],
+        [700, -5, 850],
+        [600, -5, 840],
+        [527, -5, 837],
+      ),
+    ],
     wires: [
       ['OG', '+'],
       ['OG/BK', '−'],
@@ -211,22 +231,14 @@ const devices = [
     symbol: 'solenoid',
     spots: [
       {
-        at: [mm(127), mm(462), zAt(1108)],
-        out: [1, 0, 0],
-        lead: way([1090, 58, 440], [1075, 40, 370], [1070, 20, 345], [1065, 5, 330]),
+        at: [mm(-127), mm(462), zAt(1108)],
+        out: [-1, 0, 0],
+        lead: way([1090, 122, 440], [1075, 140, 370], [1070, 160, 345], [1065, 175, 330]),
       },
       {
-        at: [mm(-88), mm(482), zAt(1345)],
-        out: [-1, 0.2, 0],
-        lead: way(
-          [1335, 114, 500],
-          [1290, 112, 440],
-          [1190, 112, 420],
-          [1130, 108, 345],
-          [1085, 80, 335],
-          [1078, 40, 335],
-          [1072, 5, 330],
-        ),
+        at: [mm(88), mm(482), zAt(1345)],
+        out: [1, 0.2, 0],
+        lead: way([1335, 66, 500], [1290, 68, 440], [1190, 68, 420], [1130, 72, 345], [1085, 100, 335], [1078, 140, 335], [1072, 175, 330]), // prettier-ignore
       },
     ],
     wires: [
@@ -240,14 +252,11 @@ const devices = [
     kind: 'actuator',
     shape: 'round',
     symbol: 'spark',
-    spots: [
-      { at: point([1125, -36, 432]), out: [0, 0, 1], lead: way([1055, -30, 420], [1060, -12, 350], [1070, 5, 330]) },
-      {
-        at: point([1125, 216, 432]),
-        out: [0, 0, 1],
-        lead: way([1070, 219, 420], [1056, 226, 372]),
-      },
-    ],
+    spots: [214, 232].map((angle) => ({
+      at: point([161, angle - 2.25, 858]),
+      out: [0, 0, 1],
+      lead: way([130, angle - 2.2, 862], [122, angle - 2.2, 844], [140, angle - 2.2, 832]),
+    })) as unknown as Device['spots'],
     wires: [
       ['RD', '115 V AC'],
       ['BK', 'GND'],
@@ -259,7 +268,9 @@ const devices = [
     kind: 'actuator',
     shape: 'round',
     symbol: 'solenoid',
-    spots: [under(starter, 0, -109, 633, [605, -73, 1030], [600, -66, 940], [606, -63, 868])],
+    spots: [
+      under(WHEEL.starter, [18, -105, 253], 0, [222, 9, 1060], [210, 11.5, 980], [235, 11.5, 880], [284, 11.5, 831]),
+    ],
     wires: [
       ['RD', '28 V'],
       ['BK', 'GND'],
@@ -272,7 +283,18 @@ const devices = [
     kind: 'supply',
     shape: 'round',
     symbol: 'generator',
-    spots: [under(alternator, 0, -42, 794, [830, -97, 1046], [900, -96, 1046], [980, -89, 1030])],
+    spots: [
+      under(
+        WHEEL.alternator,
+        [0, -37, 556],
+        0,
+        [596, 24, 1000],
+        [606, 24, 930],
+        [590, 24, 862],
+        [550, 24, 842],
+        [527, 24, 838],
+      ),
+    ],
     wires: [
       ['BN', '28 V AC'],
       ['OG', '28 V AC'],
@@ -285,8 +307,7 @@ const devices = [
     kind: 'supply',
     shape: 'round',
     symbol: 'plug',
-    // On top of the frame, where the pylon of the aircraft begins
-    spots: [on([760, 76, 797], [735, 75, 900], [640, 74, 838], [450, 73, 832], [360, 73, 828], [290, 73, CASE])],
+    spots: [on([760, 104, 797], [735, 105, 900], [640, 106, 838], [450, 107, 834], [360, 107, 832], [290, 107, CASE])],
     wires: [
       ['RD', '28 V'],
       ['YE', '115 V AC'],
@@ -301,16 +322,18 @@ const devices = [
 
 export type JetDevice = (typeof devices)[number]['id'];
 
-/** The loom follows the fan case, crosses the air of the bypass behind a strut, and runs along the hot core. */
+/** The loom starts at the computer, follows the fan case to the gearbox, and crosses the bypass to the hot core. */
 export const wiring: WiringDefinition = {
   scale: 0.42,
   cover: { finish: 'rubber' },
-  view: [40, 15],
+  view: [-40, 15],
   runs: [
-    { r: mm(10), path: way([330, 16, 848], [330, 40, 832], [330, 60, CASE], [286, 73, CASE], [284, 90, CASE], [286, 107, CASE], [330, 120, CASE], [330, 142, CASE]) }, // prettier-ignore
-    { r: mm(11), path: way([330, 16, 848], [300, 8, CASE], [275, -8, CASE], [274, -30, CASE], [274, -45, CASE], [276, -60, CASE], [300, -68, 826], [400, -70, 828], [490, -70, 828], [540, -69, 838], [580, -65.5, 864], [630, -61, 870], [680, -58, 872], [730, -56, 880], [800, -55.5, 880], [900, -57, 900], [920, -64, 1005], [960, -80, 1035], [1030, -96, 1015]) }, // prettier-ignore
-    { r: mm(11), path: way([330, 16, 848], [362, 8, 832], [420, 5, 828], [800, 5, 828], [920, 5, 828], [950, 5, 770], [965, 5, 600], [975, 5, 400], [1010, 5, 330], [1100, 5, 318], [1290, 5, 330], [1370, 5, 480], [1440, 5, 492], [1500, 5, 480], [1600, 5, 435], [1690, 5, 450], [1760, 5, 500], [1850, 5, 535]) }, // prettier-ignore
-    { r: mm(9), path: way([1060, 365, 326], [1052, 340, 335], [1050, 310, 335], [1050, 280, 335], [1054, 245, 340], [1056, 226, 372]) }, // prettier-ignore
+    { r: mm(10), path: way([48, 164.3, 836], [150, 164.3, 836], [262, 164.3, 836], [286, 160, CASE], [286, 150, CASE], [286, 120, CASE], [286, 90, CASE], [286, 60, CASE], [286, 44, CASE], [286, 20, 829], [286, 0, 829], [286, -9, 829]) }, // prettier-ignore
+    { r: mm(10), path: way([286, 44, CASE], [310, 42, 832], [400, 40, 832], [500, 38, 833], [522, 35, 836], [524, 20, 836], [524, 0, 836], [524, -6, 836]) }, // prettier-ignore
+    { r: mm(11), path: way([262, 164.3, 836], [330, 164, 832], [500, 164, 832], [800, 165, 832], [920, 167, 832], [952, 169, 770], [965, 172, 600], [975, 175, 400], [1010, 175, 330], [1100, 175, 318], [1290, 175, 330], [1370, 175, 480], [1440, 175, 492], [1500, 175, 480], [1600, 175, 435], [1690, 175, 450], [1760, 175, 500], [1850, 175, 535]) }, // prettier-ignore
+    { r: mm(9), path: way([262, 164.3, 836], [235, 170, 834], [165, 184, 832], [144, 193, 832], [142, 203, 832], [142, 213, 832], [142, 223, 832], [142, 231, 832]) }, // prettier-ignore
+    { r: mm(9), path: way([760, 165, 832], [754, 172, 850], [752, 186, 862], [752, 201, 864], [752, 216, 864], [752, 231, 864]) }, // prettier-ignore
+    { r: mm(9), path: way([1060, 175, 326], [1052, 200, 335], [1050, 230, 335], [1050, 260, 335], [1052, 276, 338]) }, // prettier-ignore
   ],
   devices,
 };

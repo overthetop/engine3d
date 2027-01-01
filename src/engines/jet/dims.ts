@@ -11,7 +11,8 @@ export interface Row {
 
 /**
  * The numbers everything else follows, in millimeters. A place along the engine is its distance behind the
- * front of the fan. Fan diameter 1,550 mm; at take-off the fan turns at 5,000 rpm and the core at 14,000.
+ * front of the fan. Length, fan diameter (61 in) and stages are published in the EASA type certificate E.004 and by
+ * the maker. At 100 percent the fan turns at 5,175 rpm and the core at 14,460.
  */
 export const dims = {
   mmPerUnit: 550,
@@ -20,6 +21,9 @@ export const dims = {
   /** Turns of the core for one turn of the fan. */
   coreRatio: 14 / 5,
   fan: { count: 24, from: 0, to: 250, hub: 215, tip: 773 },
+  /** Front flange of the fan case and rear flange of the turbine rear frame, 2,508 mm apart. */
+  front: -83,
+  rear: 2425,
   /** Inside of the fan case. */
   ductR: 778,
   /** Wall between the bypass air and the core. */

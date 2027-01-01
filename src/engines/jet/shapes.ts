@@ -75,6 +75,22 @@ export function boss([place, angle, r]: Around, radius: number, height: number, 
 export const outward = (piece: BufferGeometry, [place, angle, r]: Around): BufferGeometry =>
   Kit.at(Kit.at(piece, 0, mm(r), zAt(place)), 0, 0, 0, 0, 0, (angle - 90) * RAD);
 
+/**
+ * Turn a piece that was drawn at the bottom of the engine, with the axis of its gear on x = y = 0 and -y pointing
+ * away from the engine, so that it sits on the axis of a gear of the accessory gearbox.
+ */
+export const onWheel = (piece: BufferGeometry, { x, y, angle }: { x: number; y: number; angle: number }) =>
+  Kit.at(piece, mm(x), mm(y), 0, 0, 0, (angle + 90) * RAD);
+
+/** The same for a point, in millimeters from the gear and along the engine. */
+export function byWheel(
+  { x, y, angle }: { x: number; y: number; angle: number },
+  [a, b, place]: readonly [across: number, up: number, place: number],
+): Vec3 {
+  const [c, s] = [Math.cos((angle + 90) * RAD), Math.sin((angle + 90) * RAD)];
+  return [mm(x + a * c - b * s), mm(y + a * s + b * c), zAt(place)];
+}
+
 /** Place for a label that lies on the engine and reads toward the rear. */
 export function labelOn(place: Around): readonly number[] {
   const turn = new Matrix4().makeRotationZ(place[1] * RAD).multiply(new Matrix4().makeRotationY(Math.PI / 2));
@@ -94,6 +110,12 @@ export function pipe(points: readonly Around[], radius: number, sides = 8): Buff
   });
   return Kit.tube(path, mm(radius), path.length * 4, sides);
 }
+
+/** Row of bearing balls around the engine axis, with few faces since they are small and deep inside. */
+export const balls = (count: number, [place, r]: Vec2, size: number): BufferGeometry[] => {
+  const half = [-1, -0.5, 0, 0.5, 1].map((t): Vec2 => [Math.cos((t * Math.PI) / 2) * mm(size), Math.sin((t * Math.PI) / 2) * mm(size)]); // prettier-ignore
+  return around(Kit.at(Kit.lathe(half, 9), 0, mm(r), zAt(place)), count);
+};
 
 /** Copies of a piece spread evenly around the engine axis. */
 export const around = (piece: BufferGeometry, count: number, from = 0): BufferGeometry[] =>
@@ -182,10 +204,10 @@ export interface Bend {
 }
 
 /**
- * A whole ring of blades, set into the walls. With a gap at the tip they are closed there, and they twist more
- * smoothly: those are the ones that turn.
+ * A whole ring of blades, set into the walls. With a gap at the tip they are closed there, and long ones twist
+ * more smoothly: those are the ones that turn.
  */
-export function blades(row: Row, { root, tip, thickness = 0.1 }: Bend, tipGap = 0, sides = 4): BufferGeometry[] {
+export function blades(row: Row, { root, tip, thickness = 0.1 }: Bend, tipGap = 0, sides = 3): BufferGeometry[] {
   const { count, from, to } = row;
   const outer = tipGap ? row.tip - tipGap : row.tip + 1.5;
   const section = (t: number): Section => ({
@@ -196,6 +218,6 @@ export function blades(row: Row, { root, tip, thickness = 0.1 }: Bend, tipGap = 
     outlet: root[1] + (tip[1] - root[1]) * t,
     thickness: thickness * (1.15 - 0.4 * t),
   });
-  const sections = (tipGap ? [0, 0.5, 1] : [0, 1]).map(section);
+  const sections = (tipGap && row.tip - row.hub > 75 ? [0, 0.5, 1] : [0, 1]).map(section);
   return around(blade(sections, sides, tipGap > 0), count, 0.5 / count);
 }

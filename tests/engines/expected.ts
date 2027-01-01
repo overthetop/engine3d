@@ -62,10 +62,10 @@ export const EXPECTED: Readonly<Record<string, Expected>> = {
     running: ['Power1R · 2L · 6L', 'Exhaust2R · 4R · 3L', 'Intake6R · 1L · 5L', 'Compression3R · 5R · 4L'],
   },
   jet: {
-    parts: 26,
+    parts: 84,
     devices: 19,
-    title: 'High-Bypass Turbofan',
-    heroes: ['fan', 'hpc', 'combustor', 'lpt'],
+    title: 'CFM56-7B Turbofan',
+    heroes: ['fanblades', 'hpcblades', 'liner', 'lptblades'],
     running: ['Bypass air60 °C', 'Compressor550 °C', 'Combustor1400 °C', 'Exhaust gas600 °C'],
   },
   electric: {
