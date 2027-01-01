@@ -1,3 +1,4 @@
+import type { Group } from 'three';
 import { RAD } from '../../math';
 import type { Pose } from '../types';
 import { axleRatio, dims, idlerRatio } from './dims';
@@ -17,14 +18,17 @@ const idlerStart = toIdler + HALF_TURN - HALF_TURN / gears.wheel.teeth + toIdler
 const stage = gears.finalPinion.teeth / gears.finalWheel.teeth;
 const axleStart = toAxle + HALF_TURN - HALF_TURN / gears.finalWheel.teeth + (toAxle - idlerStart) * stage;
 
+function set(groups: readonly Group[], angle: number): void {
+  for (const group of groups) group.rotation.z = angle;
+}
+
 /** Turns every shaft in proportion to the rotor. */
 export function createPose(moving: RearDriveMoving): Pose {
-  const { rotor, magnets, shaft, races, cages, sensor, differential, outputs } = moving;
   return (phase) => {
     const turn = phase * RAD;
-    for (const group of [rotor, magnets, shaft, races, sensor]) group.rotation.z = turn;
-    cages.rotation.z = turn * CAGE_RATIO;
-    moving.idler.rotation.z = idlerStart - turn * idlerRatio;
-    differential.rotation.z = outputs.rotation.z = axleStart + turn * axleRatio;
+    set(moving.rotor, turn);
+    set(moving.cages, turn * CAGE_RATIO);
+    set(moving.idler, idlerStart - turn * idlerRatio);
+    set(moving.axle, axleStart + turn * axleRatio);
   };
 }

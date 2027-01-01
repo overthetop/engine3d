@@ -22,7 +22,6 @@ const STRANDS: readonly (readonly [number, number])[] = [
   [0.012, 0.022],
   [-0.012, 0.021],
   [-0.024, -0.003],
-  [0.002, -0.022],
 ];
 
 const polar = (r: number, a: number, z: number): Vec3 => [Math.cos(a) * r, Math.sin(a) * r, z];
@@ -37,7 +36,6 @@ export function windings(p: Part): void {
     for (let row = 0; row < 5; row++)
       for (const dv of [-0.0115, 0.0115])
         p.add('copperwire', Kit.at(Kit.cyl(0.0115, OUT * 2, 'z', 4, 0), 0.79 + row * 0.029, dv, 0).rotateZ(a));
-    for (const side of [-1, 1]) p.add('filter', liner(a, side));
   }
   for (const side of [-1, 1]) {
     // Filling, so that nobody looks through the bundle
@@ -45,8 +43,13 @@ export function windings(p: Part): void {
     p.add('copperwire', Kit.at(Kit.torus(0.905, 0.075, 'z', 48, 6), 0, 0, z));
     for (let i = 0; i < slots / 2; i++) p.add('filter', cord((i * 2 + 0.5) * SLOT_ANGLE, side));
   }
-  leads(p);
   p.anchors.push([-0.65, 0.65, 0.95], [-0.65, 0.65, -0.95]);
+}
+
+/** Insulating paper in every slot. */
+export function liners(p: Part): void {
+  for (let slot = 0; slot < slots; slot++) p.add('filter', liner((slot + 0.5) * SLOT_ANGLE));
+  p.anchors.push([0, 0.85, stackZ + 0.03]);
 }
 
 /** One end of a coil: out of its slot at the outside, over a pole, and back into another slot at the inside. */
@@ -77,18 +80,18 @@ function cord(a: number, side: number): BufferGeometry {
     const r = 0.9 + Math.cos(t) * 0.1;
     return polar(r, a + 0.05 * Math.sin(t), side * (OUT + 0.17 + Math.sin(t) * 0.165));
   });
-  return Kit.tube(points, 0.008, 10, 4);
+  return Kit.tube(points, 0.008, 9, 3);
 }
 
-/** Insulating paper that shows a little at each end of a slot. */
-function liner(a: number, side: number): BufferGeometry {
+/** One folded paper, a little longer than its slot. */
+function liner(a: number): BufferGeometry {
   const shape = Kit.rect(0.156, 0.053, 0.004, 0.85, 0);
   shape.holes.push(Kit.rectPath(0.15, 0.047, 0.003, 0.85, 0));
-  return Kit.at(Kit.ext(shape, 0.03, { bevel: 0, curve: 1 }), 0, 0, side * (stackZ + 0.015)).rotateZ(a);
+  return Kit.at(Kit.ext(shape, 2 * (stackZ + 0.03), { bevel: 0, curve: 1 })).rotateZ(a);
 }
 
-/** The ends of the three phases, in sleeves, and a temperature sensor among the coils. */
-function leads(p: Part): void {
+/** The ends of the three phases, in sleeves. */
+export function leads(p: Part): void {
   const end = motorZ + 0.05;
   LEADS.forEach((y, i) => {
     const a = Math.atan2(y, TUNNEL.x);
@@ -101,6 +104,12 @@ function leads(p: Part): void {
     p.add('copper', Kit.at(Kit.cyl(0.042, 0.1, 'z', 20), TUNNEL.x, y, end));
     p.add('copper', Kit.at(Kit.box(0.024, 0.13, 0.1, 0.004), TUNNEL.x, y, end - 0.06));
   });
+  p.anchors.push([TUNNEL.x, LEADS[2], -1.03]);
+}
+
+/** Temperature sensor among the coils, with its wire. */
+export function windingsensor(p: Part): void {
   const wire = Array.from({ length: 9 }, (_, i) => polar(1.045, 0.6 + i * 0.16, 0.86 + 0.02 * Math.sin(i)));
   p.add('black', Kit.tube(wire, 0.011, 30, 6), Kit.at(Kit.box(0.05, 0.08, 0.06, 0.01), 1.03, 0, 0.86).rotateZ(0.6));
+  p.anchors.push([0.85, 0.58, 0.9]);
 }

@@ -12,7 +12,7 @@ const COUNTER_SHAFT: Vec2 = [0.7366, 0.3417];
 
 const assembly = build(reardrive);
 const angleOf = (part: string) => movingGroups(assembly, part)[0].rotation.z;
-const TRAIN = ['shaft', 'countershaft', 'differential', 'outputs'];
+const TRAIN = ['shaft', 'bigwheel', 'finalwheel', 'rightshaft'];
 
 function turnsAfter(degrees: number): number[] {
   assembly.pose(0, 0);
@@ -38,13 +38,13 @@ it('the gears are back in the same place after the period', () => {
 
 testGearPair(assembly, {
   small: { part: 'shaft', center: [0, 0], teeth: 31, root: 0.204 },
-  large: { part: 'countershaft', center: COUNTER_SHAFT, teeth: 81, root: 0.556 },
+  large: { part: 'bigwheel', center: COUNTER_SHAFT, teeth: 81, root: 0.556 },
   z: -1.5,
   width: 0.32,
 });
 testGearPair(assembly, {
   small: { part: 'countershaft', center: COUNTER_SHAFT, teeth: 24, root: 0.25 },
-  large: { part: 'differential', center: AXLE, teeth: 83, root: 0.95 },
+  large: { part: 'finalwheel', center: AXLE, teeth: 83, root: 0.95 },
   z: -1.93,
   width: 0.42,
 });
@@ -58,8 +58,7 @@ it('the rotor turns in the stator with an air gap of 0.7 mm, and the magnets sit
 });
 
 it('the ends of the windings clear the rotor and stay inside the oil rings', () => {
-  // The three leads to the inverter leave the ring on the left
-  const ends = cornersOf(assembly, 'windings').filter((p) => Math.abs(p.z) > 0.72 && p.z > -1 && p.x > -0.6);
+  const ends = cornersOf(assembly, 'windings').filter((p) => Math.abs(p.z) > 0.72);
   expect(Math.min(...ends.map((p) => fromAxis(p)))).toBeGreaterThan(0.7495);
   const rings = Math.min(...cornersOf(assembly, 'oilrings').map((p) => fromAxis(p)));
   expect(Math.max(...ends.map((p) => fromAxis(p)))).toBeLessThan(rings);
@@ -69,14 +68,14 @@ it('the gears clear the walls of their housing, and the final gear clears its sh
   // The walls run straight along Z, so their inside shows where the two halves meet
   const wall = cornersOf(assembly, 'gearcase').filter((p) => Math.abs(p.z + 1.72) < 1e-3);
   for (const [part, center, z, root] of [
-    ['countershaft', COUNTER_SHAFT, -1.5, 0.556],
-    ['differential', AXLE, -1.93, 0.95],
+    ['bigwheel', COUNTER_SHAFT, -1.5, 0.556],
+    ['finalwheel', AXLE, -1.93, 0.95],
   ] as const) {
     const teeth = cornersOf(assembly, part).filter((p) => Math.abs(p.z - z) < 0.22 && fromAxis(p, center) > root);
     const reach = Math.max(...teeth.map((p) => fromAxis(p, center)));
     const room = Math.min(...wall.map((p) => fromAxis(p, center)).filter((r) => r > root - 0.05));
     expect(room - reach, part).toBeGreaterThan(0.02);
-    if (part !== 'differential') continue;
+    if (part !== 'finalwheel') continue;
     const shell = cornersOf(assembly, 'baffle').filter((p) => Math.abs(p.z - z) < 0.2);
     expect(Math.min(...shell.map((p) => fromAxis(p, center))) - reach).toBeGreaterThan(0.01);
   }
@@ -85,9 +84,73 @@ it('the gears clear the walls of their housing, and the final gear clears its sh
 it('the phase bars pass the gears without touching them', () => {
   const bars = cornersOf(assembly, 'phasebars').filter(({ z }) => z < -1.3 && z > -2.2);
   const right = Math.max(...bars.map(({ x }) => x));
-  const gears = ['shaft', 'countershaft', 'differential'].flatMap((part) => cornersOf(assembly, part));
+  const gears = ['shaft', 'bigwheel', 'countershaft', 'finalwheel', 'differential'].flatMap((part) =>
+    cornersOf(assembly, part),
+  );
   const left = gears.filter(({ z }) => z < -1.3).reduce((least, { x }) => Math.min(least, x), Infinity);
   expect(left - right).toBeGreaterThan(0.05);
+});
+
+describe('joint between motor and inverter', () => {
+  const HOLES = [-0.4, 0, 0.4];
+  const Z = -2.08;
+  const reach = (part: string, axis: 'x' | 'y' | 'z', keep: (p: Vector3) => boolean = () => true): Vec2 => {
+    const values = cornersOf(assembly, part).filter(keep).map((p) => p[axis]); // prettier-ignore
+    return [Math.min(...values), Math.max(...values)];
+  };
+
+  it.each(HOLES)('bar, lug and bolt meet behind the cover at y = %s', (y) => {
+    const here = (p: Vector3) => Math.abs(p.y - y) < 0.09 && p.z < -1.95;
+    const [bar] = reach('phasebars', 'x', here);
+    const lug = reach('phaselugs', 'x', (p) => here(p) && p.z > -2.3);
+    const bolt = reach('phasebolts', 'x', here);
+    // The lug lies flat on the bar, and the bolt passes both
+    expect(Math.abs(bar - lug[1])).toBeLessThan(0.01);
+    expect(bolt[0]).toBeLessThan(lug[0]);
+    expect(bolt[1]).toBeGreaterThan(bar);
+    expect(reach('phaselugs', 'z', here)[1]).toBeGreaterThan(Z);
+    // The cover stays clear of the bolt, which carries high voltage
+    expect(bolt[0] - reach('phasecover', 'x')[1]).toBeGreaterThan(0.03);
+  });
+
+  /** How many pieces lie apart from each other along an axis. */
+  const pieces = (values: number[], gap: number) =>
+    values.toSorted((a, b) => a - b).filter((value, i, all) => i === 0 || value - all[i - 1] > gap).length;
+
+  it('has six rings on the cover, and three on the oil pump', () => {
+    for (const y of HOLES) {
+      const rings = cornersOf(assembly, 'phaseseals').filter((p) => Math.abs(p.y - y) < 0.1);
+      expect(pieces(rings.map(({ x }) => x), 0.02)).toBe(2); // prettier-ignore
+    }
+    expect(pieces(cornersOf(assembly, 'pumpseals').map(({ z }) => z), 0.02)).toBe(3); // prettier-ignore
+  });
+
+  it('holds the inverter with 12 bolts that reach into the gear housing', () => {
+    const bolts = cornersOf(assembly, 'inverterbolts');
+    // Counted from a direction where there is no bolt
+    const around = bolts.map(({ x, y }) => (Math.atan2(y - 0.08, x + 0.3) + 6.5) % (Math.PI * 2));
+    expect(pieces(around, 0.1)).toBe(12);
+    expect(reach('inverterbolts', 'z')[1]).toBeGreaterThan(reach('inverterseal', 'z')[1] + 0.1);
+  });
+
+  it('the pad fills the gap between the resistors and the gear housing', () => {
+    const pad = reach('gappad', 'z');
+    const over = (p: Vector3) => Math.abs(p.x + 0.64) < 0.2 && Math.abs(p.y - 0.12) < 0.3 && p.z < -2.45;
+    expect(Math.abs(reach('gearcover', 'z', over)[0] - pad[1])).toBeLessThan(0.01);
+    expect(Math.abs(pad[0] - reach('bleeder', 'z')[1])).toBeLessThan(0.01);
+  });
+});
+
+it('filter, pump and heat exchanger clear the motor and the turning wheel shaft', () => {
+  const shaft = Math.max(
+    ...cornersOf(assembly, 'rightshaft').filter(({ z }) => z > -0.95).map((p) => fromAxis(p, AXLE)), // prettier-ignore
+  );
+  for (const part of ['oilfilter', 'oilpump', 'heatexchanger', 'linkhose', 'outlethose']) {
+    const corners = cornersOf(assembly, part).filter(({ z }) => z > -1);
+    expect(Math.min(...corners.map((p) => fromAxis(p, AXLE))), part).toBeGreaterThan(shaft + 0.02);
+    const beside = corners.filter(({ z }) => z < 1.3).map((p) => fromAxis(p));
+    expect(Math.min(...beside), part).toBeGreaterThan(1.315);
+  }
 });
 
 describe('X-ray while it runs', () => {

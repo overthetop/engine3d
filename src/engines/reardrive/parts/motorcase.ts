@@ -10,6 +10,16 @@ const INNER = statorR + 0.012;
 /** Ribs that wind around the barrel each way. */
 const SPIRALS = 14;
 
+/** Bolts at both ends of the barrel. */
+export const RIM = Kit.circle(12, 1.38, 15 * RAD);
+
+/** Bolts between the motor and the gear housing. */
+export function motorbolts(p: Part): void {
+  p.add('zinc', Kit.boltsOn(RIM, motorZ + 0.1, 1, 0.036));
+  for (const [x, y] of RIM) p.add('steel', Kit.at(Kit.cyl(0.027, 0.2, 'z', 8, 0), x, y, motorZ));
+  p.anchors.push([...RIM[2], motorZ + 0.12]);
+}
+
 /** Barrel around the stator. Crossing ribs keep it stiff and quiet. */
 export function motorcase(p: Part): void {
   const length = FRONT - motorZ;
@@ -35,12 +45,10 @@ export function motorcase(p: Part): void {
       );
     }
   for (const z of [-0.36, 0.42]) p.add('diecast', Kit.at(Kit.ring(caseR - 0.01, 1.315, 0.04, 'z', 112, 0.01), 0, 0, z));
-  const rim = Kit.circle(12, 1.38, 15 * RAD);
-  p.add('zinc', Kit.boltsOn(rim, motorZ + 0.1, 1, 0.036));
-  for (const [x, y] of rim) p.add('diecast', Kit.at(Kit.cyl(0.07, 0.2, 'z', 18), x, y, FRONT - 0.1));
+  for (const [x, y] of RIM) p.add('diecast', Kit.at(Kit.cyl(0.07, 0.2, 'z', 18), x, y, FRONT - 0.1));
   // Smooth field for the type plate
-  p.add('diecast', Kit.at(Kit.box(0.16, 0.44, 0.74, 0.02), -1.27, 0.24, 0.03));
-  p.label(['RDU-54/6', '200 kW  400 Nm', 'IPM  3~  350 V'], 0.66, 0.36, [-1.353, 0.24, 0.03, 0, -Math.PI / 2, 0], {
+  p.add('diecast', Kit.at(Kit.box(0.16, 0.44, 0.74, 0.02), -1.27, 0.24, -0.12));
+  p.label(['3DU', '195 kW  400 Nm', 'IPM  3~  350 V'], 0.66, 0.36, [-1.353, 0.24, -0.12, 0, -Math.PI / 2, 0], {
     background: '#c9ced3',
     color: '#15181c',
     metalness: 0.5,
