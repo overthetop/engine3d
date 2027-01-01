@@ -124,7 +124,7 @@ test('a part says what has to come off first, and leads there', async ({ open })
 });
 
 test('an engine without repair advice shows no such section', async ({ open }) => {
-  const view = await open({ engine: 'vtwin' });
+  const view = await open({ engine: 'tank' });
   await view.run((app) => app.select('crank'));
   await expect(view.page.locator('#body h3')).toHaveCount(4);
   await expect(view.page.locator('#body .repair')).toHaveCount(0);

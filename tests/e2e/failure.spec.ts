@@ -62,7 +62,7 @@ test('another engine or language does not arrive: says so, and a reload opens it
   await expect(page).toHaveURL(/#vtwin$/);
   await page.unroute('**/assets/*.js');
   await page.locator('.diag button').click();
-  await expect(page.locator('#engineName')).toHaveText('Air-Cooled V-Twin');
+  await expect(page.locator('#engineName')).toHaveText('S&S V124 V-Twin');
 
   await page.waitForSelector('#cover.done', { state: 'attached' });
   await page.route('**/assets/*.js', (route) => route.abort());

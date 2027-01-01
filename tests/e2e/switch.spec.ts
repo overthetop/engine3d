@@ -99,7 +99,7 @@ test('the menu names the open engine, and closes without changing anything', asy
   const view = await open({ engine: 'vtwin', width: 1500, height: 900 });
   const { page } = view;
   const menu = page.locator('#engines');
-  await expect(page.locator('#engine')).toContainText('Motorcycle V-twin');
+  await expect(page.locator('#engine')).toContainText('S&S V124');
   await page.keyboard.press('7');
   await page.locator('#engine').focus();
   await page.keyboard.press('Enter');
