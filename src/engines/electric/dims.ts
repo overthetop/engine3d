@@ -12,20 +12,21 @@ const pair = (module: number, small: number, large: number): readonly [Gear, Gea
   { teeth: large, r: (large * module) / 2 },
 ];
 
-const [pinion, wheel] = pair(0.02, 23, 67);
-const [finalPinion, finalWheel] = pair(0.0275, 21, 73);
+/** Z1 to Z4 of the gearbox with the code UMF, as Volkswagen publishes them. */
+const [pinion, wheel] = pair(0.02, 23, 68);
+const [finalPinion, finalWheel] = pair(0.0275, 18, 79);
 
 /** Center of the wheels' axle, seen from the rotor. */
-const axle: Vec2 = [1.7, -0.4];
+const axle: Vec2 = [1.7, -0.75];
 
-/** Where a shaft must sit to touch both the rotor's pinion and the axle's gear. The upper one of two places. */
+/** Where a shaft must sit to touch both the rotor's pinion and the axle's gear. The lower one of two places. */
 function idlerCenter(): Vec2 {
   const [a, b] = [pinion.r + wheel.r, finalPinion.r + finalWheel.r];
   const d = Math.hypot(...axle);
   const forward = (a * a - b * b + d * d) / (2 * d);
   const up = Math.sqrt(a * a - forward * forward);
   const [x, y] = [axle[0] / d, axle[1] / d];
-  return [x * forward - y * up, y * forward + x * up];
+  return [x * forward + y * up, y * forward - x * up];
 }
 
 /**
@@ -42,8 +43,9 @@ export const dims = {
   slotR: 0.99,
   rotorR: 0.742,
   shaftR: 0.25,
-  jacketR: 1.22,
-  housingR: 1.32,
+  housingR: 1.36,
+  /** Both ends of the stator housing. The bearing shield and the intermediate housing close it. */
+  barrelZ: [-0.8, 0.92],
   gears: { pinion, wheel, finalPinion, finalWheel },
   /** Middle of each gear pair. */
   gearZ: [-1.56, -2.16],
@@ -55,7 +57,7 @@ export const dims = {
   axle,
   diffZ: -1.72,
   /** Floor and rim of the inverter's tray. */
-  trayY: [1.46, 2.02],
+  trayY: [1.475, 2.3],
 } as const;
 
 /** Turns of the counter shaft and of the wheels for one turn of the rotor. */

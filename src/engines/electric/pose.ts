@@ -19,12 +19,12 @@ const axleStart = toAxle + HALF_TURN - HALF_TURN / gears.finalWheel.teeth + (toA
 
 /** Turns every shaft in proportion to the rotor. */
 export function createPose(moving: ElectricMoving): Pose {
-  const { rotor, magnets, shaft, races, cages, sensor, differential, outputs } = moving;
+  const { rotor, balls, counter, axle: wheels } = moving;
   return (phase) => {
     const turn = phase * RAD;
-    for (const group of [rotor, magnets, shaft, races, sensor]) group.rotation.z = turn;
-    cages.rotation.z = turn * CAGE_RATIO;
-    moving.idler.rotation.z = idlerStart - turn * idlerRatio;
-    differential.rotation.z = outputs.rotation.z = axleStart + turn * axleRatio;
+    for (const group of rotor) group.rotation.z = turn;
+    for (const group of balls) group.rotation.z = turn * CAGE_RATIO;
+    for (const group of counter) group.rotation.z = idlerStart - turn * idlerRatio;
+    for (const group of wheels) group.rotation.z = axleStart + turn * axleRatio;
   };
 }

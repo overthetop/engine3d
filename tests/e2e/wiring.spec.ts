@@ -131,11 +131,12 @@ test('a sensor inside a closed housing shows through glass, until it is left', a
   const view = await open({ engine: 'electric' });
   const glass = () => view.run((app) => app.assembly.parts.filter(({ ghost }) => ghost > 0.5).map(({ id }) => id));
   await view.run((app) => app.selectDevice('current'));
-  await expect.poll(glass).toEqual(['invertercase', 'controlboard', 'invertercover']);
-  await view.run((app) => app.selectDevice('oil'));
+  const around = ['invertercase', 'screen', 'invertercover', 'lidseal', 'driverboard', 'controlboard'];
+  await expect.poll(glass).toEqual(around);
+  await view.run((app) => app.selectDevice('vehicle'));
   await expect.poll(glass).toEqual([]);
   await view.run((app) => app.selectDevice('current'));
-  await expect.poll(glass).toHaveLength(3);
+  await expect.poll(glass).toEqual(around);
   await view.run((app) => app.select('housing'));
   await expect.poll(glass).toEqual([]);
 });
