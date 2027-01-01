@@ -3,7 +3,7 @@ import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import type { Vec2, Vec3 } from '../../../types';
 import { type M47Moving, turning } from '../moving';
-import { type BeltWheel, serpentine } from '../serpentine';
+import { type BeltWheel, serpentine } from '../../../modeling/serpentine';
 import { TENSIONER_SHAFT } from './timingcase';
 
 /** The two ribbed belts: planes, wheels and radii. The wheels of the main belt go around counterclockwise. */

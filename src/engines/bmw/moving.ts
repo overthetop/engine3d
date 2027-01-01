@@ -3,7 +3,7 @@ import type { ChainLinks } from '../../modeling/chain';
 import type { PartInstances } from '../../modeling/part';
 import type { PistonRings } from '../../motion/piston';
 
-/** A wheel and how fast it turns compared with the crankshaft. */
+/** A piece that turns, and how fast compared with the crankshaft. Negative if it turns the other way. */
 export interface Wheel {
   spin: Group;
   ratio: number;
@@ -11,17 +11,24 @@ export interface Wheel {
 
 /** Pieces the pose moves. Each is set by the builder of its part. */
 export interface BmwMoving {
-  crank: Group;
-  flywheel: Group;
+  wheels: Wheel[];
   liners: Group;
-  cams: Group[];
-  timingWheels: Wheel[];
-  pumpWheels: Group[];
-  accessory: Wheel[];
   timingChain: ChainLinks;
   pumpChain: ChainLinks;
   piston: PartInstances;
-  rods: PartInstances;
+  pins: PartInstances;
   rings: PistonRings;
-  valves: Record<'intake' | 'exhaust' | 'spring' | 'finger', PartInstances>;
+  rods: PartInstances;
+  rodShells: PartInstances;
+  intakeValves: PartInstances;
+  exhaustValves: PartInstances;
+  springs: PartInstances;
+  fingers: PartInstances;
+  shims: PartInstances;
+}
+
+/** Remember a piece that turns with a fixed ratio. */
+export function turning(moving: BmwMoving, spin: Group, ratio: number): Group {
+  (moving.wheels ??= []).push({ spin, ratio });
+  return spin;
 }

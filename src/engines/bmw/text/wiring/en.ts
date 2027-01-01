@@ -3,14 +3,14 @@ import type { BmwText } from '../../catalog';
 export const wiring: BmwText['wiring'] = {
   unit: {
     name: 'Engine computer',
-    what: 'An MS S54 control unit with 134 pins and two processors, each working with 32 bits. All signal wires end at its plugs.',
+    what: 'A control unit of the type MS S54 with two processors, each working with 32 bits. All signal wires end at its plugs.',
     signal:
       'One processor handles air, throttles and ignition. The other handles fuel mixture and emissions, and watches for misfires. Both use the same signals, up to 8,000 rpm.',
     fault: 'The engine does not start, or runs on default values with reduced power.',
   },
   crank: {
     name: 'Crankshaft speed sensor',
-    what: 'A coil with a magnet at the rear of the block. It looks at a steel wheel with room for 60 teeth, of which two are missing.',
+    what: 'A coil with a magnet at the rear of the block. It looks at a steel wheel on the last counterweight, with room for 60 teeth, of which two are missing.',
     signal: 'Each of the 58 teeth makes one wave of alternating voltage. The gap tells the computer where piston 1 is.',
     fault: 'Without this signal there is no spark and no fuel. The starter turns, but nothing happens.',
   },
@@ -61,7 +61,8 @@ export const wiring: BmwText['wiring'] = {
     what: 'Three rings of piezo ceramic, bolted to the block. Each listens to two neighboring cylinders.',
     signal:
       'Knocking makes the block ring at several thousand vibrations per second, and the ceramic turns that into a tiny voltage. The computer then fires that cylinder later.',
-    fault: 'Less power, since the ignition stays late as a precaution. The bolt must be tightened to exactly 20 Nm.',
+    fault:
+      'Less power, since the ignition stays late as a precaution. A sensor that sits loose or on dirt hears nothing.',
   },
   lambda: {
     name: 'Oxygen sensors before the converters',
@@ -93,21 +94,21 @@ export const wiring: BmwText['wiring'] = {
   },
   vanos: {
     name: 'VANOS solenoid valves',
-    what: 'Four valves on top of the VANOS unit, two for each camshaft. One turns it earlier, the other later.',
+    what: 'Four valves in one block at the front edge of the VANOS unit, two for each camshaft. One lets oil in, the other lets it out.',
     signal:
       'The computer pulses the current many times per second. The valves let oil at 100 bar to one side of a piston or to the other.',
     fault: 'Rattling, uneven idle and a flat spot at medium speed. Often only the seals or a plug are to blame.',
   },
   throttle: {
     name: 'Throttle motor',
-    what: 'An electric motor with a gear, between cylinders 3 and 4. It turns the shaft of all six throttles.',
+    what: 'An electric motor with a gear, below cylinders 4 and 5. It turns the shaft of all six throttles.',
     signal:
       'Two wires drive it in both directions, three more report its angle. It opens the throttles completely in about 0.11 s.',
     fault: 'A warning light and reduced power, mostly from worn plastic gears.',
   },
   idle: {
     name: 'Idle air valve',
-    what: 'A rotary valve at the rear, under the throttles. It lets air past them through a separate pipe.',
+    what: 'A rotary valve below the throttles of cylinders 2 and 3. It lets air past them through a separate pipe.',
     signal:
       'Two windings pull a rotary slide in opposite directions. The ratio of their pulses sets the opening, and with it an idle speed near 900 rpm.',
     fault: 'The engine stalls at traffic lights or idles too fast. Cleaning the valve often helps.',
