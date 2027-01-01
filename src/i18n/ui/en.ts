@@ -3,7 +3,7 @@ export const en = {
   app: 'Engine Inspector',
   titleSuffix: '3D Exploded Inspector',
   description:
-    'Take apart a Volkswagen turbo diesel, a BMW straight six, a BMW four-cylinder diesel, a turbocharged Audi four-cylinder, a Volkswagen hybrid engine, an S&S motorcycle V-twin, the AVDS-1790 V12 diesel of the M60 tank, the CFM56-7B turbofan of the Boeing 737, the Volkswagen APP 310 electric drive, a Tesla rear drive unit, the MAN B&W S50MC-C two-stroke ship engine and the Fairbanks-Morse 38D8⅛ submarine diesel in 3D, part by part.',
+    'Take apart a Volkswagen turbo diesel, a BMW straight six, a BMW four-cylinder diesel, a turbocharged Audi four-cylinder, the Mercedes-Benz M264, a Volkswagen hybrid engine, an S&S motorcycle V-twin, the AVDS-1790 V12 diesel of the M60 tank, the CFM56-7B turbofan of the Boeing 737, the Volkswagen APP 310 electric drive, a Tesla rear drive unit, the MAN B&W S50MC-C two-stroke ship engine and the Fairbanks-Morse 38D8⅛ submarine diesel in 3D, part by part.',
   language: 'Language',
   stage: 'Interactive 3D engine',
   canvas:

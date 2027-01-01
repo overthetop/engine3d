@@ -1,0 +1,17 @@
+body[data-engine='m264'] {
+  --bg-1: #261a23;
+  --bg-0: #0f0a0e;
+  --panel: #1d141b;
+  --panel-2: #2d2029;
+  --line: #4a3544;
+  --line-2: #7b5870;
+  --ink: #fbf4f8;
+  --ink-2: #dcc8d4;
+  --ink-3: #b89eae;
+  --accent: #f29ad0;
+  --accent-ink: #350a24;
+  --rotating: #f7b3dc;
+  --topend: #9ccdf0;
+  --fuel: #ffb37a;
+  --block: #c6bfc4;
+}
