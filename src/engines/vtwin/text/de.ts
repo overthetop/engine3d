@@ -129,7 +129,7 @@ const text: VTwinText = {
       what: 'Zwei Ventile pro Zylinder, ein großes für den Einlass und ein kleineres für den Auslass. Jedes hat zwei Federn und einen Kipphebel auf einer Stahlwelle.',
       purpose:
         'Eine Stoßstange hebt ein Ende des Kipphebels, das andere drückt das Ventil auf. Der Hebel vergrößert die Bewegung um etwa 1,4. Die Federn schließen das Ventil wieder.',
-      note: 'Luft und Kraftstoff strömen gemeinsam durch das Einlassventil. Zwei große Ventile passen zu gemütlichen Drehzahlen. Der Diesel hat vier kleine pro Zylinder, direkt von obenliegenden Nockenwellen betätigt.',
+      note: 'Luft und Kraftstoff strömen gemeinsam durch das Einlassventil. Zwei große Ventile passen zu gemütlichen Drehzahlen. Der Diesel hat vier kleine pro Zylinder, betätigt von obenliegenden Nockenwellen über kurze Hebel.',
       wear: [
         ['Lautes Ticken an einem Zylinder', 'verschlissene Kipphebelbuchse oder defekter Stößel.'],
         ['Patschen zurück in den Einlass', 'verbranntes oder klemmendes Einlassventil.'],

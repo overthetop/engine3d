@@ -120,7 +120,7 @@ const text: VTwinText = {
       what: 'Two valves per cylinder, a large intake and a smaller exhaust. Each has two springs and a rocker arm that turns on a steel shaft.',
       purpose:
         'A pushrod lifts one end of the rocker and the other end presses the valve open. The rocker multiplies the movement by about 1.4. The springs close the valve again.',
-      note: 'Air and fuel enter together past the intake valve. Two large valves suit relaxed engine speeds. The diesel uses four small ones per cylinder and drives them directly from overhead cams.',
+      note: 'Air and fuel enter together past the intake valve. Two large valves suit relaxed engine speeds. The diesel uses four small ones per cylinder and opens them with overhead cams and short fingers.',
       wear: [
         ['Loud ticking from one cylinder', 'worn rocker bushing or a collapsed lifter.'],
         ['Popping back through the intake', 'a burnt or sticking intake valve.'],

@@ -13,10 +13,10 @@ export interface Expected {
 
 export const EXPECTED: Readonly<Record<string, Expected>> = {
   diesel: {
-    parts: 24,
-    devices: 17,
-    title: 'Inline-4 Turbo Diesel',
-    heroes: ['pistons', 'crank', 'injectors', 'intake'],
+    parts: 83,
+    devices: 36,
+    title: 'Volkswagen 2.0\u00a0TDI (EA288)',
+    heroes: ['pistons', 'crank', 'injectors', 'dpf'],
     running: ['Cylinder 1Power', 'Cylinder 2Exhaust', 'Cylinder 3Compression', 'Cylinder 4Intake'],
   },
   bmw: {

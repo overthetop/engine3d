@@ -3,120 +3,236 @@ import type { DieselText } from '../../catalog';
 export const wiring: DieselText['wiring'] = {
   unit: {
     name: 'Engine computer',
-    what: 'A sealed control unit on the intake side of the block. Every signal wire ends at one of its two plugs.',
+    what: 'The control unit for injection, boost, exhaust cleaning and glowing. All signal wires of the engine end at its plugs.',
     signal:
-      'It reads the sensors, then works out fuel quantity, injection timing and boost for every single injection. Other computers in the car reach it over a data bus.',
-    fault: 'The engine does not start, or runs with reduced power on default values.',
+      'It reads the pedal and the sensors, and works out fuel, air and exhaust return for each stroke many times a second.',
+    fault: 'The engine does not start, or runs with reduced power. After a replacement it must be matched to the car.',
   },
   crank: {
     name: 'Crankshaft speed sensor',
-    what: 'A coil with a magnet, low on the block near the flywheel. It looks at a toothed ring that turns with the crankshaft.',
-    signal:
-      'Each passing tooth makes one wave of alternating voltage, below 1 V while cranking and far more at speed. A gap in the teeth marks the position of piston 1.',
-    fault:
-      'Without this signal there is no injection: the starter turns, but the engine does not fire or stops while driving.',
+    what: 'A Hall sensor in the rear seal flange. It looks at a ring of magnetic poles that turns with the crankshaft.',
+    signal: 'Every pole switches the voltage between about 0 and 5 V. A gap in the ring tells where piston 1 is.',
+    fault: 'The engine dies or does not start, although the starter turns.',
   },
   cam: {
     name: 'Camshaft position sensor',
-    what: 'A Hall sensor on the cylinder head cover. It watches a trigger wheel on the camshaft.',
+    what: 'A Hall sensor in the cover, above a disc on the second camshaft.',
     signal:
-      'It switches between 0 and 5 V. The crankshaft passes the same angle twice per cycle, and this signal tells compression from exhaust.',
-    fault: 'Long cranking before the engine starts. Once running, many engines carry on without it.',
+      'One pulse per turn of the camshaft. It shows which cylinder comes next, and how far the adjuster has turned the camshaft.',
+    fault: 'Long cranking and a fault code. The adjustment of the camshaft is switched off.',
+  },
+  airmass: {
+    name: 'Air mass meter',
+    what: 'A heated film at the start of the intake pipe, right behind the air filter.',
+    signal:
+      'It reports how much fresh air flows in. The computer uses it to set the exhaust return and to keep smoke away.',
+    fault: 'Weak pulling, more smoke and a fault code. Check the pipe behind it for cracks first.',
+  },
+  boost: {
+    name: 'Boost pressure sensor',
+    what: 'A sensor on the housing in front of the charge air cooler.',
+    signal:
+      'Its voltage rises with the pressure, from about 0.5 to 4.5 V. The computer moves the vanes until the pressure fits.',
+    fault: 'Reduced power and a fault code for boost. Look for a slipped pipe before you change it.',
+  },
+  chargetemp: {
+    name: 'Air temperature before cooler',
+    what: 'A probe in the air duct on the outside of the cooler.',
+    signal:
+      'Its resistance falls as the air gets hotter. Together with the second probe it shows how well the cooler works.',
+    fault: 'A fault code. The computer uses a fixed value, and the engine may pull less.',
+  },
+  manifoldtemp: {
+    name: 'Air temperature after cooler',
+    what: 'A probe in the intake manifold, right in front of the head.',
+    signal: 'Its resistance falls as the air gets warmer. The computer sets the pump of the charge air circuit by it.',
+    fault: 'A fault code, and a pump that runs too much or too little.',
+  },
+  railpressure: {
+    name: 'Rail pressure sensor',
+    what: 'A sensor at the front end of the fuel rail. A steel membrane inside bends with the pressure.',
+    signal:
+      'About 0.5 V without pressure and 4.5 V near the maximum. The computer corrects the pressure with two valves.',
+    fault: 'The engine does not start or stops. Never open the rail while the engine runs.',
+  },
+  fueltemp: {
+    name: 'Fuel temperature sensor',
+    what: 'A probe in the supply hose in front of the high-pressure pump.',
+    signal:
+      'Its resistance falls as the fuel warms up. The computer corrects the amount and protects the pump from fuel that is too hot.',
+    fault: 'A fault code. The computer uses a fixed value.',
   },
   coolant: {
     name: 'Coolant temperature sensor',
-    what: 'A brass probe in the coolant outlet at the front of the cylinder head.',
+    what: 'A probe in the connection at the flywheel end of the head.',
     signal:
-      'Its resistance falls as it warms: about 2,500 Ω at 20 °C and 300 Ω at 80 °C. The computer reads the voltage that is left over.',
-    fault: 'Hard cold starts, wrong glow time, and a radiator fan that runs all the time.',
+      'A few thousand ohms when cold, a few hundred when hot. It decides on glowing, and on when the coolant pump is switched on.',
+    fault: 'Hard cold start, a wrong gauge, or a fan that runs all the time.',
   },
-  boost: {
-    name: 'Boost pressure and temperature sensor',
-    what: 'A small pressure cell with a temperature probe, plugged into the intake manifold behind the intercooler.',
+  oilpressure: {
+    name: 'Oil pressure switches',
+    what: 'Two switches on the oil filter module, one for each stage of the pump.',
     signal:
-      'Pressure gives about 0.5 to 4.5 V. A second wire reports the air temperature, so the computer can work out the mass of air.',
-    fault: 'Low power and black smoke, because fuel no longer matches the air.',
+      'One closes at 0.3 to 0.6 bar, the other at 2.5 to 3.2 bar. The computer checks with them whether the stage is right.',
+    fault: 'A warning in the display. Switch off at once and measure the pressure with a gauge.',
   },
-  rail: {
-    name: 'Rail pressure sensor',
-    what: 'A steel cell screwed into the end of the fuel rail. It carries the full injection pressure.',
+  oillevel: {
+    name: 'Oil level and temperature sensor',
+    what: 'A sensor in the floor of the oil pan. It sends sound through the oil and waits for the echo.',
     signal:
-      'A thin steel membrane bends by thousandths of a millimeter, and strain gauges on it turn that into 0.5 to 4.5 V for 0 to 2,000 bar.',
-    fault: 'The engine stalls, will not start, or runs at a low fixed pressure.',
+      'It reports level and temperature as pulses on one wire. The display uses it for the oil level and the next service.',
+    fault: 'Wrong warnings about the oil level. Check with the dipstick first.',
   },
-  oil: {
-    name: 'Oil pressure sensor',
-    what: 'A threaded sender in the main oil gallery, on the side of the block near the oil filter.',
-    signal: 'It reports the pressure behind the filter as a voltage, about 1 bar at hot idle and 4 bar at speed.',
-    fault: 'A false warning, or none when it matters. Check with a mechanical gauge before driving on.',
-  },
-  knock: {
-    name: 'Combustion noise sensor',
-    what: 'A ring of piezo ceramic, bolted flat to the block between cylinders 2 and 3.',
+  oxygen: {
+    name: 'Oxygen sensor',
+    what: 'A probe in front of the oxidation converter, with a heater inside.',
     signal:
-      'Each combustion shakes the block, and the ceramic turns that into a tiny voltage. The computer hears whether the small pilot injections arrive.',
-    fault: 'A harder diesel knock when cold, since pilot injections are no longer corrected.',
+      'It reports how much oxygen is left. The computer corrects air and fuel, and heats the filter for cleaning with it.',
+    fault: 'More smoke and a fault code. The filter no longer cleans itself.',
   },
-  exhaust: {
-    name: 'Exhaust temperature sensor',
-    what: 'A long probe that reaches into the exhaust gas just before the turbine.',
-    signal: 'Two different metals joined at the tip make about 0.04 mV per degree, or 29 mV at 700 °C.',
-    fault: 'Reduced power as a precaution, and the particulate filter no longer cleans itself.',
+  nox: {
+    name: 'Nitrogen oxide sensor',
+    what: 'A probe behind the converter with a small computer of its own on the cable.',
+    signal:
+      'It measures nitrogen oxides and sends the value over the data bus. A second one sits behind the filter, outside this model.',
+    fault: 'A warning for the exhaust system, and wrong amounts of reductant.',
+  },
+  gastemp: {
+    name: 'Exhaust temperature probes',
+    what: 'Three probes: before the turbine, behind the converter and behind the filter.',
+    signal:
+      'Their resistance changes with heat of several hundred degrees. They protect the turbo and guide the cleaning of the filter.',
+    fault: 'No cleaning of the filter and less power. Do not swap them: they differ in length and bend.',
+  },
+  egrtemp: {
+    name: 'Exhaust return temperature probe',
+    what: 'A probe in the pipe between the exhaust cooler and the compressor.',
+    signal: 'It shows whether the cooler works. The compressor must not get gas that is too hot.',
+    fault: 'A fault code, and the exhaust return is switched off.',
+  },
+  filterpressure: {
+    name: 'Filter pressure sensor',
+    what: 'A sensor on a bracket at the head. Two thin pipes join it to the exhaust in front of and behind the filter.',
+    signal: 'The difference between both sides shows how much soot the filter holds.',
+    fault: 'Warning lamp for the filter. Check the pipes for cracks and blockage before you change the sensor.',
+  },
+  vaneposition: {
+    name: 'Vane position sensor',
+    what: 'A sensor in the lid of the vacuum capsule on the turbocharger.',
+    signal: 'Its voltage follows the rod of the capsule. So the computer sees whether the vanes really move.',
+    fault: 'Reduced power and a fault code for boost.',
+  },
+  throttle: {
+    name: 'Throttle motor',
+    what: 'The motor of the flap in front of the charge air cooler, with a sensor for its position.',
+    signal: 'The computer turns the flap with pulses and sees its angle through the sensor.',
+    fault: 'The flap stays open. The engine shakes when switched off, and the filter heats up badly.',
   },
   injectors: {
-    name: 'Injector solenoids',
-    what: 'A coil on top of every injector. It lifts a small valve, and fuel pressure then opens the needle.',
+    name: 'Injectors',
+    what: 'Four solenoid injectors in the middle of the cylinders. Here only their cables are shown.',
     signal:
-      'About 80 V from the computer drives some 20 A through the coil in a fraction of a millisecond. A lower current then holds the valve open.',
-    fault: 'One cylinder drops out: rough idle, less power and a fault code for that cylinder.',
+      'The computer opens them with a short high pulse and then holds them with less. The length of the pulse sets the amount.',
+    fault: 'Rough running on one cylinder. Never unplug them while the engine runs: the voltage is dangerous.',
   },
   glow: {
-    name: 'Glow plug feeds',
-    what: 'A push-on terminal at the outer end of each glow plug. The cylinder head is the way back for the current.',
+    name: 'Glow plugs with pressure sensor',
+    what: 'Four glow plugs below the intake ports, each with its own sensor and a plug with four contacts.',
     signal:
-      'Each plug draws about 15 A at first and less as it heats, because its resistance rises. The computer switches every plug separately.',
-    fault: 'White smoke and rough running after a cold start.',
+      'Up to 11.5 V heats the rod to 1,000 °C. Two wires feed the sensor, one brings back the pressure in the cylinder.',
+    fault: 'Hard cold start, or a code for one cylinder. Check first that the plug is fully seated.',
+  },
+  glowunit: {
+    name: 'Glow plug control unit',
+    what: 'A small box that switches the heavy current for the glow plugs. In the car it sits beside the engine, here on the cooler.',
+    signal: 'It sends power in pulses and reports a failed plug to the engine computer.',
+    fault: 'All glow plugs stay cold, and the engine starts badly in winter.',
   },
   metering: {
     name: 'Fuel metering valve',
-    what: 'A solenoid valve on the high-pressure pump. It limits how much fuel the pump may draw in.',
-    signal:
-      'The computer pulses the current about 200 times a second. Longer pulses change the valve position and with it the rail pressure.',
-    fault: 'Rail pressure swings, so the engine surges, stalls or switches to reduced power.',
+    what: 'A valve at the inlet of the high-pressure pump.',
+    signal: 'Without current it is open. The computer closes it with pulses until only the needed fuel gets in.',
+    fault: 'The engine stops or does not start. Metal on its strainer means that the pump is breaking up.',
   },
-  egrvalve: {
-    name: 'Exhaust recirculation valve',
-    what: 'A small motor with gears on the exhaust side. It opens the way for exhaust gas back into the intake.',
+  railvalve: {
+    name: 'Rail pressure control valve',
+    what: 'A valve at the flywheel end of the fuel rail.',
     signal:
-      'Two wires drive the motor in both directions. Three more belong to a position sensor that reports how far the valve is open.',
-    fault: 'Stuck open, it brings black smoke and poor pulling. Stuck shut, it raises nitrogen oxides.',
+      'Current holds it shut. It lets fuel escape to lower the pressure quickly, or to warm the fuel after a cold start.',
+    fault: 'The engine does not start, because no pressure builds up.',
   },
-  throttle: {
-    name: 'Intake flap',
-    what: 'A motorized flap at the entrance of the intake manifold. It stands wide open most of the time.',
+  oilvalve: {
+    name: 'Oil pressure control valve',
+    what: 'A valve in the side of the block that switches the stage of the oil pump.',
+    signal: 'With current the pump works in the low stage, without current in the high one.',
+    fault: 'A fault code. The oil pressure stays high, which does no harm but costs some fuel.',
+  },
+  camvalve: {
+    name: 'Camshaft control valve',
+    what: 'An electromagnet in front of the camshaft adjuster.',
+    signal: 'Pulses from the computer set how far its pin comes out, and so how far the camshaft turns.',
+    fault: 'Codes P0011 or P0016 and less power.',
+  },
+  pumpvalve: {
+    name: 'Coolant pump valve',
+    what: 'A valve on top of the coolant pump.',
+    signal: 'With current a sleeve slides over the wheel of the pump, and the coolant stands still.',
+    fault: 'Without current the coolant always flows. The engine only warms up more slowly.',
+  },
+  vanes: {
+    name: 'Boost control valve',
+    what: 'A valve at the head that sends vacuum to the capsule of the turbocharger.',
+    signal: 'Pulses set the vacuum between nothing and that of the pump. More vacuum closes the vanes.',
+    fault: 'No boost at low speed, or too much. Check the hoses first.',
+  },
+  egrhigh: {
+    name: 'Hot exhaust return motor',
+    what: 'The motor of the valve at the intake manifold that returns hot exhaust.',
+    signal: 'The computer turns the valve and reads its position from a sensor inside.',
+    fault: 'A fault code. Soot makes the valve stick, open or shut.',
+  },
+  egrlow: {
+    name: 'Cooled exhaust return motor',
+    what: 'The motor of the valve behind the cooler for clean exhaust.',
+    signal: 'The computer turns the valve and reads its position from a sensor inside.',
+    fault: 'A fault code and a warning for the exhaust system.',
+  },
+  reductant: {
+    name: 'Reductant injector',
+    what: 'A solenoid valve on top of the exhaust module.',
+    signal: 'Pulses set how much urea solution is sprayed in. Coolant keeps the valve from overheating.',
+    fault:
+      'A warning for the exhaust system and white crystals. Without repair the car refuses to start after a countdown.',
+  },
+  heater: {
+    name: 'Breather heater',
+    what: 'A heater in the outlet of the breather.',
+    signal: 'It gets power at low temperatures and keeps water from freezing in the hose.',
+    fault: 'In hard frost ice blocks the hose, and oil is pressed out of seals.',
+  },
+  flap: {
+    name: 'Exhaust flap motor',
+    what: 'The motor of the flap in the front pipe.',
     signal:
-      'It closes partly to draw in exhaust gas or heat the particulate filter, and fully for a smooth stop. A sensor reports its angle.',
-    fault: 'The engine shakes as it stops, or lacks power if the flap jams.',
+      'It closes the flap a little, until enough exhaust flows back through the cooler. A sensor reports the angle.',
+    fault: 'Codes P0475, P0477 or P0478. The flap stays open, and the exhaust return works less.',
   },
   starter: {
-    name: 'Starter connections',
-    what: 'A heavy cable straight from the battery, and a thin wire that tells the solenoid to engage.',
-    signal:
-      'The thin wire carries a few amps. The cable, 35 mm² thick, then feeds several hundred amps, so any poor contact costs cranking speed.',
-    fault: 'Only a click, or slow cranking. Often it is a loose nut or a corroded cable, not the motor.',
+    name: 'Starter',
+    what: 'The electric motor with its solenoid, next to the flywheel.',
+    signal: 'The thick cable comes straight from the battery. A thin wire switches the solenoid.',
+    fault: 'A click or nothing at all. Disconnect the battery before you touch the thick cable: it has no fuse.',
   },
   alternator: {
-    name: 'Alternator connections',
-    what: 'A thick cable to the battery plus and one data wire for the regulator.',
-    signal:
-      'It charges at about 14 V. Over the data wire the computer asks for more or less, for example less while the engine accelerates.',
-    fault: 'The battery light comes on and the battery runs flat within an hour or so.',
+    name: 'Alternator',
+    what: 'The generator on the ribbed belt.',
+    signal: 'It feeds the car with about 14 V. Over one wire the computer tells it how much to deliver.',
+    fault: 'The battery lamp lights up. Measure the voltage at the battery with the engine running.',
   },
   vehicle: {
-    name: 'Vehicle connector',
-    what: 'The plug between the engine harness and the rest of the car.',
-    signal:
-      'It brings fused battery supply for the computer. A twisted pair of data wires talks to dashboard, gearbox and brakes at 500,000 bits per second.',
-    fault: 'Without supply the engine is dead. With a data fault it often runs, but warning lights come on.',
+    name: 'Plug to the car',
+    what: 'The plug that joins the loom of the engine with that of the car.',
+    signal: 'It brings fused power and ground, and the two wires of the data bus to all other computers.',
+    fault: 'Nothing works, or many fault codes appear at once.',
   },
 };

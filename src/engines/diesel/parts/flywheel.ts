@@ -1,46 +1,53 @@
+import type { BufferGeometry } from 'three';
 import * as Kit from '../../../modeling/kit';
-import type { DieselMoving } from '../moving';
 import type { Part } from '../../../modeling/part';
+import { type DieselMoving, turning } from '../moving';
 
-/** Flywheel. */
+/** Teeth and radius of the ring that the starter turns. */
+export const RING_GEAR = { teeth: 132, r: 1.22, z: -2.2 };
+
+/** Dual-mass flywheel: two discs with long springs between them that swallow the jolts of the four cylinders. */
 export function flywheel(p: Part, moving: DieselMoving): void {
-  const spin = (moving.flywheel = p.addGroup(0, 0, -2.45));
+  const spin = turning(moving, p.addGroup(), 1);
+  const at = (g: BufferGeometry, z: number) => Kit.at(g, 0, 0, z);
+  // First mass, bolted to the crankshaft, with a channel for the springs
+  p.mesh('forged', [at(Kit.lathe([[0.12, -0.05], [0.5, -0.05], [0.54, -0.1], [0.66, -0.16], [1.1, -0.16], [1.14, -0.12], [1.14, 0.04], [0.72, 0.04], [0.68, 0.02], [0.4, 0.02], [0.38, 0.05], [0.12, 0.05], [0.12, -0.05]], 56, 'z'), -2.15)], spin); // prettier-ignore
+  p.mesh('steel', [at(Kit.gear(RING_GEAR.r, RING_GEAR.teeth, 0.1, { bore: 1.138, depth: 0.04, bevel: 0.004 }), RING_GEAR.z)], spin); // prettier-ignore
+  // Lid over the springs, and the springs seen in the gap
+  p.mesh('zinc', [at(Kit.ring(0.74, 1.12, 0.03, 'z', 56), -2.33)], spin);
+  const springs = [0, Math.PI].map((turn) =>
+    Kit.tube(
+      Array.from({ length: 90 }, (_, i) => {
+        // prettier-ignore
+        const a = turn + 0.2 + (i / 89) * (Math.PI - 0.4);
+        const c = (i / 89) * Math.PI * 2 * 14;
+        const r = 0.9 + Math.cos(c) * 0.05;
+        return [Math.cos(a) * r, Math.sin(a) * r, -2.36 + Math.sin(c) * 0.03] as const;
+      }),
+      0.013,
+      96,
+      3,
+    ),
+  );
+  p.mesh('satin', springs, spin);
+  // Needle bearing for the shaft of the gearbox
+  p.mesh('steel', [at(Kit.ring(0.075, 0.12, 0.12, 'z', 24), -2.16)], spin);
+  // Second mass with the face for the clutch, and the holes for its bolts
+  const face = Kit.poly(Kit.circle(56, 1.08));
+  Kit.hole(face, 0, 0, 0.32);
+  for (const [x, y] of Kit.circle(9, 0.99)) Kit.hole(face, x, y, 0.035);
+  for (const [x, y] of Kit.circle(6, 0.52, 0.2)) Kit.hole(face, x, y, 0.07);
+  p.mesh('satin', [at(Kit.ext(face, 0.07, { bevel: 0.012, curve: 7 }), -2.45), at(Kit.ring(0.32, 0.42, 0.14, 'z', 48), -2.42)], spin); // prettier-ignore
+  p.mesh('polish', [at(Kit.ring(0.62, 0.93, 0.008, 'z', 56, 0), -2.487)], spin);
   p.mesh(
-    'satin',
-    [
-      Kit.lathe(
-        [
-          [0.1, -0.09],
-          [0.36, -0.09],
-          [0.38, -0.05],
-          [0.68, -0.05],
-          [0.7, -0.1],
-          [1.12, -0.1],
-          [1.13, -0.09],
-          [1.13, 0.1],
-          [0.5, 0.1],
-          [0.46, 0.06],
-          [0.3, 0.06],
-          [0.28, 0.14],
-          [0.1, 0.14],
-          [0.1, -0.09],
-        ],
-        72,
-        'z',
-      ),
-    ],
+    'bolt',
+    Kit.circle(8, 0.23).flatMap(([x, y]) => Kit.boltAt(0.045, 0.06, x, y, -2.2, -Math.PI / 2)),
     spin,
   );
-  p.mesh('forged', [Kit.at(Kit.gear(1.21, 108, 0.09, { bore: 1.128, depth: 0.045, bevel: 0.004 }), 0, 0, 0.04)], spin);
-  const b = [];
-  for (let i = 0; i < 6; i++) {
-    const a = (i * Math.PI) / 3;
-    b.push(...Kit.boltAt(0.045, 0.06, Math.cos(a) * 0.19, Math.sin(a) * 0.19, -0.09, -Math.PI / 2));
-  }
-  for (let i = 0; i < 9; i++) {
-    const a = (i * Math.PI * 2) / 9;
-    b.push(Kit.at(Kit.cyl(0.026, 0.05, 'z', 14), Math.cos(a) * 1.05, Math.sin(a) * 1.05, -0.12));
-  }
-  p.mesh('bolt', b, spin);
+  p.mesh(
+    'steel',
+    Kit.circle(3, 0.99, 0.35).map(([x, y]) => Kit.at(Kit.cyl(0.03, 0.1, 'z', 12), x, y, -2.5)),
+    spin,
+  );
   p.anchors.push([0, 0, -2.3]);
 }
