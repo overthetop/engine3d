@@ -1,72 +1,79 @@
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
-import type { Vec2, Vec3 } from '../../../types';
+import type { Vec3 } from '../../../types';
 import { dims } from '../dims';
-import { bolts, onBothSides } from '../shapes';
+import { band, bolts, boltsAround, boltsFacing, edge, onBothSides, perCylinder, slab } from '../shapes';
+import { FRAME } from './block';
 
-const Y = 1.105;
-const X = 0.585;
-const STACK_Z = -2.52;
+const Y = 1.335;
+const X = 0.6;
+const WALL = FRAME.wide;
+const PITCH = dims.cylinders[0] - dims.cylinders[1];
+/** z of the outlet, ahead of the first cylinder. */
+const OUT_Z = 4.34;
 
-/** Water-cooled exhaust manifolds along both sides, ending in a riser at the generator end. */
+/** Water-cooled exhaust manifolds inside the frame, one section for each cylinder. */
 export function exhaust(p: Part): void {
   onBothSides((s, bank) => {
-    const add = (...args: Parameters<typeof p.add>) => p.addBank(bank, ...args);
+    const add = (...args: Parameters<Part['add']>) => p.addBank(bank, ...args);
     for (const z of dims.cylinders) {
-      // One cast section per cylinder: double-walled, with a branch that meets the exhaust ports
-      add('heat', Kit.at(Kit.ext(Kit.rect(0.36, 0.38, 0.13), 0.54, { bevel: 0.022, round: 1, curve: 3 }), s * X, Y, z));
-      add('heat', Kit.at(Kit.box(0.09, 0.2, 0.36, 0), s * 0.402, Y, z));
-      for (const o of [-0.283, 0.283]) add('heat', Kit.at(Kit.ext(Kit.rect(0.43, 0.45, 0.14), 0.03, { bevel: 0.006, curve: 3 }), s * X, Y, z + o)); // prettier-ignore
-      const corners: Vec2[] = [[-0.12, 0.2], [0.12, 0.2], [0.19, 0.08], [0.19, -0.08], [0.12, -0.2], [-0.12, -0.2]]; // prettier-ignore
-      add(
-        'bolt',
-        ...bolts(
-          corners.map(([a, b]): Vec3 => [s * X + s * a, Y + b, z + 0.298]),
-          [0, 0, 1],
-          0.014,
-        ),
-      );
-      // Cover over the cleaning hole
-      add('satin', Kit.aim(Kit.lathe([[0, 0], [0.12, 0], [0.12, 0.022], [0.085, 0.024], [0.07, 0.04], [0, 0.044]], 18), [s * (X + 0.178), Y, z], [s, 0, 0])); // prettier-ignore
-      add(
-        'bolt',
-        ...bolts(
-          Kit.circle(6, 0.1).map(([a, b]): Vec3 => [s * (X + 0.2), Y + a, z + b]),
-          [s, 0, 0],
-          0.013,
-        ),
-      );
-      // Pocket for a thermometer, closed with a plug. On the other side, the harness has a probe in each one
-      if (s === 1) add('brass', Kit.at(Kit.hex(0.022, 0.04), X + 0.02, Y + 0.205, z - 0.17));
+      const tube = Kit.rect(0.42, 0.5, 0.07);
+      tube.holes.push(Kit.rectPath(0.34, 0.42, 0.05));
+      add('heat', Kit.at(Kit.ext(tube, PITCH - 0.02, { bevel: 0, curve: 2 }), s * X, Y, z));
+      // Wall toward the outside, in which the hand covers sit
+      add('enamel', Kit.at(Kit.ext(Kit.rect(PITCH - 0.012, 0.6, 0.02), 0.035, { bevel: 0.006, curve: 2 }).rotateY(Math.PI / 2), s * (WALL + 0.006), Y, z)); // prettier-ignore
     }
-    // Front end cap with the cooling-water inlet
-    add('heat', Kit.at(Kit.ext(Kit.rect(0.4, 0.42, 0.13), 0.05, { bevel: 0.012 }), s * X, Y, 4.075));
-    add('copper', Kit.tube([[s * X, Y - 0.05, 4.09], [s * X, Y - 0.05, 4.2], [s * X, Y - 0.12, 4.28], [s * X, Y - 0.27, 4.3]], 0.045, 16, 14)); // prettier-ignore
-    add('bronze', Kit.at(Kit.ring(0.03, 0.075, 0.025, 'y', 20), s * X, Y - 0.28, 4.3));
-    // Riser
-    const [x, top] = [s * 0.68, 3.1];
-    add('heat', Kit.tube([[s * X, Y, -1.94], [s * X, Y, -2.12], [s * 0.62, Y + 0.05, -2.36], [s * 0.67, Y + 0.24, -2.5], [x, Y + 0.5, STACK_Z], [x, 2.3, STACK_Z], [x, top, STACK_Z]], 0.165, 30, 20)); // prettier-ignore
-    add('heat', Kit.at(Kit.ring(0.13, 0.225, 0.04, 'z', 32), s * X, Y, -1.965));
-    for (const y of [1.72, 2.45]) add('heat', Kit.at(Kit.ring(0.16, 0.225, 0.045, 'y', 32), x, y, STACK_Z));
-    add('forged', Kit.at(Kit.ring(0.13, 0.25, 0.045, 'y', 36), x, top, STACK_Z));
-    add('dark', Kit.at(Kit.cyl(0.135, 0.01, 'y', 28, 0), x, top - 0.02, STACK_Z));
-    add('bolt', ...bolts(Kit.circle(10, 0.215).map(([a, b]): Vec3 => [x + a, top + 0.0225, STACK_Z + b]), [0, 1, 0], 0.016)); // prettier-ignore
-    add(
-      'bolt',
-      ...bolts(
-        Kit.circle(8, 0.2).map(([a, b]): Vec3 => [x + a, 1.742, STACK_Z + b]),
-        [0, 1, 0],
-        0.014,
-      ),
-    );
-    add(
-      'bolt',
-      ...bolts(
-        Kit.circle(8, 0.2).map(([a, b]): Vec3 => [x + a, 2.472, STACK_Z + b]),
-        [0, 1, 0],
-        0.014,
-      ),
-    );
-    p.anchors.push([s * X, Y, 1.05], [x, 2, STACK_Z]);
+    add('zinc', ...perCylinder((z) => bolts([-0.24, 0, 0.24].flatMap((o) => [-0.275, 0.275].map((y): Vec3 => [s * (WALL + 0.023), Y + y, z + o])), [s, 0, 0], 0.013))); // prettier-ignore
+    add('heat', Kit.at(slab(0.42, 0.5, 0.03, 0.01), s * X, Y, dims.cylinders[9] - PITCH / 2));
+    // Elbow to the opening in the side wall
+    add('heat', Kit.at(slab(0.42, 0.5, OUT_Z - 4.04 + 0.19, 0.03), s * X, Y, (4.06 + OUT_Z + 0.19) / 2));
+    p.anchors.push([s * (WALL + 0.02), Y + 0.24, dims.mains[2]], [s * (WALL + 0.02), Y + 0.24, dims.mains[7]]);
+  });
+}
+
+/** Round hand covers on the manifolds, for cleaning the ports and looking at the rings. */
+export function exhaustcovers(p: Part): void {
+  onBothSides((s, bank) => {
+    const x = WALL + 0.025;
+    for (const z of dims.cylinders) {
+      p.addBank(bank, 'copper', Kit.at(band(0.19, 0.006, 18), s * (x + 0.002), Y, z));
+      p.addBank(bank, 'heat', Kit.aim(Kit.lathe([[0, 0], [0.2, 0], [0.2, 0.024], [0.19, 0.03], [0.135, 0.03], [0.12, 0.048], [0, 0.052]], 18), [s * (x + 0.005), Y, z], [s, 0, 0])); // prettier-ignore
+    }
+    p.addBank(bank, 'bolt', ...perCylinder((z) => boltsFacing(6, 0.165, [s * (x + 0.035), Y, z], s, 0.016)));
+    p.anchors.push([s * (x + 0.06), Y, dims.cylinders[1]], [s * (x + 0.06), Y, dims.cylinders[7]]);
+  });
+}
+
+/** Exhaust belts: cast rings around the ports of each liner, with a passage to the manifold on either side. */
+export function belts(p: Part): void {
+  for (const z of dims.cylinders) {
+    const ring = (y0: number, y1: number, r0: number, r1: number) => Kit.at(Kit.ring(r0, r1, y1 - y0, 'y', 14, 0), 0, (y0 + y1) / 2, z); // prettier-ignore
+    p.add('heat', ring(1.02, 1.12, 0.265, 0.35), ring(1.62, 1.655, 0.24, 0.35), ring(1.12, 1.18, 0.265, 0.3));
+    // Floor and roof of both passages
+    onBothSides((s) => {
+      p.add('heat', Kit.at(slab(0.17, 0.03, 0.4, 0.005), s * 0.305, 1.25, z, 0, 0, -s * 0.9));
+      p.add('heat', Kit.at(slab(0.14, 0.03, 0.4, 0.005), s * 0.325, 1.615, z, 0, 0, s * 0.1));
+      for (const o of [-0.2, 0.2]) p.add('heat', Kit.at(Kit.ext(Kit.poly([[0.25, 1.35], [0.385, 1.13], [0.385, 1.62], [0.25, 1.62]].map(([x, y]) => [s * x, y] as const)), 0.025, { bevel: 0 }), 0, 0, z + o)); // prettier-ignore
+      p.add('bolt', ...bolts([-0.16, 0.16].flatMap((o) => [1.14, 1.58].map((y): Vec3 => [s * 0.378, y, z + o])), [-s, 0, 0], 0.014)); // prettier-ignore
+    });
+  }
+  for (const i of [1, 4, 8]) p.anchors.push([0.35, 1.4, dims.cylinders[i]]);
+}
+
+/** Cooled outlet elbows at the control end. Both lead up to the exhaust pipe of the boat. */
+export function elbows(p: Part): void {
+  onBothSides((s, bank) => {
+    const add = (...args: Parameters<Part['add']>) => p.addBank(bank, ...args);
+    const x = 1.2;
+    const flange = (w: number, h: number, t: number, at: number) => Kit.at(Kit.ext(Kit.rect(w, h, 0.05), t, { bevel: 0.006, curve: 4 }).rotateY(Math.PI / 2), s * at, Y, OUT_Z); // prettier-ignore
+    add('heat', flange(0.48, 0.56, 0.035, WALL + 0.02));
+    add('bolt', ...bolts(edge(0.42, 0.5, 0.04, 0.17).map(([a, b]): Vec3 => [s * (WALL + 0.038), Y + b, OUT_Z + a]), [s, 0, 0], 0.015)); // prettier-ignore
+    add('heat', Kit.tube([[s * (WALL + 0.02), Y, OUT_Z], [s * 0.98, Y + 0.005, OUT_Z], [s * 1.12, Y + 0.07, OUT_Z], [s * x, Y + 0.26, OUT_Z], [s * x, 1.9, OUT_Z], [s * x, 2.24, OUT_Z]], 0.185, 22, 18)); // prettier-ignore
+    add('heat', Kit.at(Kit.ring(0.15, 0.26, 0.045, 'y', 36), s * x, 2.24, OUT_Z), Kit.at(Kit.ring(0.18, 0.205, 0.04, 'y', 32), s * x, 1.8, OUT_Z)); // prettier-ignore
+    add('dark', Kit.at(Kit.cyl(0.15, 0.01, 'y', 28, 0), s * x, 2.235, OUT_Z));
+    add('bolt', ...boltsAround(10, 0.228, [s * x, 2.263, OUT_Z], 1, 0.018));
+    // Boss of the cooling water
+    add('heat', Kit.at(Kit.cyl(0.08, 0.14, 'y', 20), s * x, Y - 0.1, OUT_Z + 0.03));
+    p.anchors.push([s * x, 1.9, OUT_Z]);
   });
 }

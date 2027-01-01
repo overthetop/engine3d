@@ -3,14 +3,14 @@ import type { SubmarineText } from '../../catalog';
 export const wiring: SubmarineText['wiring'] = {
   unit: {
     name: 'Alarm panel',
-    what: 'A steel case beside the gauge board at the front. Every wire of the engine ends at a terminal inside it.',
+    what: 'A steel case on the front cover, above the gauge board. Every wire of the engine ends at a terminal inside it.',
     signal:
       'A knob picks one probe, and the meter behind the dark window shows its temperature. Green, yellow and red lamps show the alarms. The panel only warns: stopping the engine is up to the crew.',
     fault: 'All lamps stay dark. Check the fuse first, and watch the gauges until it works again.',
   },
   exhaust: {
     name: 'Exhaust temperature probes',
-    what: 'Ten probes, one per cylinder, in the pockets of the exhaust manifold on this side.',
+    what: 'Ten probes, one per cylinder, in the wall of the left exhaust manifold, above the hand covers.',
     signal:
       'Two different metals joined at the tip make about 0.055 mV per degree, or 19 mV at 350 °C. The meter on the panel needs no other current for this.',
     fault:
@@ -18,9 +18,9 @@ export const wiring: SubmarineText['wiring'] = {
   },
   overspeed: {
     name: 'Overspeed contact',
-    what: 'A small switch on the side of the governor, moved by its flyweights.',
+    what: 'A small switch under the overspeed governor, moved by its flyweights.',
     signal:
-      'It closes at about 790 rpm, a tenth above full speed, and sounds the horn. By then the governor has already cut the fuel by purely mechanical means.',
+      'It closes at about 790 rpm, a tenth above full speed, and sounds the horn. By then the overspeed governor has already cut the fuel by purely mechanical means.',
     fault:
       'An alarm at normal speed points to a contact out of adjustment. Without the contact, the governor still protects the engine.',
   },
@@ -41,7 +41,7 @@ export const wiring: SubmarineText['wiring'] = {
   },
   water: {
     name: 'Cooling water contact',
-    what: 'A brass switch on top of the last section of the exhaust manifold, where the cooling water leaves hot.',
+    what: 'A brass switch on the water outlet at the front, where the cooling water leaves the engine hot.',
     signal: 'A metal strip bends as it warms and closes the contact at about 85 °C. Below that, no current flows.',
     fault:
       'An alarm means too little water, a worn pump or a closed valve. A broken wire gives no warning at all, so the crew tests it often.',

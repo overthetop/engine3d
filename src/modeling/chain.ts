@@ -14,6 +14,8 @@ interface Wheel {
   x: number;
   y: number;
   teeth: number;
+  /** The chain runs around it the other way, with its back toward the inside of the loop. */
+  outside?: boolean;
 }
 
 /** A straight run or an arc of the chain, with the length before it. */
@@ -45,7 +47,10 @@ export function chainLoop(wheels: readonly Wheel[], nominal: number): ChainLoop 
 
 function layOut(wheels: readonly Wheel[], nominal: number, count?: number): ChainLoop {
   const radius = (teeth: number) => (nominal * teeth) / (Math.PI * 2);
-  const list = wheels.toReversed().map((wheel) => ({ ...wheel, r: radius(wheel.teeth) }));
+  // A wheel outside the loop counts with a negative radius: the chain then touches it on the other side
+  const list = wheels
+    .toReversed()
+    .map(({ outside = false, ...wheel }) => ({ ...wheel, r: radius(wheel.teeth) * (outside ? -1 : 1) }));
   const next = (i: number) => list[(i + 1) % list.length];
   /** Direction from the centers to where the chain leaves wheel i and meets the next one. */
   const leaves = list.map((a, i) => {
@@ -63,9 +68,9 @@ function layOut(wheels: readonly Wheel[], nominal: number, count?: number): Chai
   list.forEach((wheel, i) => {
     const { x, y, r } = wheel;
     const angle = leaves[(i + list.length - 1) % list.length];
-    const wrapped = (angle - leaves[i] + Math.PI * 4) % (Math.PI * 2);
+    const wrapped = (Math.sign(r) * (angle - leaves[i]) + Math.PI * 4) % (Math.PI * 2);
     meets.push({ angle, start: total });
-    push(wrapped * r, (distance, out) => {
+    push(wrapped * Math.abs(r), (distance, out) => {
       out.x = x + Math.cos(angle - distance / r) * r;
       out.y = y + Math.sin(angle - distance / r) * r;
     });
@@ -89,7 +94,7 @@ function layOut(wheels: readonly Wheel[], nominal: number, count?: number): Chai
         const { angle, start } = meets[i];
         // The first joint that lies on this wheel at phase 0
         const joint = Math.ceil(start / pitch) * pitch - start;
-        return { x, y, r, teeth, turn: angle - joint / r };
+        return { x, y, r: Math.abs(r), teeth, turn: angle - joint / r + (r < 0 ? Math.PI : 0) };
       })
       .toReversed(),
     joint: (index, out) => {
