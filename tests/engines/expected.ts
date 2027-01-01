@@ -83,9 +83,9 @@ export const EXPECTED: Readonly<Record<string, Expected>> = {
     running: ['Phase U+0%', 'Phase V−87%', 'Phase W+87%', 'Wheels6°'],
   },
   ship: {
-    parts: 27,
-    devices: 20,
-    title: 'Two-Stroke Ship Diesel',
+    parts: 85,
+    devices: 23,
+    title: 'MAN B&W 6S50MC-C8',
     heroes: ['pistons', 'crossheads', 'valves', 'turbo'],
     running: ['Power1 · 5', 'Exhaust6', 'Scavenging2 · 4', 'Compression3'],
   },
