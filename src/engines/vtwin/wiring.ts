@@ -1,4 +1,8 @@
 import type { Device, WiringDefinition } from '../../modeling/wiring';
+import { COIL, onAxis } from './parts/ignition';
+import { injectorPlug } from './parts/intake';
+import { RELEASE_X, SIDE_SEAT, THROTTLE_Y, inBank } from './shapes';
+import { runs } from './loom';
 
 const devices = [
   {
@@ -6,30 +10,18 @@ const devices = [
     kind: 'unit',
     shape: 'ecu',
     symbol: 'plug',
-    spots: [{ at: [0, 1.08, -0.7], out: [0, 0, -1], turn: 0 }],
-    wires: [],
+    spots: [{ at: [-3.2, 0.58, 0], out: [0, 1, 0], turn: -90 }], // prettier-ignore
+    wires: [], // prettier-ignore
+    hiddenBy: ['headers'],
   },
   {
     id: 'crank',
     kind: 'sensor',
     shape: 'flange',
     symbol: 'coil',
-    spots: [
-      {
-        at: [0.77, 0.31, -0.7],
-        out: [0, 0, -1],
-        turn: -90,
-        lead: [
-          [0.9, 0.55, -1.02],
-          [0.86, 0.75, -0.85],
-        ],
-      },
-    ],
-    wires: [
-      ['GN', 'SIG'],
-      ['WH', 'SIG'],
-      ['BK', 'SHD'],
-    ],
+    spots: [{ at: [0.93, -0.727, -0.33], out: [0.788, -0.616, 0], turn: 0, lead: [[1.29, -1.01, -0.33], [1.32, -0.54, -0.36], [1.32, -0.18, -0.72], [1.32, 0.72, -0.74]] }], // prettier-ignore
+    wires: [['RD', 'SIG'], ['BK', 'SIG']], // prettier-ignore
+    hiddenBy: ['oilfilter'],
     screened: true,
   },
   {
@@ -37,44 +29,28 @@ const devices = [
     kind: 'sensor',
     shape: 'flange',
     symbol: 'pressure',
-    spots: [
-      {
-        at: [0, 3.16, 0.42],
-        out: [0, 1, 0],
-        turn: 90,
-        lead: [
-          [0.02, 3.6, 0.2],
-          [0, 3.42, -0.2],
-        ],
-      },
-    ],
-    wires: [
-      ['RD/WH', '5 V'],
-      ['YE/BU', 'SIG'],
-      ['BN', 'GND'],
-    ],
+    spots: [{ at: [0, 3.07, -0.165], out: [0, 0, -1], turn: 90, lead: [[0, 3.07, -0.62], [-0.15, 3.27, -0.72]] }], // prettier-ignore
+    wires: [['BK/WH', 'GND'], ['VT/WH', 'SIG'], ['RD/WH', '5 V']], // prettier-ignore
   },
   {
     id: 'throttle',
     kind: 'sensor',
     shape: 'plug',
     symbol: 'slider',
-    spots: [
-      {
-        at: [0.32, 2.96, 0.7],
-        out: [1, 0, 0],
-        lead: [
-          [0.62, 3.16, 0.62],
-          [0.52, 3.52, 0.34],
-          [0.15, 3.52, 0],
-          [0, 3.38, -0.25],
-        ],
-      },
-    ],
-    wires: [
-      ['RD/WH', '5 V'],
-      ['VT', 'SIG'],
-      ['BN', 'GND'],
+    spots: [{ at: [0.385, THROTTLE_Y, 0.92], out: [1, 0, 0], lead: [[0.72, 3.07, 0.92], [-0.05, 3.58, 0.43]] }], // prettier-ignore
+    wires: [['BK/WH', 'GND'], ['RD/WH', '5 V'], ['GY/VT', 'SIG']], // prettier-ignore
+    hiddenBy: [
+      'heads',
+      'rockerbase',
+      'rockergaskets',
+      'rockercovers',
+      'pushrodcovers',
+      'rockersupports',
+      'rockerarms',
+      'rockershafts',
+      'retainers',
+      'springs',
+      'pushrods',
     ],
   },
   {
@@ -82,171 +58,77 @@ const devices = [
     kind: 'sensor',
     shape: 'thread',
     symbol: 'thermistor',
-    spots: [
-      {
-        at: [-0.25, 3.33, 0.95],
-        out: [-0.2, 0.3, -0.9],
-        lead: [
-          [-0.3, 3.55, 0.35],
-          [-0.1, 3.5, 0],
-          [0, 3.38, -0.28],
-        ],
-      },
-    ],
-    wires: [
-      ['BU/WH', 'SIG'],
-      ['BN', 'GND'],
-    ],
+    spots: [{ at: [-0.62, 2.95, 1.38], out: [0, 0, -1], lead: [[-0.62, 2.95, 0.9], [-0.42, 3.3, 0.78], [-0.05, 3.58, 0.43]] }], // prettier-ignore
+    wires: [['GN/YE', 'SIG'], ['BK/WH', 'GND']], // prettier-ignore
+    hiddenBy: ['heads'],
   },
   {
-    id: 'engine',
+    id: 'headtemp',
     kind: 'sensor',
     shape: 'thread',
     symbol: 'thermistor',
-    spots: [
-      {
-        at: [1.5, 2.5, -0.61],
-        out: [0, 0, -1],
-        lead: [
-          [1.4, 2.3, -1.12],
-          [1.0, 1.95, -1.05],
-          [0.6, 1.78, -1.02],
-          [0.25, 1.74, -0.93],
-        ],
-      },
-    ],
-    wires: [
-      ['GN/YE', 'SIG'],
-      ['BN', 'GND'],
-    ],
+    spots: [{ at: [...inBank(3.05, -0.7), -0.62], out: [-0.924, 0.383, 0], lead: [[0.07, 3.27, -0.62], [-0.08, 3.43, -0.56]] }], // prettier-ignore
+    wires: [['PK/YE', 'SIG'], ['BK/WH', 'GND']], // prettier-ignore
+    hiddenBy: ['heads'],
   },
   {
-    id: 'lambda',
+    id: 'knock',
+    kind: 'sensor',
+    shape: 'knock',
+    symbol: 'piezo',
+    spots: [{ at: [...inBank(3.05, -0.7, -1), -0.62], out: [0.924, 0.383, 0], turn: 90, lead: [[-0.45, 3.12, -1.02], [-0.28, 2.8, -0.95]] }], // prettier-ignore
+    wires: [['WH/BU', 'SIG'], ['WH', 'SIG']], // prettier-ignore
+    hiddenBy: ['heads'],
+    screened: true,
+  },
+  {
+    id: 'lambdafront',
     kind: 'sensor',
     shape: 'probe',
     symbol: 'lambda',
-    spots: [
-      {
-        at: [2.52, 2.24, 0],
-        out: [0.43, 0.85, -0.3],
-        lead: [
-          [2.6, 2.62, -0.5],
-          [2.35, 2.2, -0.98],
-          [1.9, 1.5, -1.05],
-          [1.4, 1.0, -0.98],
-          [0.86, 0.78, -0.85],
-        ],
-      },
-      {
-        at: [-2.52, 2.2, 0],
-        out: [-0.5, 0.8, -0.3],
-        lead: [
-          [-2.7, 2.6, -0.5],
-          [-2.55, 2.1, -1.0],
-          [-2.3, 1.4, -1.06],
-          [-1.95, 1.06, -1.0],
-        ],
-      },
-    ],
-    wires: [
-      ['BK', 'SIG'],
-      ['GY', 'GND'],
-      ['WH', '12 V'],
-      ['WH', 'CTL'],
-    ],
+    spots: [{ at: [2.66, 2.06, 0.07], out: [0.6, 0.35, -0.7], lead: [[2.97, 2.24, -0.29], [2.04, 2.1, -0.24], [1.16, 0.97, -0.93]] }], // prettier-ignore
+    wires: [['YE/GN', '12 V'], ['BK', 'GND'], ['WH/OG', 'SIG'], ['BK/WH', 'GND']], // prettier-ignore
   },
   {
-    id: 'oil',
+    id: 'lambdarear',
     kind: 'sensor',
-    shape: 'thread',
-    symbol: 'switch',
-    spots: [
-      {
-        at: [0.99, -0.03, -0.7],
-        out: [0, 0, -1],
-        lead: [
-          [1.14, 0.2, -1.06],
-          [1.14, 0.4, -0.98],
-          [0.87, 0.76, -0.86],
-        ],
-      },
-    ],
-    wires: [
-      ['GY', 'SIG'],
-      ['BK', 'E'],
-    ],
-  },
-  {
-    id: 'gear',
-    kind: 'sensor',
-    shape: 'flange',
-    symbol: 'slider',
-    spots: [
-      {
-        at: [-2.62, -0.1, 0.12],
-        out: [-1, 0, 0],
-        turn: 180,
-        lead: [
-          [-2.94, 0.1, 0.05],
-          [-2.78, 0.2, -0.05],
-        ],
-      },
-    ],
-    wires: [
-      ['RD/WH', '5 V'],
-      ['PK', 'SIG'],
-      ['BN', 'GND'],
-    ],
+    shape: 'probe',
+    symbol: 'lambda',
+    spots: [{ at: [-2.61, 2.06, 0.11], out: [-0.6, 0.35, -0.7], lead: [[-2.92, 2.24, -0.25], [-2.94, 1.98, -0.24], [-2.94, 1.42, -0.66]] }], // prettier-ignore
+    wires: [['YE/GN', '12 V'], ['BK', 'GND'], ['WH/BU', 'SIG'], ['BK/WH', 'GND']], // prettier-ignore
   },
   {
     id: 'speed',
     kind: 'sensor',
     shape: 'flange',
     symbol: 'hall',
-    spots: [
-      {
-        at: [-2.62, 0.4, 0.3],
-        out: [-1, 0, 0],
-        turn: 180,
-        lead: [
-          [-2.95, 0.42, 0.1],
-          [-2.78, 0.42, -0.2],
-        ],
-      },
-    ],
-    wires: [
-      ['RD/WH', '5 V'],
-      ['YE', 'SIG'],
-      ['BN', 'GND'],
-    ],
+    spots: [{ at: [-3.64, -0.4, 0.2], out: [-1, 0, 0], turn: 180, lead: [[-4.09, -0.4, 0.2], [-3.92, -0.2, 0.14]] }], // prettier-ignore
+    wires: [['RD', '+'], ['WH', 'SIG'], ['BK', 'GND']], // prettier-ignore
   },
   {
-    id: 'injectors',
+    id: 'bank',
+    kind: 'sensor',
+    shape: 'box',
+    symbol: 'switch',
+    spots: [{ at: [-3.64, 0.14, -0.3], out: [-1, 0, 0], turn: 0, lead: [[-3.72, 0.64, -0.3], [-3.74, 0.72, -0.26]] }], // prettier-ignore
+    wires: [['GN/GY', 'SIG'], ['BK', 'GND'], ['GY', '12 V']], // prettier-ignore
+  },
+  {
+    id: 'injectorfront',
     kind: 'actuator',
     shape: 'none',
     symbol: 'solenoid',
-    spots: [
-      {
-        at: [0.13, 3.28, -0.1],
-        out: [0, 0, -1],
-        lead: [
-          [0.08, 3.32, -0.26],
-          [0.02, 3.34, -0.3],
-        ],
-      },
-      {
-        at: [-0.13, 3.28, -0.1],
-        out: [0, 0, -1],
-        lead: [
-          [-0.08, 3.32, -0.26],
-          [-0.02, 3.34, -0.3],
-        ],
-      },
-    ],
-    wires: [
-      ['RD/BK', '12 V'],
-      ['BU', 'CTL'],
-    ],
+    spots: [{ at: injectorPlug(1), out: [0, -0.3, -1], lead: [[0.24, 3.44, -0.39], [-0.05, 3.49, -0.22]] }], // prettier-ignore
+    wires: [['YE/GN', '12 V'], ['WH/YE', 'CTL']], // prettier-ignore
+    gauge: 0.75,
+  },
+  {
+    id: 'injectorrear',
+    kind: 'actuator',
+    shape: 'none',
+    symbol: 'solenoid',
+    spots: [{ at: injectorPlug(-1), out: [0, -0.3, -1], lead: [[-0.24, 3.44, -0.39], [-0.05, 3.49, -0.22]] }], // prettier-ignore
+    wires: [['YE/GN', '12 V'], ['GN/GY', 'CTL']], // prettier-ignore
     gauge: 0.75,
   },
   {
@@ -254,21 +136,9 @@ const devices = [
     kind: 'actuator',
     shape: 'plug',
     symbol: 'spark',
-    spots: [
-      {
-        at: [0, 2.49, -0.74],
-        out: [0, -1, 0],
-        lead: [
-          [-0.02, 2.14, -0.92],
-          [0.01, 2.0, -0.91],
-        ],
-      },
-    ],
-    wires: [
-      ['RD', '12 V'],
-      ['WH/BK', 'CTL'],
-      ['WH/RD', 'CTL'],
-    ],
+    spots: [{ at: [0, COIL.y - 0.18, COIL.z], out: [0, -1, 0], lead: [[0, 1.82, -1.24], [-0.01, 1.72, -1.12]] }], // prettier-ignore
+    wires: [['YE/BU', 'CTL'], ['YE/GN', '12 V'], ['BU/OG', 'CTL']], // prettier-ignore
+    hiddenBy: ['cylinders', 'heads', 'rockerbase', 'rockergaskets', 'rockercovers'],
     gauge: 1,
   },
   {
@@ -276,45 +146,26 @@ const devices = [
     kind: 'actuator',
     shape: 'plug',
     symbol: 'motor',
-    spots: [
-      {
-        at: [0, 3.34, 0.72],
-        out: [0, 1, 0],
-        lead: [
-          [0.1, 3.62, 0.4],
-          [0.08, 3.5, 0],
-          [0, 3.36, -0.28],
-        ],
-      },
-    ],
-    wires: [
-      ['OG', '+'],
-      ['OG/BK', '−'],
-      ['GN', '+'],
-      ['GN/BK', '−'],
-    ],
+    spots: [{ at: [0.06, THROTTLE_Y + 0.395, 0.84], out: [0, 1, 0], lead: [[0.06, 3.8, 0.84], [-0.05, 3.62, 0.6]] }], // prettier-ignore
+    wires: [['BU/GN', '+'], ['BN/RD', '+'], ['BK/PK', '−'], ['BK/OG', '−']], // prettier-ignore
+  },
+  {
+    id: 'releases',
+    kind: 'actuator',
+    shape: 'plug',
+    symbol: 'solenoid',
+    spots: [{ at: onAxis(0, RELEASE_X, SIDE_SEAT + 0.33), out: [0.17, 0.41, -0.89], lead: [[1.21, 3.41, -1.51], [0.36, 3.12, -1.38], [0, 2.76, -1.2], [-0.32, 2.7, -0.99]] }, { at: onAxis(1, RELEASE_X, SIDE_SEAT + 0.33), out: [-0.17, 0.41, -0.89], lead: [[-1.21, 3.41, -1.51], [-0.78, 3.06, -1.08], [-0.6, 3.06, -1.08], [-0.28, 2.8, -0.95]] }], // prettier-ignore
+    wires: [['RD', 'B+'], ['BK', 'E']], // prettier-ignore
+    gauge: 1,
   },
   {
     id: 'starter',
     kind: 'actuator',
     shape: 'eyelet',
     symbol: 'motor',
-    spots: [
-      {
-        at: [-2.35, 0.94, 0.16],
-        out: [0, 0, 1],
-        lead: [
-          [-2.75, 0.95, 0.12],
-          [-2.84, 0.9, -0.2],
-          [-2.8, 0.88, -0.5],
-        ],
-      },
-    ],
-    wires: [
-      ['RD', 'B+'],
-      ['BK/RD', 'CTL'],
-      ['BK', 'E'],
-    ],
+    spots: [{ at: [-2.57, 1.183, 0.165], out: [0, 0, 1], turn: 90, lead: [[-2.57, 1.49, 0.21], [-2.58, 1.38, -0.42], [-2.78, 1.42, -0.74]] }], // prettier-ignore
+    wires: [['RD', 'B+'], ['BK', 'E']], // prettier-ignore
+    hiddenBy: ['headers'],
     gauge: 16,
   },
   {
@@ -322,97 +173,28 @@ const devices = [
     kind: 'supply',
     shape: 'box',
     symbol: 'generator',
-    spots: [
-      {
-        at: [0.76, -0.54, -0.7],
-        out: [0, 0, -1],
-        turn: -90,
-        lead: [
-          [0.7, 0.05, -1.0],
-          [0.7, 0.4, -1.06],
-          [0.84, 0.74, -0.88],
-        ],
-      },
-    ],
-    // Its case is bolted to the engine, which is the way back for the current
-    wires: [['RD', 'B+']],
+    spots: [{ at: [0.85, -0.6, -0.74], out: [0, 0, -1], turn: -55, lead: [[1.14, -0.19, -0.82], [1.27, 0.8, -0.81]] }], // prettier-ignore
+    wires: [['RD', 'B+']], // prettier-ignore
     gauge: 4,
-    fuse: '40 A',
   },
   {
     id: 'vehicle',
     kind: 'supply',
     shape: 'plug',
     symbol: 'plug',
-    spots: [
-      {
-        at: [-1.1, 0.8, -1.3],
-        out: [0, 1, 0],
-        lead: [
-          [-1.3, 1.12, -1.14],
-          [-1.5, 1.05, -1.0],
-        ],
-      },
-    ],
-    wires: [
-      ['RD', '12 V'],
-      ['BK', 'GND'],
-      ['OG/BK', 'CAN H'],
-      ['OG/BN', 'CAN L'],
-    ],
-    gauge: 2.5,
-    fuse: '20 A',
+    spots: [{ at: [-3.64, 0.32, 0.4], out: [-1, 0, 0], lead: [[-3.98, 0.32, 0.4], [-3.91, 0.31, 0.16]] }], // prettier-ignore
+    wires: [['BU/GY', '12 V'], ['WH/BK', '12 V'], ['BK', 'GND'], ['GN/OG', 'CTL'], ['BK/YE', 'CTL'], ['PK', 'SIG']], // prettier-ignore
+    gauge: 1,
+    fuse: '15 A',
   },
 ] as const satisfies readonly Device[];
 
 export type VTwinDevice = (typeof devices)[number]['id'];
 
-/** The engine computer sits below the ignition coil. One arm goes through the V to the throttle body, two along the cases. */
 export const wiring: WiringDefinition = {
   scale: 0.75,
-  cover: { finish: 'plastic', pitch: 0.04 },
+  cover: { finish: 'plastic' },
   view: [215, 20],
-  runs: [
-    {
-      r: 0.028,
-      path: [
-        [0.27, 1.56, -0.82],
-        [0.22, 1.7, -0.95],
-        [0.03, 1.94, -0.97],
-        [0, 2.08, -0.84],
-        [0, 2.085, -0.68],
-        [0, 2.1, -0.52],
-        [0, 2.5, -0.42],
-        [0, 3.2, -0.34],
-        [0, 3.4, -0.25],
-      ],
-    },
-    {
-      r: 0.042,
-      path: [
-        [-0.27, 1.56, -0.82],
-        [-0.32, 1.68, -0.95],
-        [-0.62, 1.55, -1.02],
-        [-1.0, 1.2, -1.02],
-        [-1.5, 1.05, -1.0],
-        [-1.95, 1.05, -1.0],
-        [-2.45, 1.05, -0.95],
-        [-2.75, 0.95, -0.7],
-        [-2.8, 0.85, -0.45],
-        [-2.78, 0.45, -0.25],
-        [-2.78, 0.18, -0.05],
-      ],
-    },
-    {
-      r: 0.034,
-      path: [
-        [0.45, 1.56, -0.82],
-        [0.55, 1.62, -0.98],
-        [0.76, 1.4, -1.02],
-        [0.86, 1.05, -0.92],
-        [0.86, 0.72, -0.85],
-      ],
-    },
-  ],
+  runs,
   devices,
 };

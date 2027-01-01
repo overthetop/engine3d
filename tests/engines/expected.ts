@@ -48,10 +48,10 @@ export const EXPECTED: Readonly<Record<string, Expected>> = {
     running: ['Cylinder 1Power', 'Cylinder 2Exhaust', 'Cylinder 3Compression', 'Cylinder 4Intake'],
   },
   vtwin: {
-    parts: 20,
-    devices: 16,
-    title: 'Air-Cooled V-Twin',
-    heroes: ['cylinders', 'crank', 'ignition', 'gearbox'],
+    parts: 79,
+    devices: 19,
+    title: 'S&S V124 V-Twin',
+    heroes: ['cylinders', 'crank', 'camshaft', 'oilpump'],
     running: ['FrontPower', 'RearIntake'],
   },
   tank: {

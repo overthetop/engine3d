@@ -1,119 +1,98 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { RAD } from '../../math';
+import { poseChain } from '../../modeling/chain';
 import type { Part, PartInstances } from '../../modeling/part';
 import { crankAt } from '../../motion/crank';
 import { valveLift } from '../../motion/four-stroke';
 import { poseRings } from '../../motion/piston';
 import type { Pose } from '../types';
 import type { VTwinPart } from './catalog';
-import { dims } from './dims';
+import { dims, PLANES } from './dims';
+import { PRIMARY } from './drives';
 import type { VTwinMoving } from './moving';
-import { bore, inBank, pushrod, sideOf } from './shapes';
+import { RING_HEIGHTS } from './parts/pistons';
+import { bore, pushrodEnds, SPRING, tappetFrame, valveX } from './shapes';
 
-const CLUTCH_RATIO = 0.5;
-const CHAIN_WHEEL_R = 0.3;
-const CHAIN_Z = -1.08;
-const SPRING_LENGTH = 0.262;
-const ROCKER_Y = 3.52;
-const LIFTER_LENGTH = 0.44;
-const RING_HEIGHTS = [0.075, 0.145, 0.23].map((below) => dims.pinToCrown - below);
+const KINDS = [0, 1] as const;
 
-/** Sets every moving piece. Nothing is allocated per frame, except by the math of crank and chain. */
+/** Sets every moving piece. */
 export function createPose(moving: VTwinMoving, parts: ReadonlyMap<string, Part>): Pose {
   const m = new Matrix4();
   const local = new Matrix4();
   const frame = new Matrix4();
   const up = new Vector3(0, 1, 0);
   const one = new Vector3(1, 1, 1);
-  const [direction, from, to, scale] = [new Vector3(), new Vector3(), new Vector3(), new Vector3()];
+  const [way, from, to, scale] = [new Vector3(), new Vector3(), new Vector3(), new Vector3()];
   const q = new Quaternion();
-  const [bankX, bankY] = inBank(1, 0);
-  const pushrods = [0, 1].map((cylinder) => [pushrod(cylinder, false), pushrod(cylinder, true)]);
-  const { chain, links, piston, rings, rods, valves, push } = moving;
-  const instances: PartInstances[] = [
-    ...links,
-    piston,
-    rings.compression,
-    rings.oil,
-    ...Object.values(valves),
-    ...Object.values(push),
-  ];
+  const { piston, pins, rings, rods, rodBearing, springs, retainers, rockers, tappets, pushrods, pushrodEnds: ends } = moving; // prettier-ignore
+  const valves = [moving.intakeValves, moving.exhaustValves] as const;
+  const instances: PartInstances[] = [piston, pins, rings.compression, rings.oil, ...valves, springs, retainers, rockers, tappets, pushrods, ends]; // prettier-ignore
+  // Two pushrods for each cylinder, closed and at full lift. In between they move in a straight line, very nearly.
+  const closed = KINDS.map((c) => KINDS.map((e) => pushrodEnds(c, e, 0).map((point) => new Vector3(...point))));
+  const open = KINDS.map((c) => KINDS.map((e) => pushrodEnds(c, e, 1).map((point) => new Vector3(...point))));
 
   /** Frame of a cylinder for a part that travels with its bank. */
   const frameFor = (id: VTwinPart, cylinder: number, explode: number) =>
     bore(cylinder, parts.get(id)?.lateral(explode, 1), frame);
 
-  const poseWheels = (turn: number) => {
-    moving.crank.rotation.z = moving.sprocket.rotation.z = -turn;
-    moving.cam.rotation.z = turn / 2;
-    moving.clutch.rotation.z = moving.main.rotation.z = -turn * CLUTCH_RATIO;
-    moving.counter.rotation.z = turn * CLUTCH_RATIO * 0.98;
-    moving.pulley.rotation.z = -turn * CLUTCH_RATIO * 0.6;
-    for (let i = 0; i < chain.links; i++) {
-      const [x, y, angle] = chain.at(-turn * CHAIN_WHEEL_R + (i * chain.length) / chain.links);
-      links[i % 2].setMatrixAt(i >> 1, m.makeRotationZ(angle).setPosition(x, y, CHAIN_Z));
-    }
+  const poseCylinder = (phase: number, explode: number, c: number) => {
+    const { x, y, pin, tilt } = crankAt(dims, phase, c);
+    m.multiplyMatrices(frameFor('rods', c, explode), local.makeRotationZ(tilt).setPosition(x, y, 0));
+    rods[c].position.setFromMatrixPosition(m);
+    rods[c].quaternion.setFromRotationMatrix(m);
+    frameFor('pistons', c, explode);
+    piston.setMatrixAt(c, m.makeTranslation(0, pin, 0).premultiply(frame));
+    frameFor('pins', c, explode);
+    pins.setMatrixAt(c, m.makeTranslation(0, pin, 0).premultiply(frame));
+    frameFor('rings', c, explode);
+    poseRings(rings, c, frame, pin, RING_HEIGHTS, explode, 0.1);
   };
 
-  const posePiston = (phase: number, explode: number, cylinder: number) => {
-    const { x, y, pin, tilt } = crankAt(dims, phase, cylinder);
-    m.multiplyMatrices(frameFor('rods', cylinder, explode), local.makeRotationZ(tilt).setPosition(x, y, 0));
-    rods[cylinder].position.setFromMatrixPosition(m);
-    rods[cylinder].quaternion.setFromRotationMatrix(m);
-    frameFor('pistons', cylinder, explode);
-    piston.setMatrixAt(cylinder, m.makeTranslation(0, pin, 0).premultiply(frame));
-    frameFor('rings', cylinder, explode);
-    poseRings(rings, cylinder, frame, pin, RING_HEIGHTS, explode, 0.28);
-  };
-
-  const poseValve = (cylinder: number, exhaust: 0 | 1, lift: number) => {
-    const i = cylinder * 2 + exhaust;
+  const poseValve = (explode: number, c: number, e: 0 | 1, lift: number) => {
+    const i = c * 2 + e;
     const drop = lift * dims.valveLift;
-    const x = sideOf(cylinder) * (exhaust ? 1 : -1) * dims.valveX;
-    const place = (mesh: PartInstances, index: number) => mesh.setMatrixAt(index, m.premultiply(frame));
-    m.makeTranslation(x, dims.seatY - drop, 0);
-    place(exhaust ? valves.exhaust : valves.intake, cylinder);
-    m.makeScale(1, (SPRING_LENGTH - drop) / SPRING_LENGTH, 1).setPosition(x, 3.08, 0);
-    place(valves.spring, i);
-    valves.inner.setMatrixAt(i, m);
-    m.makeTranslation(x, 3.0, 0);
-    place(valves.guide, i);
-    m.makeRotationX(-Math.asin(drop / dims.pivotZ)).setPosition(x, ROCKER_Y, dims.pivotZ);
-    place(valves.arm, i);
+    const x = valveX(c, e);
+    frameFor(e ? 'exhaustvalves' : 'intakevalves', c, explode);
+    valves[e].setMatrixAt(c, m.makeTranslation(x, dims.seatY - drop, 0).premultiply(frame));
+    frameFor('springs', c, explode);
+    m.makeScale(1, (SPRING.length - drop) / SPRING.length, 1).setPosition(x, SPRING.y, 0);
+    springs.setMatrixAt(i, m.premultiply(frame));
+    frameFor('retainers', c, explode);
+    retainers.setMatrixAt(i, m.makeTranslation(x, SPRING.y + SPRING.length - drop, 0).premultiply(frame));
+    frameFor('rockerarms', c, explode);
+    m.makeRotationX(-Math.asin(drop / dims.pivotZ)).setPosition(x, dims.rockerY, dims.pivotZ);
+    rockers.setMatrixAt(i, m.premultiply(frame));
   };
 
-  /** The lifter rides the lobe; the pushrod spans lifter and rocker cup. */
-  const posePushrod = (cylinder: number, exhaust: 0 | 1, lift: number) => {
-    const i = cylinder * 2 + exhaust;
-    const { direction: d, z, top } = pushrods[cylinder][exhaust];
-    const rise = lift * dims.camLift;
-    const radius = dims.camBase + rise;
-    q.setFromUnitVectors(up, direction.set(d[0], d[1], 0));
-    m.compose(from.set(d[0] * radius, dims.camY + d[1] * radius, z), q, one);
-    push.lifter.setMatrixAt(i, m);
-    push.roller.setMatrixAt(i, m);
-    from.set(d[0] * (radius + LIFTER_LENGTH), dims.camY + d[1] * (radius + LIFTER_LENGTH), z);
-    to.set(top[0] + sideOf(cylinder) * bankX * rise, top[1] + bankY * rise, top[2]);
-    direction.copy(to).sub(from);
-    const length = direction.length();
-    q.setFromUnitVectors(up, direction.normalize());
-    push.rod.setMatrixAt(i, m.compose(from, q, scale.set(1, length, 1)));
-    push.ends.setMatrixAt(i * 2, m.compose(from, q, one));
-    push.ends.setMatrixAt(i * 2 + 1, m.compose(to, q, one));
+  /** The tappet rides the lobe, and the pushrod spans the cups of tappet and rocker arm. */
+  const posePushrod = (c: number, e: 0 | 1, lift: number) => {
+    const i = c * 2 + e;
+    tappetFrame(c, dims.lobeZ[c][e], frame);
+    tappets.setMatrixAt(i, m.makeTranslation(0, dims.camBase + lift * dims.camLift, 0).premultiply(frame));
+    from.lerpVectors(closed[c][e][0], open[c][e][0], lift);
+    to.lerpVectors(closed[c][e][1], open[c][e][1], lift);
+    const length = way.subVectors(to, from).length();
+    q.setFromUnitVectors(up, way.normalize());
+    pushrods.setMatrixAt(i, m.compose(from, q, scale.set(1, length, 1)));
+    ends.setMatrixAt(i, m.compose(from, q, one));
   };
 
   return (phase, explode) => {
-    poseWheels(phase * RAD);
-    for (const cylinder of [0, 1]) {
-      posePiston(phase, explode, cylinder);
-      frameFor('valves', cylinder, explode);
-      valves.shaft.setMatrixAt(cylinder, m.makeTranslation(0, ROCKER_Y, dims.pivotZ).premultiply(frame));
-      for (const exhaust of [0, 1] as const) {
-        const lift = valveLift(dims, phase, cylinder, !exhaust);
-        poseValve(cylinder, exhaust, lift);
-        posePushrod(cylinder, exhaust, lift);
+    const turn = -phase * RAD;
+    for (const { spin, ratio, axis } of moving.wheels) spin.rotation[axis] = turn * ratio;
+    poseChain(moving.links, PRIMARY, PLANES.chain, (phase / 360) * PRIMARY.wheels[0].teeth);
+    // The crankpin stands at the top at phase 0
+    rodBearing.position.set(-Math.sin(turn) * dims.crankR, Math.cos(turn) * dims.crankR, 0);
+    for (const c of KINDS) {
+      poseCylinder(phase, explode, c);
+      for (const { id, mesh } of moving.seated) mesh.setMatrixAt(c, bore(c, parts.get(id)?.lateral(explode, 1), frame));
+      for (const e of KINDS) {
+        const lift = valveLift(dims, phase, c, e === 0);
+        poseValve(explode, c, e, lift);
+        posePushrod(c, e, lift);
       }
     }
     for (const mesh of instances) mesh.instanceMatrix.needsUpdate = true;
+    for (const { mesh } of moving.seated) mesh.instanceMatrix.needsUpdate = true;
   };
 }

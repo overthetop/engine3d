@@ -1,117 +1,75 @@
-import type { Vec3 } from '../../../types';
+/* Exhaust: two pipes that join into one silencer. */
 import { CatmullRomCurve3, TubeGeometry, Vector3 } from 'three';
 import * as Kit from '../../../modeling/kit';
-import { dims } from '../dims';
-import { inBank } from '../shapes';
 import type { Part } from '../../../modeling/part';
+import type { Vec3 } from '../../../types';
+import { CYLINDERS, inBank, PORT, sideOf } from '../shapes';
 
-/** Exhaust pipes. */
-export function exhaust(p: Part): void {
-  const a = (dims.bankDeg * Math.PI) / 180;
-  const port = (S: 1 | -1, t = 0.92): Vec3 => [...inBank(2.96, t, S), 0];
-  const F = port(1);
-  const B = port(-1);
-  const F2 = port(1, 1.12);
-  const B2 = port(-1, 1.12);
-  const pipe = (pts: readonly Vec3[], x1: number) => {
-    // first stretch tinted, then chrome, muffler and slash-cut tip
-    const c = new CatmullRomCurve3(
-      pts.map((q) => new Vector3(...q)),
-      false,
-      'centripetal',
-    );
-    const P = c.getSpacedPoints(80);
-    const sub = (i: number, j: number) =>
-      new TubeGeometry(new CatmullRomCurve3(P.slice(i, j + 1)), (j - i) * 2, 0.15, 28).toNonIndexed();
-    p.add('blued', sub(0, 13));
-    p.add('chrome', sub(13, 80));
-    const e = pts[pts.length - 1];
-    const L = e[0] - x1;
-    p.add(
-      'chrome',
-      Kit.at(
-        Kit.lathe(
-          [
-            [0.1, 0],
-            [0.155, 0],
-            [0.165, 0.06],
-            [0.215, 0.22],
-            [0.215, L - 0.06],
-            [0.205, L],
-            [0.18, L],
-            [0.18, L - 0.2],
-            [0.1, L - 0.2],
-          ],
-          44,
-        ).rotateZ(Math.PI / 2),
-        e[0],
-        e[1],
-        e[2],
-      ),
-    );
-    p.add('dark', Kit.at(Kit.cyl(0.179, 0.01, 'x', 32, 0), x1 + 0.12, e[1], e[2]));
-    p.add(
-      'chrome',
-      Kit.at(Kit.ring(0.21, 0.232, 0.05, 'x', 44), e[0] - 0.3, e[1], e[2]),
-      Kit.at(Kit.ring(0.21, 0.232, 0.05, 'x', 44), x1 + 0.35, e[1], e[2]),
-    );
-    for (let i = 0; i < Math.floor((L - 1.1) / 0.14); i++)
-      p.add(
-        'gloss',
-        Kit.at(Kit.box(0.09, 0.014, 0.05, 0.004), e[0] - 0.62 - i * 0.14, e[1], e[2] + 0.214, Math.PI / 2, 0, 0),
-      );
-  };
-  pipe(
-    [
-      F,
-      F2,
-      [2.62, 1.98, 0.12],
-      [2.72, 1.4, 0.42],
-      [2.42, 0.62, 1.05],
-      [1.95, -0.1, 1.55],
-      [1.3, -0.58, 1.78],
-      [0.5, -0.72, 1.8],
-      [-0.7, -0.74, 1.8],
-    ],
-    -3.1,
-  );
-  pipe(
-    [
-      B,
-      B2,
-      [-2.58, 1.95, 0.16],
-      [-2.72, 1.5, 0.5],
-      [-2.55, 0.9, 1.1],
-      [-2.42, 0.45, 1.5],
-      [-2.55, -0.02, 1.74],
-      [-2.8, -0.24, 1.8],
-    ],
-    -4.3,
-  );
-  for (const [S, q] of [
-    [1, F],
-    [-1, B],
-  ] as const) {
-    p.add('chrome', Kit.at(Kit.ring(0.15, 0.24, 0.05, 'x', 40), q[0] + S * 0.05, q[1] - 0.02, 0, 0, 0, -S * a));
-    p.add(
-      'chrome',
-      Kit.at(
-        Kit.at(Kit.ext(Kit.rect(0.76, 0.2, 0.09), 0.035).rotateY(Math.PI / 2)),
-        q[0] + S * 0.07,
-        q[1] - 0.03,
-        0,
-        0,
-        0,
-        -S * a,
-      ),
-    );
-    for (const z of [-0.3, 0.3])
-      p.add('zinc', Kit.at(Kit.cyl(0.045, 0.05, 'x', 6), q[0] + S * 0.1, q[1] - 0.045, z, 0, 0, -S * a));
+/** The ports point away from the V and down, this far out of the bore's own frame. */
+const FALL = 0.3;
+const PIPE = 0.185;
+const Z = 1.96;
+/** Where both pipes meet, and where the silencer starts and ends. */
+const JOIN: Vec3 = [-1.95, -0.98, Z];
+const END = -4.35;
+
+/** A point straight out of an exhaust port. */
+const fromPort = (s: 1 | -1, out: number): Vec3 => [...inBank(PORT.exhaustUp - Math.tan(FALL) * (out - PORT.outlet), out, s), 0]; // prettier-ignore
+
+/** Ways of the gas, from the port to the join. */
+export const PIPES: readonly [Vec3[], Vec3[]] = [
+  [fromPort(1, 0.94), fromPort(1, 1.2), [2.55, 2.0, 0.2], [2.62, 1.35, 0.7], [2.36, 0.5, 1.3], [1.85, -0.3, 1.72], [1.0, -0.84, Z], [0, -0.97, Z], [-1.0, -0.98, Z], JOIN], // prettier-ignore
+  [fromPort(-1, 0.94), fromPort(-1, 1.2), [-2.5, 2.0, 0.24], [-2.5, 1.45, 0.72], [-2.28, 0.75, 1.3], [-2.05, 0.05, 1.68], [-2.02, -0.5, 1.9], [-2.2, -0.86, Z], [-2.5, -0.98, Z]], // prettier-ignore
+];
+
+const curve = (points: readonly Vec3[]) => new CatmullRomCurve3(points.map((q) => new Vector3(...q)), false, 'centripetal'); // prettier-ignore
+
+/** Head pipes. The first stretch has the colors of heat. */
+export function headers(p: Part): void {
+  for (const points of PIPES) {
+    const list = curve(points).getSpacedPoints(80);
+    const piece = (from: number, to: number) => new TubeGeometry(new CatmullRomCurve3(list.slice(from, to + 1)), Math.round((to - from) * 1.1), PIPE, 26).toNonIndexed(); // prettier-ignore
+    p.add('blued', piece(0, 13));
+    p.add('chrome', piece(13, 80));
   }
-  p.add(
-    'gloss',
-    Kit.at(Kit.box(0.5, 0.1, 0.05), -1.55, -0.74, 1.58),
-    Kit.at(Kit.box(0.08, 0.5, 0.05), -1.55, -0.52, 1.56),
-  );
-  p.anchors.push([2.12, 2.26, 0], [-2.12, 2.26, 0]);
+  // The collector, a little wider, into which both lead
+  p.add('chrome', Kit.at(Kit.lathe([[PIPE, 0], [PIPE + 0.012, 0], [0.235, 0.2], [0.235, 0.5], [0.2, 0.62], [0.2, 0.78], [0.18, 0.78]], 40).rotateZ(Math.PI / 2), JOIN[0] + 0.02, JOIN[1], Z)); // prettier-ignore
+  p.anchors.push([2.6, 1.35, 0.85], [-2.45, 1.45, 0.85]);
+}
+
+/** Flanges, retaining rings and the gaskets in the ports. */
+export function exhaustflanges(p: Part): void {
+  for (const c of CYLINDERS) {
+    const s = sideOf(c);
+    const tilt = -s * (Math.PI / 8 + FALL);
+    const at = (g: ReturnType<typeof Kit.ring>, out: number) => Kit.at(g, ...fromPort(s, out), 0, 0, tilt);
+    const plate = Kit.poly(
+      Kit.hull([
+        [0, 0, 0.25],
+        [-0.33, 0, 0.06],
+        [0.33, 0, 0.06],
+      ]),
+    );
+    Kit.hole(plate, 0, 0, PIPE + 0.006);
+    for (const z of [-0.33, 0.33]) Kit.hole(plate, z, 0, 0.032);
+    p.add('chrome', at(Kit.at(Kit.ext(plate, 0.05, { curve: 22 }), 0, 0, 0, 0, Math.PI / 2), 1.0));
+    p.add('friction', at(Kit.ring(PIPE - 0.02, PIPE + 0.03, 0.05, 'x', 32), 0.9));
+    p.add('steel', at(Kit.ring(PIPE, PIPE + 0.035, 0.02, 'x', 32), 0.955));
+    for (const z of [-0.33, 0.33]) {
+      const [x, y] = fromPort(s, 1.055);
+      p.add('zinc', Kit.at(Kit.hex(0.05, 0.055, 'x'), x, y, z, 0, 0, tilt));
+    }
+    p.anchors.push(fromPort(s, 1.0));
+  }
+}
+
+/** One silencer for both cylinders. */
+export function muffler(p: Part): void {
+  const [x, y] = [JOIN[0] - 0.66, JOIN[1]];
+  const length = x - END;
+  p.add('chrome', Kit.at(Kit.lathe([[0.2, 0], [0.212, 0], [0.215, 0.1], [0.3, 0.36], [0.3, length - 0.08], [0.285, length], [0.25, length], [0.25, length - 0.24], [0.12, length - 0.24]], 46).rotateZ(Math.PI / 2), x, y, Z)); // prettier-ignore
+  p.add('dark', Kit.at(Kit.cyl(0.248, 0.01, 'x', 32, 0), END + 0.22, y, Z));
+  p.add('satin', Kit.at(Kit.ring(0.21, 0.226, 0.06, 'x', 36), x - 0.05, y, Z), Kit.at(Kit.box(0.06, 0.05, 0.1, 0.01), x - 0.05, y - 0.24, Z)); // prettier-ignore
+  for (const dx of [0.5, 1.4]) p.add('chrome', Kit.at(Kit.ring(0.299, 0.312, 0.04, 'x', 46), x - dx, y, Z));
+  p.anchors.push([x - 0.9, y + 0.3, Z]);
 }
