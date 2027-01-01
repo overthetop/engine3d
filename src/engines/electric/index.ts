@@ -2,30 +2,75 @@ import { buildHarness } from '../../modeling/harness/build';
 import { defineEngine } from '../define';
 import { catalog } from './catalog';
 import { motion } from './motion';
-import { bearings } from './parts/bearings';
-import { busbars } from './parts/busbars';
-import { capacitor } from './parts/capacitor';
-import { connectors } from './parts/connectors';
-import { controlboard } from './parts/controlboard';
-import { coolant } from './parts/coolant';
-import { differential } from './parts/differential';
-import { endcover } from './parts/endcover';
-import { gearcase } from './parts/gearcase';
-import { housing } from './parts/housing';
-import { invertercase } from './parts/invertercase';
-import { invertercover } from './parts/invertercover';
-import { jacket } from './parts/jacket';
-import { magnets } from './parts/magnets';
-import { oilpump } from './parts/oilpump';
-import { outputs } from './parts/outputs';
-import { parklock } from './parts/parklock';
-import { powermodules } from './parts/powermodules';
-import { reduction } from './parts/reduction';
-import { resolver } from './parts/resolver';
-import { rotor } from './parts/rotor';
-import { shaft } from './parts/shaft';
+import {
+  bleeder,
+  boardlink,
+  busbars,
+  capacitor,
+  controlboard,
+  currentsensors,
+  driverboard,
+  filterboard,
+  powermodules,
+} from './parts/electronics';
+import { casebolts, gearcase, gearseal, oilcollector, oilplugs, vent } from './parts/gearcase';
+import {
+  axleseals,
+  bigwheel,
+  counterbearings,
+  countershaft,
+  diffbearings,
+  differential,
+  finalwheel,
+  leftshaft,
+  pinions,
+  rightshaft,
+  shims,
+  sidegears,
+  wheelbolts,
+} from './parts/gears';
+import {
+  connectors,
+  cooler,
+  dcsocket,
+  inverterbolts,
+  invertercase,
+  invertercover,
+  lidbolts,
+  lidseal,
+  moduleseal,
+  screen,
+  signalplug,
+} from './parts/inverter';
+import {
+  endplates,
+  frontbearing,
+  inputbearing,
+  inputshaft,
+  magnets,
+  middlebearing,
+  retainer,
+  rotor,
+  rotorbolts,
+  rotorseal,
+  shaft,
+  topmagnets,
+} from './parts/rotor';
+import { resolver, senderwheel, sensorloom, tempsensor, terminals } from './parts/sensors';
+import {
+  coolantlink,
+  housing,
+  inlet,
+  midcase,
+  outlet,
+  phaseseal,
+  sealant,
+  shield,
+  shieldcover,
+  tiebolts,
+} from './parts/shell';
 import { stator } from './parts/stator';
-import { windings } from './parts/windings';
+import { leads, liners, windings } from './parts/windings';
 import { createPose } from './pose';
 import { wiring } from './wiring';
 
@@ -39,29 +84,75 @@ export default defineEngine({
   motion,
   parts: {
     housing,
-    jacket,
+    tiebolts,
+    shield,
+    shieldcover,
+    sealant,
+    midcase,
+    coolantlink,
+    inlet,
+    outlet,
     stator,
+    liners,
     windings,
+    leads,
+    terminals,
+    resolver,
+    tempsensor,
+    sensorloom,
     rotor,
     magnets,
+    topmagnets,
+    endplates,
+    rotorbolts,
     shaft,
-    bearings,
-    resolver,
-    endcover,
+    frontbearing,
+    retainer,
+    middlebearing,
+    rotorseal,
+    senderwheel,
     gearcase,
-    reduction,
+    casebolts,
+    gearseal,
+    inputshaft,
+    inputbearing,
+    bigwheel,
+    countershaft,
+    counterbearings,
+    shims,
+    finalwheel,
+    wheelbolts,
     differential,
-    parklock,
-    outputs,
-    oilpump,
+    sidegears,
+    pinions,
+    diffbearings,
+    axleseals,
+    oilcollector,
+    oilplugs,
+    vent,
+    leftshaft,
+    rightshaft,
+    phaseseal,
     busbars,
+    currentsensors,
     invertercase,
-    powermodules,
-    capacitor,
-    controlboard,
+    inverterbolts,
+    cooler,
+    moduleseal,
+    screen,
     invertercover,
+    lidseal,
+    lidbolts,
+    dcsocket,
     connectors,
-    coolant,
+    signalplug,
+    capacitor,
+    bleeder,
+    powermodules,
+    driverboard,
+    boardlink,
+    controlboard,
+    filterboard,
     harness: (p) => buildHarness(p, wiring),
   },
   wiring,
