@@ -1,29 +1,52 @@
 import { buildHarness } from '../../modeling/harness/build';
-import { fourStroke } from '../../motion/four-stroke-motion';
 import { defineEngine } from '../define';
 import { catalog } from './catalog';
-import { dims } from './dims';
-import { camcover } from './parts/camcover';
-import { cams } from './parts/cams';
-import { cases } from './parts/cases';
-import { crank } from './parts/crank';
-import { cylinders } from './parts/cylinders';
-import { exhaust } from './parts/exhaust';
-import { fuel } from './parts/fuel';
-import { gearbox } from './parts/gearbox';
-import { heads } from './parts/heads';
-import { ignition } from './parts/ignition';
-import { oilpump } from './parts/oilpump';
-import { pistons } from './parts/pistons';
-import { primary } from './parts/primary';
-import { primarycover } from './parts/primarycover';
-import { rings } from './parts/rings';
-import { rockercovers } from './parts/rockercovers';
-import { rods } from './parts/rods';
-import { starter } from './parts/starter';
-import { valves } from './parts/valves';
+import { motion } from './motion';
+import { casebolts, caseplugs, leftcase, oiljets, rightcase } from './parts/cases';
+import { crank, pinionbearing, rodbearings, rods, shaftseal, timken } from './parts/crank';
+import { basegaskets, cylinders, headgaskets, studs } from './parts/cylinders';
+import { exhaustflanges, headers, muffler } from './parts/exhaust';
+import { gearcase, gears, pulley, starter } from './parts/gearbox';
+import { breather, covergasket, gearcover, pinion, pumpdrive } from './parts/gearcase';
+import { guides, headbolts, heads, seats } from './parts/heads';
+import { coil, releases, sparkplugs } from './parts/ignition';
+import {
+  aircover,
+  airfilter,
+  backplate,
+  breatherhoses,
+  fuelrail,
+  injectors,
+  intakeseals,
+  manifold,
+  throttlebody,
+} from './parts/intake';
+import { oilfilter, oillines, oilpump, pumpcover, pumpgears, pumpvalves } from './parts/oilpump';
+import { pins, pistons, rings } from './parts/pistons';
+import {
+  chainshoe,
+  clutch,
+  clutchplates,
+  compensator,
+  innerprimary,
+  primarychain,
+  primarycover,
+  rotor,
+  stator,
+} from './parts/primary';
+import { rockerbase, rockercovers, rockergaskets } from './parts/rockerbox';
+import {
+  exhaustvalves,
+  intakevalves,
+  retainers,
+  rockerarms,
+  rockershafts,
+  rockersupports,
+  springs,
+} from './parts/valves';
+import { cambearing, camshaft, pushrodcovers, pushrods, tappetguides, tappets, tappetscreen } from './parts/valvetrain';
 import { createPose } from './pose';
-import { bore } from './shapes';
+import { dims } from './dims';
 import { wiring } from './wiring';
 
 export default defineEngine({
@@ -31,29 +54,88 @@ export default defineEngine({
   accent: 0xff7a55,
   backdrop: { inner: '#2b2829', mid: '#1a191b', outer: '#0c0b0d' },
   view: [30, 13],
-  heroes: ['cylinders', 'crank', 'ignition', 'gearbox'],
+  heroes: ['cylinders', 'crank', 'camshaft', 'oilpump'],
   bankDeg: dims.bankDeg,
   catalog,
-  motion: fourStroke(dims, bore),
+  motion,
   parts: {
-    cases,
+    rightcase,
+    leftcase,
+    casebolts,
+    caseplugs,
     crank,
     rods,
+    rodbearings,
+    pins,
     pistons,
     rings,
+    timken,
+    shaftseal,
+    pinionbearing,
+    oiljets,
+    studs,
+    basegaskets,
     cylinders,
+    headgaskets,
     heads,
-    valves,
+    headbolts,
+    intakevalves,
+    exhaustvalves,
+    seats,
+    guides,
+    springs,
+    retainers,
+    rockerbase,
+    rockergaskets,
+    rockershafts,
+    rockerarms,
+    rockersupports,
     rockercovers,
-    cams,
-    camcover,
+    releases,
+    camshaft,
+    cambearing,
+    tappets,
+    tappetguides,
+    tappetscreen,
+    pushrods,
+    pushrodcovers,
+    pinion,
+    breather,
+    gearcover,
+    covergasket,
     oilpump,
-    fuel,
-    ignition,
-    exhaust,
-    primary,
+    pumpgears,
+    pumpdrive,
+    pumpvalves,
+    pumpcover,
+    oillines,
+    oilfilter,
+    manifold,
+    intakeseals,
+    throttlebody,
+    injectors,
+    fuelrail,
+    backplate,
+    airfilter,
+    aircover,
+    breatherhoses,
+    sparkplugs,
+    coil,
+    exhaustflanges,
+    headers,
+    muffler,
+    stator,
+    rotor,
+    compensator,
+    primarychain,
+    chainshoe,
+    clutch,
+    clutchplates,
+    innerprimary,
     primarycover,
-    gearbox,
+    gearcase,
+    gears,
+    pulley,
     starter,
     harness: (p) => buildHarness(p, wiring),
   },

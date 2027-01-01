@@ -3,120 +3,126 @@ import type { VTwinText } from '../../catalog';
 export const wiring: VTwinText['wiring'] = {
   unit: {
     name: 'Motorsteuergerät',
-    what: 'Ein abgedichtetes Steuergerät mit Kühlrippen, links am Gehäuse unter der Zündspule. Jede Signalleitung endet an einem seiner beiden Stecker.',
+    what: 'Das Steuergerät für Einspritzung und Zündung. Es sitzt am Motorrad, hier als Beispiel über dem Getriebe.',
     signal:
-      'Es liest die Sensoren und berechnet Kraftstoffmenge und Zündzeitpunkt für jeden Zylinder einzeln, weil sich Zündabstand und Kühlung der beiden unterscheiden.',
-    fault: 'Der Motor startet nicht oder läuft schlecht mit Ersatzwerten, und die Warnleuchte brennt.',
+      'Es liest alle Sensoren und berechnet Kraftstoff und Zündung für jeden Zylinder. Die Pinnummern dieser Zeichnung dienen nur zum Zählen. S&S verwendet einen Stecker mit 36 Pins.',
+    fault: 'Der Motor startet nicht oder bleibt im Notlauf. Prüfe zuerst Versorgung, Sicherung und Masse.',
   },
   crank: {
-    name: 'Kurbelwellen-Positionssensor',
-    what: 'Eine Spule mit Magnet vorn links am Kurbelgehäuse. Sie blickt auf Zähne am Rand der linken Schwungscheibe.',
+    name: 'Kurbelwellen-Sensor',
+    what: 'Eine Spule mit Magnet, unten vorn an der linken Gehäusehälfte.',
     signal:
-      'Jeder Zahn erzeugt eine Welle Wechselspannung, unter 1 V beim Anlassen und weit mehr bei hoher Drehzahl. Eine Zahnlücke markiert die Stellung der Kurbelwelle.',
-    fault:
-      'Ohne dieses Signal gibt es weder Funken noch Kraftstoff: Der Anlasser dreht, aber der Motor springt nicht an oder geht während der Fahrt aus.',
+      'Jeder der 30 Zähne der Schwungscheibe erzeugt einen Impuls. Die Lücke von zwei Zähnen zeigt, wo die Kolben stehen. S&S verlangt 90 bis 120 in-lb an seiner Schraube.',
+    fault: 'Der Motor dreht, zündet aber nicht. Suche nach Stahlabrieb an der Spitze.',
   },
   map: {
-    name: 'Saugrohrdrucksensor',
-    what: 'Eine kleine Druckzelle oben auf dem Saugrohr, zwischen der Drosselklappe und den beiden Einlasskanälen.',
+    name: 'Saugrohrdruck-Sensor',
+    what: 'Eine kleine Druckzelle am Ansaugkrümmer, hinter der Drosselklappe.',
     signal:
-      'Sie liefert etwa 1 V im Leerlauf und 4 V bei Vollgas. Die Einbrüche zeigen, welcher Zylinder gerade ansaugt, darum braucht dieser Motor keinen Nockenwellensensor.',
-    fault:
-      'Fetter, rußiger Lauf, unrunder Leerlauf und schlechtes Starten, weil der Kraftstoff nicht mehr zur Luft passt.',
+      'Die Spannung steigt mit dem Druck im Krümmer, von etwa 1 V im Leerlauf auf 4,5 V bei Vollgas. Sie ist der wichtigste Wert für die Kraftstoffmenge.',
+    fault: 'Fettes Gemisch und schwarzer Rauch oder schwacher Zug.',
   },
   throttle: {
-    name: 'Drosselklappensensor',
-    what: 'Ein Schleifkontakt am Ende der Drosselklappenwelle. Er dreht sich zusammen mit der Klappe.',
-    signal:
-      'Die Spannung steigt von etwa 0,5 V bei geschlossener Klappe auf 4,5 V bei ganz geöffneter. Ein schneller Anstieg verlangt sofort zusätzlichen Kraftstoff.',
-    fault: 'Der Motor verschluckt sich beim Gasgeben, oder die Leerlaufdrehzahl pendelt.',
+    name: 'Drosselklappen-Sensor',
+    what: 'Ein veränderlicher Widerstand am Ende der Drosselklappenwelle.',
+    signal: 'Etwa 0,5 V bei geschlossener Klappe und bis zu 4,5 V, wenn sie ganz offen ist.',
+    fault: 'Der Motor verschluckt sich beim Gasgeben.',
   },
   air: {
-    name: 'Ansaugluft-Temperatursensor',
-    what: 'Ein kleiner Fühler in der Rückplatte des Luftfilters. Er misst die Luft kurz vor der Drosselklappe.',
+    name: 'Ansaugluft-Sensor',
+    what: 'Ein Fühler in der Grundplatte des Luftfilters.',
     signal:
-      'Sein Widerstand sinkt beim Erwärmen: etwa 2.500 Ω bei 20 °C und 300 Ω bei 80 °C. Kalte Luft ist dichter und braucht mehr Kraftstoff.',
-    fault: 'Etwas zu fetter oder zu magerer Lauf, vor allem an sehr kalten oder sehr heißen Tagen.',
+      'Sein Widerstand sinkt, wenn die Luft wärmer wird. Das Steuergerät gibt kalter, dichter Luft mehr Kraftstoff.',
+    fault: 'Kleine Fehler im Gemisch, vor allem bei Kälte.',
   },
-  engine: {
-    name: 'Motortemperatur-Sensor',
-    what: 'Ein Messingfühler, in das Metall des vorderen Zylinderkopfs geschraubt. Kühlmittel zum Messen gibt es hier nicht.',
-    signal:
-      'Sein Widerstand sinkt von etwa 2.500 Ω bei 20 °C auf unter 100 Ω im heißen Kopf. Das Steuergerät fettet den kalten Motor an und zündet bei Überhitzung später.',
-    fault: 'Schlechter Kaltstart, dauerhaft erhöhter Leerlauf oder Klingeln im langsamen Verkehr.',
+  headtemp: {
+    name: 'Zylinderkopf-Temperatursensor',
+    what: 'Ein Fühler in einem Auge des vorderen Zylinderkopfs, nahe dem Einlasskanal.',
+    signal: 'Er ersetzt den Kühlmittelsensor anderer Motoren. S&S verlangt 10 bis 12 ft-lb und etwas Montagepaste.',
+    fault: 'Schlechter Kaltstart oder fettes Gemisch im warmen Zustand.',
   },
-  lambda: {
-    name: 'Lambdasonden',
-    what: 'Eine Sonde in jedem Auspuffrohr, nahe am Zylinderkopf. Ihre Keramikspitze vergleicht das Abgas mit der Außenluft.',
+  knock: {
+    name: 'Klopfsensor',
+    what: 'Ein Ring mit einem Kristall, am hinteren Zylinderkopf verschraubt. Laut S&S funktioniert er nur dort.',
     signal:
-      'Etwa 0,9 V bedeuten ein fettes Gemisch, 0,1 V ein mageres. Der Wert pendelt, während das Steuergerät nachregelt. Eine Heizung bringt die Spitze schnell über 300 °C.',
-    fault: 'Höherer Verbrauch, eine Warnleuchte und ein Zylinder, der fetter läuft als der andere.',
+      'Er erzeugt eine kleine Spannung, wenn das Metall klingt. Hört das Steuergerät Klopfen, zündet es später. S&S verlangt 11 ft-lb.',
+    fault: 'Weniger Leistung oder Klopfen, das niemand abstellt.',
   },
-  oil: {
-    name: 'Öldruckschalter',
-    what: 'Ein einfacher Schalter, vorn links am Kurbelgehäuse in einen Ölkanal geschraubt.',
+  lambdafront: {
+    name: 'Lambdasonde vorn',
+    what: 'Eine beheizte Sonde im vorderen Auspuffrohr.',
     signal:
-      'Er kennt nur zwei Zustände. Unter etwa 0,4 bar verbindet er seine Leitung mit dem Motormetall, und die Warnleuchte geht an.',
-    fault:
-      'Leuchtet sie während der Fahrt auf, sofort anhalten und den Ölstand prüfen. Ein defekter Schalter leckt oft auch.',
+      'Ihr Signal pendelt zwischen etwa 0,1 und 0,9 V. Damit korrigiert das Steuergerät den Kraftstoff des vorderen Zylinders. S&S verlangt 30 bis 44 ft-lb.',
+    fault: 'Mehr Verbrauch und unruhiger Leerlauf. Den Stecker nicht mit dem hinteren vertauschen.',
   },
-  gear: {
-    name: 'Gangsensor',
-    what: 'Ein Drehsensor hinten am Getriebe, am Ende der Schaltwalze.',
-    signal:
-      'Jede Stellung der Walze ergibt eine eigene Spannung zwischen 0 und 5 V, je eine für die fünf Gänge und eine für den Leerlauf.',
-    fault:
-      'Die Ganganzeige ist falsch oder leer, und der Anlasser dreht eventuell nicht, obwohl der Leerlauf eingelegt ist.',
+  lambdarear: {
+    name: 'Lambdasonde hinten',
+    what: 'Die gleiche Sonde im Rohr des hinteren Zylinders.',
+    signal: 'Sie arbeitet nur für den hinteren Zylinder, denn er wird heißer und braucht seine eigene Kraftstoffmenge.',
+    fault: 'Der hintere Zylinder läuft zu fett oder zu mager. Suche auch nach Lecks am Flansch.',
   },
   speed: {
     name: 'Geschwindigkeits-Sensor',
-    what: 'Ein Hallsensor hinten am Getriebe. Er blickt auf die Zähne eines Rads, das sich immer mit dem Hinterrad dreht.',
+    what: 'Ein Hallsensor am Getriebe, über den Zähnen eines Zahnrads.',
     signal:
-      'Er schaltet bei jedem Zahn zwischen 0 und 5 V um. Das Steuergerät zählt die Impulse für den Tacho und für einen ruhigen Leerlauf beim Ausrollen.',
-    fault: 'Der Tacho fällt auf null oder springt, und der Motor geht beim Ausrollen eventuell aus.',
+      'Er sendet Impulse, solange das Motorrad rollt. Das Steuergerät braucht sie, um zu wissen, wann es den Leerlauf regeln darf.',
+    fault: 'Schwankender Leerlauf oder ein Tacho, der stillsteht. Entferne Stahlabrieb von der Spitze.',
   },
-  injectors: {
-    name: 'Einspritzventile',
-    what: 'Zwei Magnetventile im Saugrohr, je eines auf einen Einlasskanal gerichtet. Sie spritzen, sobald die Spule eine kleine Nadel anhebt.',
+  bank: {
+    name: 'Neigungssensor',
+    what: 'Ein kleiner Kasten, der merkt, wenn das Motorrad umfällt. Sein Stecker muss nach unten zeigen.',
+    signal: 'Bei einem Sturz lässt er das Steuergerät Kraftstoff und Zündung abschalten.',
+    fault: 'Der Motor startet gar nicht, wenn der Sensor fehlt oder falsch herum montiert ist.',
+  },
+  injectorfront: {
+    name: 'Einspritzventil vorn',
+    what: 'Das Ventil, das Kraftstoff in den vorderen Einlasskanal spritzt.',
     signal:
-      'Sie liegen dauernd an 12 V, und das Steuergerät schaltet die andere Leitung auf Masse. Das dauert etwa 3 ms im Leerlauf und länger unter Last.',
-    fault: 'Ein Zylinder fällt aus oder läuft mager: ungleichmäßiger Takt, weniger Leistung und Knallen im Auspuff.',
+      'Es bekommt 12 V vom Relais. Das Steuergerät legt die andere Leitung für wenige Tausendstelsekunden an Masse.',
+    fault: 'Der vordere Zylinder setzt aus. Prüfe, ob die Stecker von vorn und hinten vertauscht sind.',
+  },
+  injectorrear: {
+    name: 'Einspritzventil hinten',
+    what: 'Das Ventil, das Kraftstoff in den hinteren Einlasskanal spritzt.',
+    signal: 'Es arbeitet wie das vordere, aber zu einer anderen Zeit und mit eigener Menge.',
+    fault: 'Der hintere Zylinder setzt aus oder wird zu heiß.',
   },
   coil: {
-    name: 'Zündspulenstecker',
-    what: 'Der Niederspannungsstecker unter der Zündspule. Im Gehäuse sitzen zwei Spulen, eine je Zylinder.',
-    signal:
-      'Das Steuergerät lässt etwa 3 ms lang Strom in einer Spule aufbauen und schaltet ihn dann ab. Das zusammenbrechende Magnetfeld liefert mehr als 20.000 V für die Zündkerze.',
-    fault: 'Ein Zylinder setzt aus, oder beide, wenn die gemeinsame Versorgungsleitung bricht.',
+    name: 'Zündspule',
+    what: 'Zwei Spulen in einem Gehäuse, eine für jede Zündkerze.',
+    signal: 'Sie bekommt 12 V. Schaltet das Steuergerät den Strom einer Spule ab, zündet deren Kerze.',
+    fault: 'Eine tote Leitung legt einen Zylinder still. Ohne 12 V zündet keine von beiden.',
   },
   idle: {
-    name: 'Leerlaufregler',
-    what: 'Ein kleiner Schrittmotor oben auf dem Drosselklappengehäuse. Er bewegt einen Stift, der Luft an der geschlossenen Klappe vorbeilässt.',
+    name: 'Leerlaufsteller',
+    what: 'Ein kleiner Schrittmotor am Drosselklappengehäuse.',
     signal:
-      'Impulse auf vier Leitungen drehen den Motor Schritt für Schritt. Das Steuergerät öffnet ihn beim Kaltstart und schließt ihn, bis der warme Motor mit etwa 1.000 U/min läuft.',
-    fault: 'Der Motor geht an der Ampel aus oder dreht im Leerlauf zu hoch. Oft sitzt Ölkohle am Stift.',
+      'Er bewegt Schritt für Schritt einen Kegel in einem Luftkanal und hält so den Leerlauf bei 950 bis 1.050/min.',
+    fault: 'Leerlauf zu hoch oder zu niedrig. Meist ist Ölkohle im Kanal der Grund.',
+  },
+  releases: {
+    name: 'Dekompressoren',
+    what: 'Die Spulen der zwei kleinen Ventile in den Köpfen. Sie gehören nicht zum Schaltplan von S&S.',
+    signal: 'Sie bekommen über ein Relais 12 V, solange der Startknopf gedrückt ist.',
+    fault: 'Der Anlasser dreht langsam oder bleibt stehen. Achte auf ein Klicken an jedem Kopf.',
   },
   starter: {
-    name: 'Anlasseranschlüsse',
-    what: 'Ein dickes Kabel direkt von der Batterie und eine dünne Leitung, die den Magnetschalter einrücken lässt.',
-    signal:
-      'Die dünne Leitung führt wenige Ampere. Das 16 mm² starke Kabel liefert dann weit über 100 A, jeder schlechte Kontakt kostet also Drehzahl.',
-    fault:
-      'Nur ein Klicken oder langsames Drehen. Oft ist eine lose Mutter oder ein korrodiertes Kabel schuld, nicht der Motor.',
+    name: 'Anlasser',
+    what: 'Der Motor auf dem Getriebe, mit einem dicken Kabel von der Batterie. Er gehört zum Motorrad.',
+    signal: 'Er zieht weit mehr als 100 A. Die Spannung der Batterie sollte nicht unter etwa 10 V fallen.',
+    fault: 'Nur ein Klicken oder langsames Drehen. Reinige zuerst beide Enden der Kabel.',
   },
   regulator: {
-    name: 'Spannungsregler',
-    what: 'Ein Metallkasten vorn am Kurbelgehäuse, wo ihn die Luft kühlt. Die Lichtmaschine hinter dem Primärdeckel speist ihn von innen.',
-    signal:
-      'Er macht aus dem Wechselstrom der Lichtmaschine Gleichstrom und hält ihn bei etwa 14 V. Ein Kabel führt zur Batterie, zurück fließt der Strom über das Motormetall.',
-    fault: 'Eine leere Batterie, oder bei mehr als 15 V kochende Batteriesäure und durchgebrannte Lampen.',
+    name: 'Lichtmaschine & Regler',
+    what: 'Der Regler der Lichtmaschine, hier an der linken Gehäusehälfte. Er gehört zum Motorrad.',
+    signal: 'Er macht aus dem Wechselstrom der Spulen etwa 14 V für die Batterie und gibt Wärme ab.',
+    fault: 'Die Batterie wird leer oder kocht über. Miss an der Batterie bei 3.000/min.',
   },
   vehicle: {
     name: 'Motorradstecker',
-    what: 'Die Verbindung zwischen dem Motorkabelbaum und dem übrigen Motorrad, über dem Primärdeckel.',
+    what: 'Die Verbindung zum Rest des Motorrads.',
     signal:
-      'Er bringt die abgesicherte Versorgung für das Steuergerät. Ein verdrilltes Paar Datenleitungen spricht mit Instrumenten, Bremsen und Schloss, mit 500.000 Bit pro Sekunde.',
-    fault:
-      'Ohne Versorgung ist der Motor tot. Bei einem Datenfehler läuft er oft weiter, aber die Instrumente bleiben dunkel oder Warnleuchten gehen an.',
+      'Er bringt 12 V Dauerstrom, 12 V vom Zündschalter und Masse. Zurück gehen Relais, Warnlampe und Geschwindigkeitssignal.',
+    fault: 'Nichts geht. Sieh zuerst nach der Sicherung mit 15 A, dem Relais und der Masse.',
   },
 };
