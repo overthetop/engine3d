@@ -4,32 +4,45 @@ import { twoStroke } from '../../motion/two-stroke-motion';
 import { defineEngine } from '../define';
 import { catalog } from './catalog';
 import { dims, MM_PER_UNIT } from './dims';
-import { actuators } from './parts/actuators';
-import { bedplate } from './parts/bedplate';
-import { cages } from './parts/cages';
-import { camshaft } from './parts/camshaft';
-import { chain } from './parts/chain';
-import { covers } from './parts/covers';
-import { crank } from './parts/crank';
-import { crossheads } from './parts/crossheads';
-import { exhaust } from './parts/exhaust';
-import { frame } from './parts/frame';
-import { gallery } from './parts/gallery';
-import { injectors } from './parts/injectors';
-import { jacket } from './parts/jacket';
-import { liners } from './parts/liners';
-import { mains } from './parts/mains';
-import { pistons } from './parts/pistons';
-import { pumps } from './parts/pumps';
-import { rods } from './parts/rods';
-import { rotor } from './parts/rotor';
-import { scavenge } from './parts/scavenge';
-import { startair } from './parts/startair';
-import { stuffing } from './parts/stuffing';
-import { tierods } from './parts/tierods';
-import { turbo } from './parts/turbo';
-import { valves } from './parts/valves';
-import { wheel } from './parts/wheel';
+import {
+  bellows,
+  blowers,
+  cooler,
+  coolerbox,
+  exhaust,
+  flaps,
+  gasinlet,
+  mistcatcher,
+  scavenge,
+  supports,
+} from './parts/air';
+import { bedplate, holdbolts, lubepipe, mains, mainshells, oilpan, thrust } from './parts/bedplate';
+import {
+  actuators,
+  cambearings,
+  camshaft,
+  exrollers,
+  fuelmain,
+  fuelpipes,
+  fuelrollers,
+  plungers,
+  pumps,
+  puncture,
+  regshaft,
+  reversing,
+} from './parts/camshaft';
+import { guidebars, tightener } from './parts/chaindrive';
+import { covers, coverstuds, indicators, injectors, startvalves } from './parts/covers';
+import { chain, chainwheels, crank, damper, turninggear, wheel } from './parts/crank';
+import { camcovers, jacket, lubestation, lubricators, tierods } from './parts/cylinderframe';
+import { airsprings, cages, hppipes, hydcyls, seats, valves } from './parts/exhaustvalve';
+import { chaincase, doors, forecover, frame, relief } from './parts/frame';
+import { console, gallery } from './parts/gallery';
+import { cooljackets, liners, pcrings, waterin, waterout } from './parts/liners';
+import { coolpipes, pistonrods, pistons, rings, skirts, stuffing, stuffrings } from './parts/pistons';
+import { bigends, crossheads, rods, shoes, telescopes, xbearings } from './parts/rods';
+import { distributor, mainstart, startmain } from './parts/startair';
+import { rotor, silencer, turbo } from './parts/turbo';
 import { createPose } from './pose';
 import { bore } from './shapes';
 import { wiring } from './wiring';
@@ -50,30 +63,88 @@ export default defineEngine({
   parts: {
     frame,
     bedplate,
-    crank,
-    mains,
-    rods,
-    crossheads,
-    pistons,
-    stuffing,
-    jacket,
+    oilpan,
+    holdbolts,
     tierods,
+    doors,
+    relief,
+    chaincase,
+    forecover,
+    mains,
+    mainshells,
+    thrust,
+    crank,
+    damper,
+    rods,
+    bigends,
+    xbearings,
+    crossheads,
+    shoes,
+    telescopes,
+    pistonrods,
+    coolpipes,
+    pistons,
+    skirts,
+    rings,
+    chain,
+    chainwheels,
+    tightener,
+    guidebars,
+    wheel,
+    turninggear,
+    jacket,
+    camcovers,
+    stuffing,
+    stuffrings,
+    gallery,
+    console,
+    lubepipe,
     liners,
+    cooljackets,
+    pcrings,
     covers,
+    coverstuds,
+    indicators,
+    seats,
     valves,
     cages,
-    camshaft,
+    airsprings,
+    hydcyls,
+    hppipes,
     actuators,
+    exrollers,
+    camshaft,
+    cambearings,
+    lubricators,
+    lubestation,
+    waterin,
+    waterout,
     pumps,
+    plungers,
+    puncture,
+    fuelrollers,
+    reversing,
+    regshaft,
+    fuelpipes,
     injectors,
-    startair,
+    fuelmain,
+    startmain,
+    mainstart,
+    distributor,
+    startvalves,
     scavenge,
+    flaps,
+    coolerbox,
+    cooler,
+    mistcatcher,
+    blowers,
+    supports,
     exhaust,
+    bellows,
+    gasinlet,
     turbo,
     rotor,
-    chain,
-    wheel,
-    gallery,
+    silencer,
     harness: (p) => buildHarness(p, wiring),
   },
   wiring,

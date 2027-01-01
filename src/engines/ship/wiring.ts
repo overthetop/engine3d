@@ -1,5 +1,6 @@
 import { RAD } from '../../math';
 import type { Device, Spot, WiringDefinition } from '../../modeling/wiring';
+import type { Vec3 } from '../../types';
 import { dims, PICKUPS } from './dims';
 import { runs } from './loom';
 
@@ -21,17 +22,8 @@ const pickup = (side: 1 | -1): Spot => {
   };
 };
 
-/** Auxiliary blower: from the terminal box of its motor to the riser on the frame. */
-const blower = (z: number, side: 1 | -1): Spot => ({
-  at: [1.78, 3.625, z + side * 0.02],
-  out: [0, 1, 0],
-  lead: [
-    [1.79, 3.62, z + side * 0.17],
-    [1.7, 3.42, z + side * 0.24],
-    [1.45, 3.14, -1.15 + side * 0.09],
-    [1.2, 3.0, -1.15 + side * 0.03],
-  ],
-});
+/** A device, the way it points, and the way of its cable to the loom. */
+const spot = (at: Vec3, out: Vec3, ...lead: Vec3[]): Spot => ({ at, out, lead });
 
 /** Platinum temperature probe with three wires. */
 const PT100 = [
@@ -58,7 +50,7 @@ const devices = [
     kind: 'unit',
     shape: 'cabinet',
     symbol: 'plug',
-    spots: [{ at: [-0.1, 2.3, 2.27], out: [0, 0, 1], turn: 0 }],
+    spots: [{ at: [-0.42, 1.62, 2.195], out: [0, 0, 1], turn: 0 }],
     wires: [],
   },
   {
@@ -80,15 +72,15 @@ const devices = [
     shape: 'pickup',
     symbol: 'coil',
     spots: [
-      {
-        at: [1.71, 4.95, 0.1],
-        out: [-1, 0, 0],
-        lead: [
-          [1.3, 4.95, 0.2],
-          [0.9, 4.94, 0.24],
-          [0.48, 4.92, 0.1],
-        ],
-      },
+      spot(
+        [1.965, 4.43, 0.2],
+        [-1, 0, 0],
+        [1.68, 4.42, 0.34],
+        [1.3, 4.5, 0.5],
+        [0.95, 4.55, 0.5],
+        [0.74, 4.66, 0.48],
+        [0.62, 4.76, 0.4],
+      ),
     ],
     wires: [
       ['GN', 'SIG'],
@@ -100,19 +92,20 @@ const devices = [
   {
     id: 'exhaust',
     kind: 'sensor',
-    shape: 'none',
+    shape: 'probe',
     symbol: 'thermocouple',
-    // In the heads of the thermometers on the exhaust receiver
-    spots: each((z) => ({
-      at: [0.8, 5.98, z],
-      out: [0, 0.3, 1],
-      lead: [
-        [0.72, 5.98, z + 0.24],
-        [0.6, 5.6, z + 0.3],
-        [0.5, 5.1, z + 0.3],
-        [0.48, 4.92, z + 0.26],
-      ],
-    })),
+    // In the insulation of the receiver, behind the exhaust valve of each cylinder
+    spots: each((z) =>
+      spot(
+        [1.251, 5.648, z + 0.1],
+        [0.5, 0.87, 0],
+        [1.2, 5.94, z + 0.12],
+        [0.9, 5.95, z + 0.16],
+        [0.64, 5.88, z + 0.2],
+        [0.48, 5.72, z + 0.22],
+        [0.44, 5.6, z + 0.24],
+      ),
+    ),
     wires: [
       ['GN', '+'],
       ['WH', '−'],
@@ -124,11 +117,13 @@ const devices = [
     shape: 'head',
     symbol: 'thermistor',
     spots: each((z) => ({
-      at: [0.285, 5.24, z + 0.165],
-      out: [0.87, 0, 0.5],
+      at: [0.25, 5.757, z + 0.03],
+      out: [0, 1, 0],
+      turn: 0,
       lead: [
-        [0.5, 5.04, z + 0.24],
-        [0.48, 4.92, z + 0.18],
+        [0.47, 5.92, z + 0.12],
+        [0.46, 5.72, z + 0.16],
+        [0.44, 5.6, z + 0.18],
       ],
     })),
     wires: PT100,
@@ -139,15 +134,14 @@ const devices = [
     shape: 'head',
     symbol: 'pressure',
     spots: [
-      {
-        at: [1.1, 3.8, 1.75],
-        out: [0, 1, 0],
-        lead: [
-          [0.8, 4.12, 1.72],
-          [0.62, 4.5, 1.7],
-          [0.48, 4.92, 1.64],
-        ],
-      },
+      spot(
+        [0.988, 3.557, 0.85],
+        [0, 1, 0],
+        [0.82, 3.98, 0.88],
+        [0.72, 4.3, 0.88],
+        [0.68, 4.6, 0.84],
+        [0.62, 4.76, 0.74],
+      ),
     ],
     wires: CURRENT_LOOP,
     screened: true,
@@ -158,15 +152,14 @@ const devices = [
     shape: 'head',
     symbol: 'thermistor',
     spots: [
-      {
-        at: [1.1, 3.8, -0.3],
-        out: [0, 1, 0],
-        lead: [
-          [0.8, 4.12, -0.32],
-          [0.62, 4.5, -0.34],
-          [0.48, 4.92, -0.4],
-        ],
-      },
+      spot(
+        [0.988, 3.557, -0.75],
+        [0, 1, 0],
+        [0.82, 3.98, -0.72],
+        [0.72, 4.3, -0.72],
+        [0.68, 4.6, -0.74],
+        [0.62, 4.76, -0.82],
+      ),
     ],
     wires: PT100,
   },
@@ -175,14 +168,7 @@ const devices = [
     kind: 'sensor',
     shape: 'thread',
     symbol: 'thermistor',
-    spots: each((z) => ({
-      at: [-0.64, 2.98, z],
-      out: [-1, 0, 0],
-      lead: [
-        [-0.9, 2.98, z + 0.04],
-        [-0.95, 2.97, z + 0.1],
-      ],
-    })),
+    spots: each((z) => spot([-0.475, 2.98, z + 0.24], [-1, 0, 0], [-0.7, 2.97, z + 0.16])),
     wires: [
       ['YE', 'SIG'],
       ['BN', 'GND'],
@@ -193,17 +179,7 @@ const devices = [
     kind: 'sensor',
     shape: 'head',
     symbol: 'pressure',
-    spots: [
-      {
-        at: [1.5, -0.42, 1.88],
-        out: [1, 0, 0],
-        lead: [
-          [1.62, -0.15, 1.86],
-          [1.5, 0.06, 1.82],
-          [1.37, 0.14, 1.72],
-        ],
-      },
-    ],
+    spots: [spot([1.33, 0.375, 1.25], [0, 1, 0], [1.52, 0.45, 1.2], [1.5, 0.2, 1.16], [1.39, 0.08, 1.06])],
     wires: CURRENT_LOOP,
     screened: true,
   },
@@ -212,17 +188,7 @@ const devices = [
     kind: 'sensor',
     shape: 'head',
     symbol: 'thermistor',
-    spots: [
-      {
-        at: [1.5, -0.42, 1.54],
-        out: [1, 0, 0],
-        lead: [
-          [1.62, -0.15, 1.52],
-          [1.5, 0.06, 1.48],
-          [1.37, 0.14, 1.38],
-        ],
-      },
-    ],
+    spots: [spot([1.33, 0.375, 0.85], [0, 1, 0], [1.52, 0.45, 0.8], [1.5, 0.2, 0.76], [1.39, 0.08, 0.66])],
     wires: PT100,
   },
   {
@@ -231,17 +197,7 @@ const devices = [
     shape: 'head',
     symbol: 'thermistor',
     // At the height of the thrust bearing, behind the last main bearing
-    spots: [
-      {
-        at: [1.32, -0.3, -2.55],
-        out: [1, 0, 0],
-        lead: [
-          [1.6, -0.12, -2.53],
-          [1.52, 0.05, -2.48],
-          [1.37, 0.12, -2.4],
-        ],
-      },
-    ],
+    spots: [spot([1.16, -0.06, -2.58], [1, -0.16, 0], [1.5, -0.05, -2.5], [1.48, 0.06, -2.42], [1.39, 0.07, -2.32])],
     wires: PT100,
   },
   {
@@ -249,18 +205,7 @@ const devices = [
     kind: 'sensor',
     shape: 'box',
     symbol: 'optical',
-    spots: [
-      {
-        at: [1.09, 1.42, 1.02],
-        out: [1, 0.162, 0],
-        lead: [
-          [1.28, 1.1, 1.02],
-          [1.3, 0.7, 1.02],
-          [1.36, 0.3, 0.98],
-          [1.37, 0.14, 0.88],
-        ],
-      },
-    ],
+    spots: [spot([0.866, 1.6, -1.02], [1, 0.22, 0], [1.14, 1.5, -1.24], [1.12, 1.42, -1.36])],
     wires: [
       ['BN', '24 V'],
       ['GN', 'SIG'],
@@ -268,21 +213,56 @@ const devices = [
     ],
   },
   {
+    id: 'axial',
+    kind: 'sensor',
+    shape: 'flange',
+    symbol: 'coil',
+    // On the front casing, at the height of the collar of the damper
+    spots: [spot([0.48, 0.46, 2.418], [0, 0, 1], [0.5, 0.7, 2.62], [0.52, 0.98, 2.48], [0.56, 1.05, 2.28])],
+    wires: CURRENT_LOOP,
+    screened: true,
+  },
+  {
+    id: 'leak',
+    kind: 'sensor',
+    shape: 'round',
+    symbol: 'switch',
+    // On the box that collects fuel from the jackets of the high-pressure pipes
+    spots: [spot([-0.41, 5.05, 2.17], [0, 0, 1], [-0.25, 5.06, 2.38], [0.05, 5.06, 2.32], [0.2, 5.1, 2.16])],
+    wires: [
+      ['BN', '24 V'],
+      ['BK', 'SIG'],
+    ],
+  },
+  {
+    id: 'level',
+    kind: 'sensor',
+    shape: 'flange',
+    symbol: 'switch',
+    // Low on the chamber under the air cooler, where the water from the mist catcher collects
+    spots: [
+      spot([1.6, 1.48, 1.336], [0, 0, 1], [1.58, 1.3, 1.52], [1.52, 0.9, 1.52], [1.5, 0.35, 1.5], [1.39, 0.08, 1.44]),
+    ],
+    wires: [
+      ['BN', '24 V'],
+      ['BK', 'SIG'],
+    ],
+  },
+  {
     id: 'rack',
     kind: 'sensor',
     shape: 'round',
     symbol: 'slider',
-    // On the end of the regulating shaft, where it leaves the governor
+    // On the end of the regulating shaft, in the governor
     spots: [
-      {
-        at: [-1.18, 3.8, 2.42],
-        out: [0, 0, 1],
-        lead: [
-          [-1.3, 3.78, 2.6],
-          [-1.39, 3.7, 2.45],
-          [-1.4, 3.62, 2.34],
-        ],
-      },
+      spot(
+        [-1.21, 4.47, 2.41],
+        [0, 0, 1],
+        [-1.08, 4.4, 2.6],
+        [-0.97, 4.2, 2.55],
+        [-0.95, 4.02, 2.42],
+        [-0.99, 3.9, 2.28],
+      ),
     ],
     wires: CURRENT_LOOP,
     screened: true,
@@ -293,15 +273,14 @@ const devices = [
     shape: 'round',
     symbol: 'motor',
     spots: [
-      {
-        at: [-1.24, 3.95, 2.42],
-        out: [0, 0, 1],
-        lead: [
-          [-1.36, 3.94, 2.6],
-          [-1.43, 3.88, 2.45],
-          [-1.4, 3.76, 2.34],
-        ],
-      },
+      spot(
+        [-1.15, 4.31, 2.41],
+        [0, 0, 1],
+        [-1.08, 4.26, 2.6],
+        [-0.99, 4.1, 2.56],
+        [-0.97, 3.95, 2.42],
+        [-0.99, 3.82, 2.28],
+      ),
     ],
     wires: [
       ['OG', '+'],
@@ -315,15 +294,14 @@ const devices = [
     shape: 'round',
     symbol: 'solenoid',
     spots: [
-      {
-        at: [-1.2, 4.09, 2.34],
-        out: [0, 0, 1],
-        lead: [
-          [-1.32, 4.09, 2.53],
-          [-1.42, 4.0, 2.43],
-          [-1.4, 3.86, 2.34],
-        ],
-      },
+      spot(
+        [-1.12, 4.59, 2.345],
+        [0, 0, 1],
+        [-0.95, 4.5, 2.55],
+        [-0.9, 4.25, 2.5],
+        [-0.92, 4.05, 2.4],
+        [-0.98, 3.95, 2.28],
+      ),
     ],
     wires: [
       ['RD', '24 V'],
@@ -336,16 +314,7 @@ const devices = [
     kind: 'actuator',
     shape: 'round',
     symbol: 'solenoid',
-    spots: [
-      {
-        at: [-0.44, 4.59, 2.36],
-        out: [0, -1, 0],
-        lead: [
-          [-0.43, 4.3, 2.34],
-          [-0.4, 4.12, 2.24],
-        ],
-      },
-    ],
+    spots: [spot([0.47, 4.77, 2.402], [0, 0, 1], [0.33, 4.74, 2.56], [0.2, 4.68, 2.42], [0.17, 4.6, 2.25])],
     wires: [
       ['RD', '24 V'],
       ['BK', 'GND'],
@@ -357,9 +326,28 @@ const devices = [
     kind: 'actuator',
     shape: 'none',
     symbol: 'motor',
-    spots: [blower(-0.75, -1), blower(-1.55, 1)],
+    // Terminal boxes on top of the motors
+    spots: [
+      spot(
+        [1.28, 2.44, 2.16],
+        [0, 1, 0],
+        [1.42, 2.5, 2.24],
+        [1.48, 2.2, 2.4],
+        [1.38, 1.6, 2.44],
+        [1.22, 1.15, 2.36],
+        [1.15, 0.96, 2.28],
+      ),
+      spot(
+        [1.28, 2.44, -0.8],
+        [0, 1, 0],
+        [1.28, 2.54, -1.0],
+        [1.18, 2.4, -1.25],
+        [1.05, 2.15, -1.34],
+        [1.0, 2.0, -1.34],
+      ),
+    ],
     wires: THREE_PHASE,
-    gauge: 10,
+    gauge: 16,
   },
   {
     id: 'turning',
@@ -367,17 +355,7 @@ const devices = [
     shape: 'none',
     symbol: 'motor',
     // Terminal box of the motor beside the turning wheel
-    spots: [
-      {
-        at: [1.44, 0.04, -3.21],
-        out: [1, 0, 0],
-        lead: [
-          [1.54, 0.05, -3.1],
-          [1.5, 0.08, -2.9],
-          [1.37, 0.07, -2.72],
-        ],
-      },
-    ],
+    spots: [spot([1.47, -0.3, -3.12], [1, 0, 0], [1.58, -0.22, -3.06], [1.56, -0.02, -2.9], [1.38, 0.05, -2.72])],
     wires: [...THREE_PHASE, ['WH', 'SIG'], ['WH', 'SIG']],
     gauge: 2.5,
   },
@@ -386,37 +364,17 @@ const devices = [
     kind: 'supply',
     shape: 'round',
     symbol: 'plug',
-    spots: [
-      {
-        at: [-0.56, 1.05, 2.22],
-        out: [0, 0, 1],
-        lead: [
-          [-0.52, 1.22, 2.44],
-          [-0.35, 1.42, 2.4],
-          [-0.2, 1.5, 2.35],
-        ],
-      },
-    ],
+    spots: [spot([-0.66, 1.06, 2.2], [0, 0, 1], [-0.6, 1.14, 2.42], [-0.5, 1.19, 2.34], [-0.46, 1.12, 2.3])],
     wires: THREE_PHASE,
-    gauge: 25,
-    fuse: '80 A',
+    gauge: 70,
+    fuse: '160 A',
   },
   {
     id: 'vehicle',
     kind: 'supply',
     shape: 'round',
     symbol: 'plug',
-    spots: [
-      {
-        at: [-0.38, 0.9, 2.22],
-        out: [0, 0, 1],
-        lead: [
-          [-0.34, 1.05, 2.44],
-          [-0.26, 1.2, 2.41],
-          [-0.2, 1.32, 2.35],
-        ],
-      },
-    ],
+    spots: [spot([0.5, 1.3, 2.2], [0, 0, 1], [0.44, 1.24, 2.42], [0.34, 1.12, 2.36], [0.26, 1.06, 2.28])],
     wires: [
       ['RD', '24 V'],
       ['BK', 'GND'],

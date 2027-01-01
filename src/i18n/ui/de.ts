@@ -4,7 +4,7 @@ export const de: UiText = {
   app: 'Motor-Inspektor',
   titleSuffix: '3D-Explosionsansicht',
   description:
-    'Zerlege einen Volkswagen-Turbodiesel, einen BMW-Reihensechszylinder, einen BMW-Vierzylinderdiesel, einen Audi-Vierzylinder mit Turbolader, einen Volkswagen-Hybridmotor, einen V2-Motorradmotor von S&S, den V12-Diesel AVDS-1790 des Panzers M60, das Turbofan-Triebwerk CFM56-7B der Boeing 737, einen Elektroauto-Antrieb, einen Tesla-Heckantrieb, einen Zweitakt-Schiffsmotor und einen U-Boot-Diesel in 3D, Teil für Teil.',
+    'Zerlege einen Volkswagen-Turbodiesel, einen BMW-Reihensechszylinder, einen BMW-Vierzylinderdiesel, einen Audi-Vierzylinder mit Turbolader, einen Volkswagen-Hybridmotor, einen V2-Motorradmotor von S&S, den V12-Diesel AVDS-1790 des Panzers M60, das Turbofan-Triebwerk CFM56-7B der Boeing 737, einen Elektroauto-Antrieb, einen Tesla-Heckantrieb, den Zweitakt-Schiffsmotor MAN B&W S50MC-C und einen U-Boot-Diesel in 3D, Teil für Teil.',
   language: 'Sprache',
   stage: 'Interaktiver 3D-Motor',
   canvas:
