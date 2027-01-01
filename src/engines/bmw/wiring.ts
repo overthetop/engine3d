@@ -16,8 +16,8 @@ const INJECTOR = onInjector(0.29, 0);
 /** Oxygen sensors above and below each converter. Their cables keep away from the hot pipes. */
 const lambda = (y: number, r: number, drop: number, way: readonly Vec3[]) =>
   spots(COLLECTORS, (z) => ({
-    at: [CAT.x + 0.33 * r, y, z + 0.944 * r],
-    out: [0.35, drop, 1],
+    at: [CAT.x - 0.33 * r, y, z + 0.944 * r],
+    out: [-0.35, drop, 1],
     lead: way.map(([x, height, dz]): Vec3 => [x, height, z + dz]),
   }));
 
@@ -132,6 +132,7 @@ const devices = [
         ],
       },
     ],
+    hiddenBy: ['throttles', 'head', 'coolantpipe'],
     wires: [['BN/GN', 'SIG']],
   },
   {
@@ -197,7 +198,7 @@ const devices = [
     kind: 'sensor',
     shape: 'probe',
     symbol: 'lambda',
-    spots: lambda(-0.04, 0.29, -0.3, [[-1.1, -0.1, 0.6], [-1.08, 0.3, 0.41], [-1.06, 0.8, 0.4], [-0.84, 1.18, 0.4], [-0.74, 1.32, 0.36]]), // prettier-ignore
+    spots: lambda(-0.04, 0.29, -0.3, [[-1.2, -0.28, 0.6], [-1.08, 0.3, 0.41], [-1.06, 0.8, 0.4], [-0.84, 1.18, 0.4], [-0.74, 1.32, 0.36]]), // prettier-ignore
     wires: [
       ['RD', '12 V'],
       ['WH/BU', 'CTL'],
@@ -218,6 +219,7 @@ const devices = [
         [1.2, 3.68, z + 0.22],
       ],
     })),
+    hiddenBy: ['plenum', 'airpipe', 'boots'],
     wires: [
       ['RD/BK', '12 V'],
       ['BU/BK', 'CTL'],
@@ -252,7 +254,7 @@ const devices = [
     spots: [
       {
         at: [0.392, 2.97, 3.58],
-        out: [1, 0, 0],
+        out: [0, 0, 1],
         lead: [
           [0.48, 2.97, 3.59],
           [0.6, 2.96, 3.6],
@@ -274,6 +276,7 @@ const devices = [
     shape: 'plug',
     symbol: 'motor',
     spots: [{ at: [1.703, 2.531, -1.305], out: [0, 0, -1], lead: [[1.6, 2.36, -1.62], [1.25, 2.24, -1.66], [0.87, 2.34, -1.68]] }], // prettier-ignore
+    hiddenBy: ['plenum', 'funnels', 'boots', 'linkage', 'throttles'],
     wires: [
       ['WH/GN', '+'],
       ['WH/RD', '−'],
@@ -299,6 +302,7 @@ const devices = [
         ],
       },
     ],
+    hiddenBy: ['plenum', 'funnels', 'boots', 'throttles', 'throttlemotor', 'linkage'],
     wires: [
       ['RD/BU', '12 V'],
       ['WH/VT', 'CTL'],
@@ -322,6 +326,7 @@ const devices = [
         ],
       },
     ],
+    hiddenBy: ['dipstick'],
     wires: [
       ['RD', 'B+'],
       ['BK/RD', 'CTL'],
@@ -345,6 +350,7 @@ const devices = [
         ],
       },
     ],
+    hiddenBy: ['plenum', 'funnels', 'idlevalve'],
     wires: [
       ['RD', 'B+'],
       ['BU', 'SIG'],
