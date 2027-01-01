@@ -33,7 +33,7 @@ it('the read-out names the stage of each cylinder, and lists the stages of a lon
   const rows = (tdcOffset: number[], phase: number) => {
     const motion = twoStroke({ ...cycle, tdcOffset }, chamber);
     const t = (key: string) => key;
-    return motion.channels(t, {} as EngineText).map((_, i) => motion.read(phase, i, t));
+    return motion.channels(t, {} as EngineText).map((_, i) => motion.read(phase, i, t, {} as EngineText));
   };
   expect(rows([0, 180], 370)[0].text).toBe('10°');
   expect(rows([0, 180], 10)[2]).toEqual({ text: 'scavenge', tone: 'scavenge' });

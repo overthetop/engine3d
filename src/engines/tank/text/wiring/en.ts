@@ -2,103 +2,110 @@ import type { TankText } from '../../catalog';
 
 export const wiring: TankText['wiring'] = {
   unit: {
-    name: 'Junction box',
-    what: 'A sealed metal box on the front of the timing case. Every wire of the engine ends at a terminal inside it.',
+    name: 'Engine disconnect plug',
+    what: 'The plug on the deck that joins the signal wires of the engine to the tank. There is no engine computer.',
     signal:
-      'It measures and decides nothing. It only connects each engine wire with a pin of the two plugs that lead to the hull, so a mechanic can test every circuit in one place.',
-    fault: 'Several gauges fail together. Look for water, a loose terminal or a corroded ground screw.',
+      'It only passes signals on. The manual marks its pins with letters, and these follow here with each device. The pin numbers of this drawing are only for counting.',
+    fault: 'Several gauges dead at once. Look for bent or green pins.',
   },
-  tacho: {
-    name: 'Tachometer generator',
-    what: 'A small generator on the front end of a camshaft of the right bank. It turns at half the speed of the crankshaft.',
+  oilpressure: {
+    name: 'Oil pressure transmitter',
+    what: 'A sender on an elbow at the oil gallery of the crankcase, on the right.',
+    signal: 'Circuit 36, pin F. The gauge should show at least 15 psi at 700 rpm, and 40 to 70 psi at 2,400 rpm.',
+    fault: 'The gauge shows nothing or full scale. Check with a mechanical gauge before you open the engine.',
+  },
+  oillow: {
+    name: 'Low oil pressure switch',
+    what: 'A switch on a pipe reducer, in the side of the damper housing.',
     signal:
-      'Its magnet produces three alternating voltages. They rise with speed, up to about 24 V, and drive a small motor inside the gauge. It needs no supply of its own.',
-    fault: 'The rpm gauge falls to zero or trembles while the engine runs evenly.',
-  },
-  coolant: {
-    name: 'Coolant temperature sensors',
-    what: 'Two brass probes, one in the front cylinder head of each bank, where the coolant leaves hot.',
-    signal:
-      'The resistance falls as it warms: about 2,500 Ω at 20 °C and 300 Ω at 80 °C. Each bank has its own reading, because each has its own pump.',
-    fault: 'One bank seems too hot or too cold. Swap the two plugs: if the fault moves along, the sensor is good.',
-  },
-  boost: {
-    name: 'Boost pressure sensor',
-    what: 'A pressure cell on the intake manifold of the right bank, behind the turbochargers and the charge cooler.',
-    signal:
-      'It reports the pressure of the charge air, from zero at idle to about 2 bar above the outside air at full power.',
-    fault: 'A low reading with black smoke points to an air leak or a worn turbocharger, not to the sensor.',
-  },
-  oil: {
-    name: 'Oil pressure sensor',
-    what: 'A steel pressure cell on the filter bracket, at the left of the engine. It measures behind the filters, just before the bearings.',
-    signal: 'It reports about 5 bar at speed and at least 2 bar at hot idle. The driver sees the value on a gauge.',
-    fault:
-      'Stop the engine at once if the reading drops. Confirm it with a mechanical gauge before you blame the sensor.',
-  },
-  clogging: {
-    name: 'Oil filter switch',
-    what: 'A switch on the filter bracket. It compares the oil pressure before and after the four filters.',
-    signal:
-      'It has only two states. When clogged paper raises the difference above about 2 bar, it closes and lights a warning lamp.',
-    fault:
-      'A lamp that stays on with warm oil calls for new filters. After a cold start it may light briefly, because the oil is thick.',
+      'Circuit 509L, pin N. It closes at 11 ± 2 psi and lights the warning lamp, together with the switch for hot oil.',
+    fault: 'Lamp on with good pressure: a faulty switch or a worn wire that touches metal.',
   },
   oiltemp: {
-    name: 'Oil temperature sensor',
-    what: 'A brass probe in the left wall of the oil pan. The oil that drips from bearings and pistons runs over it.',
-    signal:
-      'Its resistance falls as the oil warms. About 80 to 100 °C is normal, and above 115 °C the driver must reduce the load.',
-    fault: 'A wrong reading hides an overheated engine, or keeps the driver from using full power.',
+    name: 'Oil temperature transmitter',
+    what: 'A probe in a bushing, in the side of the damper housing.',
+    signal: 'Circuit 33, pin H. Normal oil temperature is 180 °F (82 °C), and the highest allowed is 250 °F (121 °C).',
+    fault: 'A cold reading on a warm engine. Swapped wires also give false readings, so tag them.',
   },
-  oillevel: {
-    name: 'Oil level switch',
-    what: 'A float switch in the right wall of the oil pan. This pan should be almost empty, because pumps move the oil to a separate tank.',
-    signal:
-      'It is open while the pan is empty. If oil collects, the float rises, closes the contact and lights a lamp.',
-    fault: 'A lamp on level ground means that a scavenge pump has failed. A stuck float gives no warning at all.',
+  oilhot: {
+    name: 'High oil temperature switch',
+    what: 'A switch screwed into the side of the damper housing, next to the transmitter.',
+    signal: 'Circuit 509L, pin N. It closes at 245 ± 5 °F (118 °C) and lights the same lamp as low oil pressure.',
+    fault: 'Lamp on: read both gauges to see which of the two it is.',
   },
-  exhaust: {
-    name: 'Exhaust temperature sensors',
-    what: 'A long probe in each exhaust pipe, just before the turbine. It reaches into the gas of six cylinders.',
+  dust: {
+    name: 'Dust detector switches',
+    what: 'A pressure switch on a bracket at each turbocharger.',
     signal:
-      'Two different metals joined at the tip make about 0.04 mV per degree, or 30 mV at 750 °C. The two gauges let the driver compare the banks.',
+      'Air from the intake passes a filter strip. If dust clogs the strip, the pressure changes, a small plunger pops up, and a lamp lights.',
+    fault: 'Lamp on: clean the strip and look for a leak ahead of the turbocharger.',
+  },
+  water: {
+    name: 'Water drain control',
+    what: 'A small box on the fuel/water separator. Its two probes feel the water, and it opens the drain valve.',
+    signal:
+      'Circuit 531 and ground. In the test of WP 0042 it switches 24 V to the valve, and keeps it open for 18 ± 3 seconds.',
+    fault: 'Water reaches the injection pump, or fuel drains all the time. Never pull the probes off the box.',
+  },
+  fuelstop: {
+    name: 'Fuel shut-off',
+    what: 'A solenoid in the injection pump that cuts the fuel, and so stops the engine.',
+    signal: 'Circuit 54A, pin B, with 24 V. You can hear it click when the switch is used.',
     fault:
-      'One low reading means a dead cylinder or a burnt probe. Two high ones mean overload or a clogged charge cooler.',
+      'No click: the engine does not stop by the switch. Use the manual shut-off. WP 0013 says to replace the pump.',
   },
-  stop: {
-    name: 'Stop solenoid',
-    what: 'An electromagnet on the rear of the governor, at the end of the injection pump.',
-    signal:
-      'A press of the stop button sends 24 V through its coil. It pulls the control rod of the pump to zero, no more fuel is injected and the engine runs down.',
-    fault: 'The engine does not stop at the button. The driver then has to pull the mechanical stop lever.',
+  heatercoil: {
+    name: 'Heater ignition coils',
+    what: 'One coil for the spark plug of each intake heater.',
+    signal: 'Circuit 486 on pin A of the plug, and ground. 24 V come in. The output is high enough to hurt or kill.',
+    fault: 'No bluish white spark over 1/4 inch: replace the coil and its lead.',
   },
-  heater: {
-    name: 'Intake air heaters',
-    what: 'A heating element in each intake manifold. The metal of the engine is the way back for the current.',
+  heatervalve: {
+    name: 'Heater fuel valve',
+    what: 'A solenoid valve at the front that lets fuel to both intake heaters.',
     signal:
-      'At 24 V each draws about 20 A for up to a minute before a cold start. The air it warms helps the first fuel to catch fire.',
-    fault: 'White smoke and long cranking in frost. Often only the terminal nut is loose.',
+      'Circuit 486, like the coils. It clicks when the heater switch is used. A second valve at the rear hangs on the harness of the transmission.',
+    fault: 'No flame in the heaters, or fuel in the intake when the valve leaks.',
+  },
+  hours: {
+    name: 'Hour meter',
+    what: 'A counter on the deck that adds up the running time of the engine.',
+    signal: 'Circuit 530 and ground. It runs as soon as the generator gives current.',
+    fault: 'It stands still: check the generator first, then the wire, and the meter last.',
+  },
+  lowvoltage: {
+    name: 'Low voltage module',
+    what: 'A box on the deck that protects starter and batteries.',
+    signal:
+      'Circuit 14 asks for the start. Below 12.3 V it refuses. Its pins B and D, circuit 14A, go straight to the starter, and are not in this drawing.',
+    fault: 'No cranking with weak batteries is normal. With good ones, check the plug and its ground.',
   },
   starter: {
-    name: 'Starter connections',
-    what: 'A heavy cable straight from the batteries, and a thin wire that tells the solenoid to engage.',
+    name: 'Starter',
+    what: 'The motor at the left rear, with its solenoid on top.',
     signal:
-      'The thin wire carries a few amps. The cable, 70 mm² thick, then feeds many hundreds of amps at 24 V, so any poor contact costs cranking speed.',
-    fault: 'Only a click, or slow cranking. Often it is a loose nut or a corroded cable, not the motor.',
+      'Two cables of circuit 81 bring the current from the batteries, and two more lead it back. The thin wire, circuit 14A, switches the solenoid and comes from the low voltage module.',
+    fault: 'It clicks but does not turn: bad contact or weak batteries.',
   },
-  instruments: {
-    name: 'Instrument connector',
-    what: 'The round metal plug on the right of the timing case. A cable leads from it to the gauges and lamps of the driver.',
+  power: {
+    name: 'Starter disconnect plugs',
+    what: 'The plugs on the deck where the heavy cables of the starter end.',
     signal:
-      'Every sensor wire passes through here unchanged: three phases for the rpm gauge, four wires for the exhaust probes, one for each other reading, and a shared ground.',
-    fault: 'If all gauges jump over bumps, check that the coupling ring of this plug is tight.',
+      'Pins B and E of one plug bring circuit 81, those of the other are ground. Two cables each share the current.',
+    fault: 'Slow cranking and a hot plug: loose or burned contacts.',
   },
-  vehicle: {
-    name: 'Power connector',
-    what: 'The round metal plug on the left of the timing case. It joins the engine with the batteries and switches in the hull.',
+  generator: {
+    name: 'Generator',
+    what: 'The brushless generator at the right rear, for 28 V and 650 A. The regulator sits in the tank.',
     signal:
-      'It brings 24 V through a 50 A fuse, and the switched wires for starter, heaters and stop solenoid. The generator that charges the batteries is driven from the gearbox.',
-    fault: 'The starter stays silent and the stop button does nothing, but a running engine keeps running.',
+      'Circuit 1 feeds its field. Circuits 533 and 534 tell the regulator about voltage and current. A heavy cable carries the output.',
+    fault: 'The needle stays in the yellow field. Check cables and regulator before you change the generator.',
+  },
+  transmission: {
+    name: 'Transmission plug',
+    what: 'The plug where the harness of the transmission joins that of the engine.',
+    signal:
+      'It passes on circuits 321 and 324 for oil pressure and temperature, 509L for the lamp, 486 for the rear heater valve, and 14 for the neutral switch.',
+    fault: 'The engine does not crank in neutral: look at this plug too.',
   },
 };

@@ -113,7 +113,7 @@ describe.each([...ENGINES, motorEntry])('$id', (entry) => {
     const names = motion.channels(t, text);
     expect(names.length).toBeGreaterThan(1);
     for (let phase = 0; phase < motion.period; phase += motion.period / 48) {
-      for (const [i] of names.entries()) expect(motion.read(phase, i, t).text).not.toBe('');
+      for (const [i] of names.entries()) expect(motion.read(phase, i, t, text).text).not.toBe('');
     }
   });
 });

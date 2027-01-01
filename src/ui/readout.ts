@@ -27,8 +27,9 @@ export class Readout {
 
   update(phase: number): void {
     const { i18n, state } = this.context;
-    const { motion } = state.assembly.engine;
-    this.cells.forEach((cell, i) => show(cell, motion.read(phase, i, i18n.t)));
+    const { id, motion } = state.assembly.engine;
+    const text = i18n.engine(id);
+    this.cells.forEach((cell, i) => show(cell, motion.read(phase, i, i18n.t, text)));
   }
 }
 

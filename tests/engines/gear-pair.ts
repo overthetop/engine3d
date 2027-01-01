@@ -36,14 +36,15 @@ function isInside([x, y]: Vec2, outline: readonly Vec2[]): boolean {
 
 export function testGearPair(
   assembly: Assembly,
-  { small, large, z, width }: { small: Gear; large: Gear; z: number; width: number },
+  /** Corners of a tooth at one height. Without a chamfer it has four. */
+  { small, large, z, width, corners = 8 }: { small: Gear; large: Gear; z: number; width: number; corners?: number },
 ): void {
   const outlines = (height: number) => [small, large].map((gear) => toothOutline(assembly, gear, height));
 
   describe(`the gears of ${small.part} and ${large.part}`, () => {
     it('have the stated number of teeth', () => {
       assembly.pose(0, 0);
-      expect(outlines(z + width / 6).map((outline) => outline.length / 8)).toEqual([small.teeth, large.teeth]);
+      expect(outlines(z + width / 6).map((outline) => outline.length / corners)).toEqual([small.teeth, large.teeth]);
     });
 
     it('mesh: teeth reach into the gaps of the other gear, and never into its teeth', () => {
