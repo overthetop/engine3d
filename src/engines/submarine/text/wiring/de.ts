@@ -3,7 +3,7 @@ import type { SubmarineText } from '../../catalog';
 export const wiring: SubmarineText['wiring'] = {
   unit: {
     name: 'Alarmtafel',
-    what: 'Ein Stahlkasten neben der Anzeigetafel an der Vorderseite. Jede Leitung des Motors endet darin an einer Klemme.',
+    what: 'Ein Stahlkasten auf dem Frontdeckel, über der Anzeigetafel. Jede Leitung des Motors endet darin an einer Klemme.',
     signal:
       'Ein Drehknopf wählt einen Fühler, und das Messgerät hinter dem dunklen Fenster zeigt seine Temperatur. Grüne, gelbe und rote Lampen zeigen die Alarme. Die Tafel warnt nur: Abstellen muss die Mannschaft den Motor selbst.',
     fault:
@@ -11,7 +11,7 @@ export const wiring: SubmarineText['wiring'] = {
   },
   exhaust: {
     name: 'Abgas-Temperatur-Fühler',
-    what: 'Zehn Fühler, einer je Zylinder, in den Taschen des Abgassammlers auf dieser Seite.',
+    what: 'Zehn Fühler, einer je Zylinder, in der Wand des linken Abgassammlers, über den Handdeckeln.',
     signal:
       'Zwei verschiedene Metalle, an der Spitze verbunden, erzeugen etwa 0,055 mV je Grad, also 19 mV bei 350 °C. Das Messgerät der Tafel braucht dafür keinen weiteren Strom.',
     fault:
@@ -19,11 +19,11 @@ export const wiring: SubmarineText['wiring'] = {
   },
   overspeed: {
     name: 'Überdrehzahl-Kontakt',
-    what: 'Ein kleiner Schalter seitlich am Regler, den dessen Fliehgewichte betätigen.',
+    what: 'Ein kleiner Schalter unter dem Überdrehzahlregler, den dessen Fliehgewichte betätigen.',
     signal:
-      'Er schließt bei etwa 790 U/min, ein Zehntel über der vollen Drehzahl, und löst das Horn aus. Bis dahin hat der Regler den Kraftstoff schon rein mechanisch abgestellt.',
+      'Er schließt bei etwa 790 U/min, ein Zehntel über der vollen Drehzahl, und löst das Horn aus. Bis dahin hat der Überdrehzahlregler den Kraftstoff schon rein mechanisch abgestellt.',
     fault:
-      'Ein Alarm bei normaler Drehzahl deutet auf einen verstellten Kontakt. Auch ohne ihn schützt der Regler den Motor weiter.',
+      'Ein Alarm bei normaler Drehzahl deutet auf einen verstellten Kontakt. Auch ohne ihn schützt der Überdrehzahlregler den Motor weiter.',
   },
   oil: {
     name: 'Öldruck-Kontakt',
@@ -42,7 +42,7 @@ export const wiring: SubmarineText['wiring'] = {
   },
   water: {
     name: 'Kühlwasser-Kontakt',
-    what: 'Ein Messingschalter oben auf dem letzten Abschnitt des Abgassammlers, wo das Kühlwasser heiß austritt.',
+    what: 'Ein Messingschalter am Wasseraustritt vorn, wo das Kühlwasser den Motor heiß verlässt.',
     signal:
       'Ein Metallstreifen biegt sich beim Erwärmen und schließt den Kontakt bei etwa 85 °C. Darunter fließt kein Strom.',
     fault:

@@ -5,15 +5,17 @@ import submarine from '../../src/engines/submarine';
 import { rotorOutline } from '../../src/engines/submarine/shapes';
 import { build, copies, madeOf, matrixAt, movingGroups, peaks, radiusAt } from './measure';
 
-const TOP = 3.19;
-const CRANK = 0.25;
-const ROD = 1;
-const PIN_TO_CROWN = 0.32;
-const SKIRT = 0.22;
-const EXHAUST_PORT = [1.07, 1.1465] as const;
-const AIR_PORT = [2.06, 2.12] as const;
+const TOP = 3.88;
+/** Half the stroke of 10 in. */
+const CRANK = 0.254;
+/** The lower rods are 4 in longer. */
+const RODS = { lower: 1.4232, upper: 1.22 };
+const PIN_TO_CROWN = 0.335;
+const SKIRT = 0.25;
+const EXHAUST_PORT = [1.5042, 1.5877] as const;
+const AIR_PORT = [2.5152, 2.579] as const;
 const FIRING_ORDER = [1, 8, 7, 3, 5, 9, 4, 2, 10, 6];
-const CAM = { x: 0.76, y: 2.57 };
+const CAM = { x: 0.56, y: 3.3 };
 
 const assembly = build(submarine);
 const [lowerPistons] = copies(assembly, 'pistons');
@@ -44,7 +46,7 @@ it('the two pistons of a cylinder come close, but never touch', () => {
     gap = Math.min(gap, above - below);
   });
   expect(gap).toBeGreaterThan(0.03);
-  expect(gap).toBeLessThan(0.06);
+  expect(gap).toBeLessThan(0.1);
 });
 
 it('the skirts clear both crankshafts', () => {
@@ -76,12 +78,12 @@ it('the rods stay joined to both crankshafts and all pistons', () => {
   const small = new Vector3();
   let error = 0;
   everyDegree((_, c) => {
-    for (const [rods, pistons, crank, height] of [
-      [lowerRods, lowerPistons, lowerCrank, 0],
-      [upperRods, upperPistons, upperCrank, TOP],
+    for (const [rods, pistons, crank, height, length] of [
+      [lowerRods, lowerPistons, lowerCrank, 0, RODS.lower],
+      [upperRods, upperPistons, upperCrank, TOP, RODS.upper],
     ] as const) {
       pin.setFromMatrixPosition(matrixAt(rods, c));
-      small.set(0, ROD, 0).applyMatrix4(matrixAt(rods, c));
+      small.set(0, length, 0).applyMatrix4(matrixAt(rods, c));
       const piston = new Vector3().setFromMatrixPosition(matrixAt(pistons, c));
       error = Math.max(error, small.distanceTo(piston), Math.abs(Math.hypot(pin.x, pin.y - height) - CRANK));
       // The throw of the crankshaft is where the rod is: its direction, seen from the turning shaft, never changes
@@ -133,20 +135,21 @@ it('the ports are fully open at the ends of the strokes', () => {
 });
 
 it('the vertical drive makes the crankshafts turn against each other at the same speed', () => {
-  const [lowerShaft, upperShaft] = movingGroups(assembly, 'verticaldrive');
+  const [lowerShaft] = movingGroups(assembly, 'lowershaft');
+  const [upperShaft] = movingGroups(assembly, 'uppershaft');
   for (const phase of [0, 50, 200]) {
     assembly.pose(phase, 0);
     expect(turn(lowerCrank.rotation.z)).toBe((360 - phase) % 360);
     expect(turn(upperCrank.rotation.z)).toBe((phase + 348) % 360);
-    // Bevel gears of equal size: the shaft turns as far as each crankshaft
-    expect(turn(lowerShaft.rotation.y)).toBe(phase);
-    expect(turn(upperShaft.rotation.y)).toBe((phase + 348) % 360);
+    // 50 teeth on a crankshaft drive 20 on the shaft
+    expect(turn(lowerShaft.rotation.y)).toBe((phase * 2.5) % 360);
+    expect(turn(upperShaft.rotation.y)).toBe((phase * 2.5 + 330) % 360);
   }
 });
 
 it('the tappets follow the cams, which peak just before the crowns meet', () => {
   const lobes = madeOf(assembly, 'camshafts', 'lobe');
-  const [tappets] = copies(assembly, 'camshafts');
+  const [tappets] = copies(assembly, 'tappets');
   let error = 0;
   const heights = cylinders.map((): number[] => []);
   everyDegree((phase, c) => {
@@ -164,21 +167,37 @@ it('the tappets follow the cams, which peak just before the crowns meet', () => 
   expect(heights.map(peaks)).toEqual(cylinders.map((c) => [(36 * order(c) + 6 - 8 + 360) % 360]));
 });
 
+/** Distance of a point from an outline, negative inside. */
+function outside(x: number, y: number, outline: readonly (readonly [number, number])[]): number {
+  let nearest = Infinity;
+  let inside = false;
+  outline.forEach(([ax, ay], i) => {
+    const [bx, by] = outline[(i + 1) % outline.length];
+    const t = Math.min(
+      1,
+      Math.max(0, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2)),
+    );
+    nearest = Math.min(nearest, Math.hypot(ax + t * (bx - ax) - x, ay + t * (by - ay) - y));
+    if (ay > y !== by > y && x < ax + ((y - ay) / (by - ay)) * (bx - ax)) inside = !inside;
+  });
+  return inside ? -nearest : nearest;
+}
+
 it('the blower rotors mesh without touching', () => {
   const [driven, idle] = movingGroups(assembly, 'rotors');
-  const distance = driven.position.x - idle.position.x;
-  const outline = rotorOutline();
-  const radii = outline.map(([x, y]) => ({ a: Math.atan2(y, x), r: Math.hypot(x, y) }));
+  const distance = driven.position.y - idle.position.y;
+  // Both are built with a lobe pointing up
+  const outline = rotorOutline().map(([x, y]) => [-y, x] as const);
   let least = Infinity;
   for (let phase = 0; phase < 60; phase++) {
     assembly.pose(phase, 0);
+    const a = driven.rotation.z - idle.rotation.z;
+    const back = new Vector3(0, distance).applyAxisAngle(new Vector3(0, 0, 1), -idle.rotation.z);
+    // The points of one rotor, seen from the other
     for (const [x, y] of outline) {
-      // A point of one rotor, seen from the other
-      const [c, s] = [Math.cos(driven.rotation.z), Math.sin(driven.rotation.z)];
-      const [px, py] = [x * c - y * s + distance, x * s + y * c];
-      const angle = Math.atan2(py, px) - idle.rotation.z;
-      const near = radii.reduce((best, each) => (1 - Math.cos(each.a - angle) < 1 - Math.cos(best.a - angle) ? each : best)); // prettier-ignore
-      least = Math.min(least, Math.hypot(px, py) - near.r);
+      const px = x * Math.cos(a) - y * Math.sin(a) + back.x;
+      const py = x * Math.sin(a) + y * Math.cos(a) + back.y;
+      least = Math.min(least, outside(px, py, outline));
     }
   }
   expect(least).toBeGreaterThan(0);
@@ -186,12 +205,51 @@ it('the blower rotors mesh without touching', () => {
 });
 
 it('the timing chain is closed, with equal links', () => {
-  const [inner, outer] = copies(assembly, 'uppercrank');
+  const [inner, outer] = copies(assembly, 'chain');
   assembly.pose(77, 0);
   const at = (i: number) => new Vector3().setFromMatrixPosition(matrixAt(i % 2 ? outer : inner, i >> 1));
   const count = inner.count + outer.count;
   const steps = Array.from({ length: count }, (_, i) => at(i).distanceTo(at((i + 1) % count)));
-  expect(Math.max(...steps) - Math.min(...steps)).toBeLessThan(0.0005);
+  // On the small wheels a joint cuts the corner of the arc a little
+  expect(Math.min(...steps) / Math.max(...steps)).toBeGreaterThan(0.97);
+});
+
+it('the engine has the size of the real one: 8 1/8 in bore, two strokes of 10 in', () => {
+  const inch = 25.4;
+  const radius = Math.max(...radii('lowerrings'));
+  // The rings fill the bore
+  expect(radius * 2 * 500).toBeGreaterThan(8.125 * inch * 0.985);
+  expect(radius * 2 * 500).toBeLessThan(8.125 * inch);
+  const liters = (Math.PI / 4) * (8.125 * inch) ** 2 * 2 * (CRANK * 2 * 500) * 10 * 1e-6;
+  expect(Math.round(liters)).toBe(170);
+});
+
+/** How far the corners of a repeated piece lie from its own upright axis. */
+function radii(part: string): number[] {
+  return copies(assembly, part).flatMap((mesh) => {
+    const position = mesh.geometry.getAttribute('position');
+    return Array.from({ length: position.count }, (_, i) => Math.hypot(position.getX(i), position.getZ(i)));
+  });
+}
+
+it('the gears at both ends turn at the ratio of their teeth, with their shafts at the right distance', () => {
+  assembly.pose(0, 0);
+  const before = (part: string, group = 0) => movingGroups(assembly, part)[group];
+  const pairs = [
+    // part, group, teeth of the crankshaft gear, own teeth, distance of the shafts, height of the crankshaft
+    ['governordrive', 0, 60, 30, 0.555, 0],
+    ['freshpump', 0, 60, 30, 0.555, 0],
+    ['seapump', 0, 60, 30, 0.555, 0],
+    ['blowerpinion', 0, 60, 36, 0.853, TOP],
+  ] as const;
+  for (const [part, group, teeth, own, distance, height] of pairs) {
+    const wheel = before(part, group);
+    expect(Math.hypot(wheel.position.x, wheel.position.y - height), part).toBeCloseTo(distance, 2);
+    assembly.pose(0, 0);
+    const from = wheel.rotation.z;
+    assembly.pose(10, 0);
+    expect(Math.abs(wheel.rotation.z - from) * (180 / Math.PI), part).toBeCloseTo((10 * teeth) / own, 4);
+  }
 });
 
 it('has an exhaust probe at every cylinder, and drives the tachometer generator from the lower crankshaft', () => {
@@ -199,7 +257,7 @@ it('has an exhaust probe at every cylinder, and drives the tachometer generator 
   const pistons = cylinders.map((c) => matrixAt(lowerPistons, c).elements[14]);
   const probes = spots('exhaust').map(({ at }) => at[2]);
   expect(probes).toHaveLength(pistons.length);
-  // The cylinders are 0.6 apart
+  // The cylinders are 12 in, or 0.61, apart
   probes.forEach((z, c) => expect(Math.abs(z - pistons[c])).toBeLessThan(0.3));
   const [x, y] = spots('tacho')[0]?.at ?? [1, 1];
   expect(Math.hypot(x - lowerCrank.position.x, y - lowerCrank.position.y)).toBeLessThan(0.001);

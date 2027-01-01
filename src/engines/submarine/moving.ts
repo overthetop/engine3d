@@ -1,32 +1,40 @@
 import type { Group } from 'three';
+import type { ChainLinks } from '../../modeling/chain';
 import type { PartInstances } from '../../modeling/part';
 
-/** Path of the timing chain. */
-export interface Chain {
-  links: number;
-  length: number;
-  /** Position and angle at a distance along the chain. */
-  at: (distance: number) => readonly [x: number, y: number, angle: number];
+/** Which of the two crankshafts a piece follows. */
+export type Row = 'lower' | 'upper';
+
+/** A piece that turns around its own axis, "rate" radians for one of the crankshaft it follows. */
+export interface Wheel {
+  group: Group;
+  axis: 'y' | 'z';
+  of: Row;
+  rate: number;
+}
+
+/** One copy of a piece for every cylinder, fixed to the connecting rod or to the piston of a row. */
+export interface Follower {
+  mesh: PartInstances;
+  of: Row;
+  on: 'rod' | 'piston';
 }
 
 /** Pieces the pose moves. Each is set by the builder of its part. */
 export interface SubmarineMoving {
-  crank: Group;
-  upperCrank: Group;
-  /** The two halves of the vertical shaft, joined by springs. */
-  shafts: readonly [lower: Group, upper: Group];
-  coupling: Group;
-  armature: Group;
-  rotors: readonly [Group, Group];
-  waterPumps: readonly [Group, Group];
-  oilPump: Group;
-  camshafts: readonly [Group, Group];
+  wheels: Wheel[];
+  followers: Follower[];
+  links: ChainLinks;
   tappets: PartInstances;
-  chain: Chain;
-  /** Inner and outer links take turns. */
-  links: readonly [PartInstances, PartInstances];
-  pistons: PartInstances;
-  upperPistons: PartInstances;
-  rods: PartInstances;
-  upperRods: PartInstances;
+}
+
+/** Let a group turn with a crankshaft. Returns the group. */
+export function turning(moving: SubmarineMoving, group: Group, of: Row, rate: number, axis: 'y' | 'z' = 'z'): Group {
+  (moving.wheels ??= []).push({ group, axis, of, rate });
+  return group;
+}
+
+/** Let the copies of a piece follow their rods or pistons. */
+export function following(moving: SubmarineMoving, mesh: PartInstances, of: Row, on: Follower['on']): void {
+  (moving.followers ??= []).push({ mesh, of, on });
 }

@@ -34,7 +34,7 @@ If Chromium is missing, run `npx playwright install chromium`. A failed browser 
 - **The published code is obfuscated,** without source maps. `vite.config.ts` does it, for `npm run build` only. Three.js and the translations are left out, and names in `HOT` stay readable because loops use them millions of times. If a new loop slows the start, add its names there.
 - **Honest claims.** Only quote performance numbers you measured, and say on what hardware. The test browser has no GPU, so its FPS says nothing about real devices.
 - **Six languages, always complete.** Every text a person can see or hear from a screen reader exists in `en`, `bg`, `ja`, `zh`, `ar` and `de`. See [Text and languages](#text-and-languages).
-- **No real brands,** logos or product names. Engines are representative designs. The exceptions, by the owner's choice, are the names of the Tesla drive (`reardrive`), the BMW S54 (`bmw`), the BMW M47 (`m47`), the Audi 2.0 TFSI (`audi`), the Volkswagen 1.5 TSI (`tsi`), the Volkswagen 2.0 TDI (`diesel`), the S&S V124 (`vtwin`), the AVDS-1790 (`tank`), the CFM56-7B (`jet`), the Volkswagen APP 310 (`electric`) and the MAN B&W S50MC-C (`ship`); never add their logos.
+- **No real brands,** logos or product names. Engines are representative designs. The exceptions, by the owner's choice, are the names of the Tesla drive (`reardrive`), the BMW S54 (`bmw`), the BMW M47 (`m47`), the Audi 2.0 TFSI (`audi`), the Volkswagen 1.5 TSI (`tsi`), the Volkswagen 2.0 TDI (`diesel`), the S&S V124 (`vtwin`), the AVDS-1790 (`tank`), the CFM56-7B (`jet`), the Volkswagen APP 310 (`electric`), the MAN B&W S50MC-C (`ship`) and the Fairbanks-Morse 38D8⅛ (`submarine`); never add their logos.
 
 ## Code map
 
@@ -196,7 +196,7 @@ Each file in `parts/` exports a function `(p, moving)`:
 - `p.addHidden()` instead of `p.addGroup()` for pieces deep inside a part that is itself visible, such as vanes inside a case. Like `internal` parts, they are not drawn while the engine is closed.
 - `p.anchors` for the points that name labels attach to. Every part needs at least one.
 
-Look for a helper before you write a shape. `src/modeling/kit/` has rounded boxes, tubes, bolts, springs, gears and more. `Kit.boltAt` puts a bolt in its place, `Kit.holeOf` cuts any outline out of a shape, and `Kit.meshed` turns a gear so that its teeth fall into the gaps of the one that drives it. `src/motion/piston.ts` shapes and moves piston rings and skirts, and `crank.ts` says where a piston is. `src/modeling/chain.ts` lays a chain with real links around its wheels, `chain-guides.ts` makes its guides and tensioners, `toothed-belt.ts` does the same for a toothed belt, `serpentine.ts` for a ribbed belt that bends both ways, and `withFlow` in `src/motion/flow.ts` lets gas stream through the manifolds.
+Look for a helper before you write a shape. `src/modeling/kit/` has rounded boxes, tubes, bolts, springs, gears and more. `Kit.boltAt` puts a bolt in its place, `Kit.holeOf` cuts any outline out of a shape, and `Kit.meshed` turns a gear so that its teeth fall into the gaps of the one that drives it. `src/motion/piston.ts` shapes and moves piston rings and skirts, and `crank.ts` says where a piston is. `src/modeling/chain.ts` lays a chain with real links around its wheels, `outside: true` for those on its back, `chain-guides.ts` makes its guides and tensioners, `toothed-belt.ts` does the same for a toothed belt, `serpentine.ts` for a ribbed belt that bends both ways, and `withFlow` in `src/motion/flow.ts` lets gas stream through the manifolds.
 
 ### 5. Make it move
 
@@ -215,7 +215,7 @@ An engine with a wiring harness has the part `harness` and a `wiring.ts`; closes
 
 ### 7. Level of detail
 
-Match the existing engines. They have 19 to 27 parts, without the harness, `tsi` has 69, `electric` 70, `vtwin` 79, `tank` 80, `audi` 81, `bmw` and `diesel` 82, `jet` 83, and `m47` and `ship` 84, at 350k to 450k triangles. All parts count, hidden ones too, so an engine with many cylinders needs few segments on each repeated piece. Large pieces count twice on the page, because contact shading draws them again: check `npm run bench`.
+Match the existing engines. They have 19 to 27 parts, without the harness, `tsi` has 69, `electric` 70, `vtwin` 79, `tank` 80, `audi` 81, `bmw` and `diesel` 82, `jet` 83, `m47` and `ship` 84, and `submarine` 90, at 350k to 450k triangles. All parts count, hidden ones too, so an engine with many cylinders needs few segments on each repeated piece. Large pieces count twice on the page, because contact shading draws them again: check `npm run bench`.
 
 - **All main systems:** housings, rotating parts, top end, valve drive, fuel or ignition, intake, exhaust, lubrication, starting and drive.
 - **Real shapes:** pistons with ring grooves and pin bosses, rods with split caps and bolts, crank webs with counterweights, coils on springs, teeth on gears. Never a bare box or cylinder.
