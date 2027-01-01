@@ -1,5 +1,5 @@
 /* Sampled over the 720° cycle. Lengths in units of 100 mm, stated here on purpose. */
-import { InstancedMesh, Mesh, Vector3 } from 'three';
+import { Box3, InstancedMesh, Mesh, Vector3 } from 'three';
 import { expect, it } from 'vitest';
 import bmw from '../../src/engines/bmw';
 import { build, copies, cornersOf, fromAxis, madeOf, matrixAt, movingGroups, peaks } from './measure';
@@ -200,13 +200,14 @@ it('the oil jets clear the turning crankshaft, the rods and the pistons at the b
   const reach = most(movingPoints('crank'), (p) => fromAxis(p));
   expect(-most(jets, (p) => -fromAxis(p))).toBeGreaterThan(reach + 0.01);
   const near = jets.filter(({ z }) => Math.abs(z - BORES[0]) < 0.42);
+  const around = new Box3().setFromPoints(near).expandByScalar(0.05);
   const corner = new Vector3();
   let gap = Infinity;
   every(20, () => {
     for (const mesh of [pistons, rods]) {
       const place = matrixAt(mesh, 0);
       for (const point of pointsOf(mesh)) {
-        if (corner.copy(point).applyMatrix4(place).y > 0.85) continue;
+        if (!around.containsPoint(corner.copy(point).applyMatrix4(place))) continue;
         for (const jet of near) gap = Math.min(gap, corner.distanceToSquared(jet));
       }
     }
