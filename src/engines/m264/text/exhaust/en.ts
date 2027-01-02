@@ -38,10 +38,10 @@ export const exhaust = {
   compressorhousing: {
     name: 'Compressor Housing',
     material: 'Cast aluminum',
-    what: 'The cold side of the turbocharger at the front. The air enters in the middle and leaves through the outlet at the bottom.',
+    what: 'The cold side of the turbocharger at the front. The air enters in the middle and leaves through a wide pipe that points down.',
     purpose:
       'The compressor wheel throws the air outward. The growing duct slows the air down and turns its speed into pressure.',
-    note: 'The short black piece at the outlet is a damper against whistling. The M274 manual describes one in this place.',
+    note: 'It is larger than the turbine beside it. A plate cast onto its top carries the motor of the wastegate, far from the hot side.',
     wear: [
       ['Whistling under load', 'a leak at the outlet.'],
       ['Oil in the outlet', 'the shaft seal or the oil separator.'],
@@ -62,7 +62,7 @@ export const exhaust = {
   wastegate: {
     name: 'Wastegate Actuator',
     material: 'Electric motor with gears',
-    what: 'A small electric motor above the compressor. A rod leads from it to a flap at the turbine.',
+    what: 'A small electric motor on top of the compressor housing. A rod leads from it to a flap at the turbine.',
     purpose:
       'It opens the flap to send gas past the turbine when there is enough boost. So the pressure never gets too high.',
     note: 'The maker names the electric drive. It can also open the flap at idle, when a vacuum can would have no force.',
@@ -123,6 +123,18 @@ export const exhaust = {
       ['Carbon in the bearings', 'a blocked pipe.'],
     ],
   },
+  turbobracket: {
+    name: 'Turbocharger Bracket',
+    material: 'Forged steel',
+    what: 'A strong arm from the bearing housing of the turbocharger to the side of the block.',
+    purpose:
+      'It carries the weight of the turbocharger. Without it, every bump in the road would pull at the glowing exhaust manifold.',
+    note: 'The bolt hole at the turbocharger has some play, because the hot parts grow. Tighten it last, when nothing is under tension.',
+    wear: [
+      ['Crack in the exhaust manifold', 'the bracket is loose or was left out.'],
+      ['Rattle on rough roads', 'a missing bolt.'],
+    ],
+  },
   hotpipe: {
     name: 'Hot Charge Air Hose',
     material: 'Rubber with a fabric layer',
@@ -138,9 +150,9 @@ export const exhaust = {
   chargecooler: {
     name: 'Charge Air Cooler',
     material: 'Aluminum tubes and fins, plastic tanks',
-    what: 'A cooler in front of the engine. Hot air enters on one side and leaves cool on the other.',
+    what: 'A wide, low cooler in front of the engine. Hot air enters on one side and leaves cool on the other.',
     purpose: 'The wind takes heat from the compressed air. Cool air is denser and lowers the risk of knocking.',
-    note: 'The maker gives no free drawing of it. In the car it stands further forward. Here it stands close, so that both pipes can be seen.',
+    note: 'The maker gives no free drawing of it. In the car it stands further forward, behind the bumper. Here it stands close, so that both pipes can be seen.',
     wear: [
       ['Weak pulling', 'a hole from a stone or a split tank.'],
       ['Oil inside', 'a film is normal, a puddle is not.'],
@@ -148,14 +160,14 @@ export const exhaust = {
   },
   coldpipe: {
     name: 'Cold Charge Air Pipe',
-    material: 'Plastic',
+    material: 'Aluminum with rubber hoses',
     what: 'The pipe from the charge air cooler up to the throttle. A seat on it holds the sensor for boost.',
     purpose:
       'It leads the cooled air to the intake manifold. Here the computer measures how much pressure the turbocharger really delivers.',
     note: 'This place counts for the control of the wastegate. Behind the throttle the pressure would also depend on the angle of the plate.',
     wear: [
       ['Whistling under boost', 'a loose clamp at the throttle.'],
-      ['Boost fault code', 'a crack in the pipe.'],
+      ['Boost fault code', 'a crack in a hose.'],
     ],
   },
   catalyst: {
@@ -171,14 +183,38 @@ export const exhaust = {
     ],
   },
   heatshield: {
-    name: 'Heat Shield',
+    name: 'Manifold Heat Shield',
     material: 'Embossed aluminum sheet',
-    what: 'A curved sheet over the exhaust manifold, held by three bolts. Its beads make it stiff.',
-    purpose: 'It throws the heat back and protects the coils, cables and hoses above the glowing manifold.',
+    what: 'A curved sheet over the exhaust manifold, held by two bolts. Its beads make it stiff.',
+    purpose: 'It throws the heat back and protects the coils and cables above the glowing manifold.',
     note: 'Turbo engines make more heat in a small space. The air gap between sheet and manifold works better than thick material.',
     wear: [
       ['Buzzing at a certain speed', 'a loose bolt or a crack.'],
       ['Melted cables', 'the shield is missing.'],
+    ],
+  },
+  turboshield: {
+    name: 'Turbine Heat Shield',
+    material: 'Embossed aluminum sheet',
+    what: 'A second sheet, bent over the turbine and far down on its outer side.',
+    purpose:
+      'The turbine is the hottest part of the engine bay. The sheet protects the fender side, the hoses and the cables that pass there.',
+    note: 'Two sheets instead of one large one let the workshop reach the manifold without touching the turbocharger.',
+    wear: [
+      ['Burnt smell after a fast drive', 'a hose touches the turbine because the sheet is bent.'],
+      ['Tinny rattle when cold', 'a crack at a bolt hole.'],
+    ],
+  },
+  sensorshield: {
+    name: 'Speed Sensor Shield',
+    material: 'Aluminum sheet and a steel plate',
+    what: 'A small domed sheet low at the rear of the exhaust side. It covers the crankshaft speed sensor.',
+    purpose:
+      'The catalyst glows right beside it. The sheet throws the heat back, so that the plug and the cable of the sensor do not melt.',
+    note: 'It has to come off before the sensor can be changed. Anyone who leaves it out will soon change the sensor again.',
+    wear: [
+      ['Engine dies when hot and starts again when cold', 'a missing shield and a cooked sensor.'],
+      ['Buzzing at a certain speed', 'a loose nut.'],
     ],
   },
 } satisfies Partial<M264Text['parts']>;

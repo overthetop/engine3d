@@ -309,7 +309,7 @@ it('the ribbed belt turns the pulleys in front of it, and its rollers the other 
   assembly.pose(30, 0);
   const turnOf = (part: string) => movingGroups(assembly, part)[0].rotation.z;
   const crank = turnOf('damper');
-  const wheels = ['damper', 'compressor', 'alternator', 'guidepulley', 'pumpwheel', 'tensioner'];
+  const wheels = ['damper', 'compressor', 'alternator', 'tensioner', 'guidepulley'];
   wheels.forEach((part, i) => {
     const { r, back } = BELT[i];
     expect(turnOf(part) / crank, part).toBeCloseTo(((back ? -1 : 1) * BELT[0].r) / r, 2);
@@ -369,4 +369,23 @@ it('nothing solid stands between the camera and a sensor or valve that is shown 
       .map((part) => `${id} behind ${part.id}`);
   });
   expect(blocked).toEqual([]);
+});
+
+it('the lower pan closes the upper one, with the strainer of the pump just above its floor', () => {
+  const [upper, lower, strainer] = ['oilpan', 'lowerpan', 'pickup'].map((part) => cornersOf(assembly, part));
+  const joint = -most(upper, (p) => -p.y);
+  expect(most(lower, (p) => p.y)).toBeCloseTo(joint, 1);
+  const above = -most(strainer, (p) => -p.y) + most(lower, (p) => -p.y);
+  expect(above).toBeGreaterThan(0.02);
+  expect(above).toBeLessThan(0.3);
+});
+
+it('the bolt and the ring of magnets turn with the crankshaft, and the electric pump has nothing that the engine turns', () => {
+  const turnOf = (part: string) => movingGroups(assembly, part).map(({ rotation }) => rotation.z);
+  assembly.pose(30, 0);
+  const [crank] = turnOf('crank');
+  for (const part of ['crankbolt', 'rearcover', 'driveplate', 'damper'])
+    expect(turnOf(part)[0], part).toBeCloseTo(crank);
+  expect(turnOf('centralvalves')).toHaveLength(2);
+  expect(turnOf('coolantpump')).toEqual([]);
 });

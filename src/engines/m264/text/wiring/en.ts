@@ -10,7 +10,7 @@ export const wiring: M264Text['wiring'] = {
   },
   crank: {
     name: 'Crankshaft speed sensor',
-    what: 'A Hall sensor at the rear of the block, low on the intake side. It looks at a ring of magnets on the driveplate.',
+    what: 'A Hall sensor at the rear of the block, low on the exhaust side, behind a heat shield. It looks at a ring of magnets in the seal cover.',
     signal:
       'Each magnet switches the voltage. A gap in the ring tells the computer where piston 1 is. Mercedes calls it B70.',
     fault: 'The engine dies or does not start. The starter turns, but nothing happens.',
@@ -47,7 +47,7 @@ export const wiring: M264Text['wiring'] = {
   },
   lowpressure: {
     name: 'Low fuel pressure sensor',
-    what: 'A small sensor at the inlet of the high-pressure pump. It measures pressure and temperature of the fuel from the tank.',
+    what: 'A small sensor in the fuel line on the intake side. It measures pressure and temperature of the fuel from the tank.',
     signal:
       'The computer runs the pump in the tank only as fast as needed. In hot fuel it raises the pressure, so that no bubbles form.',
     fault: 'Jerking or a stall when hot. Code P146364 belongs to this sensor (bulletin LI47.20-P-071172).',
@@ -67,7 +67,7 @@ export const wiring: M264Text['wiring'] = {
   },
   oillevel: {
     name: 'Oil level sensor',
-    what: 'A probe in the side of the oil pan, at the deep end. The driver reads the level on the display.',
+    what: 'A probe in the side of the upper oil pan, at the deep end. The driver reads the level on the display.',
     signal:
       'It reports the oil level and temperature. The display needs a flat place and some minutes of rest to show a true value.',
     fault:
@@ -75,7 +75,7 @@ export const wiring: M264Text['wiring'] = {
   },
   oilpressure: {
     name: 'Oil pressure sensor',
-    what: 'A sensor in the tower of the oil filter, behind the filter element.',
+    what: 'A sensor beside the housing of the oil filter, behind the filter element.',
     signal:
       'It reports the real pressure as a voltage. The computer sees whether the pump has switched between its two levels.',
     fault: 'The oil light comes on. Measure the pressure with a gauge before you blame the sensor.',
@@ -103,7 +103,7 @@ export const wiring: M264Text['wiring'] = {
   },
   pump: {
     name: 'Fuel metering valve',
-    what: 'A solenoid valve on the high-pressure pump, facing the rear.',
+    what: 'A solenoid valve on the high-pressure pump, facing the front.',
     signal: 'It closes at some moment during each stroke. The earlier it closes, the more fuel goes to the rail.',
     fault: 'The pressure stays low, and the engine runs with little power.',
   },
@@ -130,7 +130,7 @@ export const wiring: M264Text['wiring'] = {
   },
   lift: {
     name: 'Valve lift actuator',
-    what: 'Two magnets in one block on top of the cover. They move the sleeves of the intake camshaft.',
+    what: 'Two magnets in one round housing on top of the cover. They move the sleeves of the intake camshaft.',
     signal:
       'A short pulse drops one pin into a groove. One pin shifts to the low lobe, the other back to the high one.',
     fault:
@@ -168,11 +168,18 @@ export const wiring: M264Text['wiring'] = {
     signal: 'It warms the hose in frost. Without it, water from the gas could freeze and close the line.',
     fault: 'Nothing in summer. In hard frost, oil can be pressed out of the seals.',
   },
-  thermostat: {
-    name: 'Thermostat heater',
-    what: 'A heating element inside the wax of the thermostat.',
+  coolantpump: {
+    name: 'Electric coolant pump',
+    what: 'A 12-volt motor with its own electronics, low at the front of the exhaust side.',
     signal:
-      'Without current the thermostat opens at a high temperature. With current it opens earlier, which the engine needs at full load.',
+      'The computer sends the wanted speed over one data wire, and the pump reports faults the same way. A parts maker names LIN and pulse control for it.',
+    fault: 'A coolant warning and less power. Check the supply and the plug before you change the pump.',
+  },
+  thermostat: {
+    name: 'Thermostat drive',
+    what: 'An electric drive on top of the thermostat housing at the front.',
+    signal:
+      'The computer uses it to hold the engine warmer at low load and cooler at full load. On the M274 a heating element does this job.',
     fault: 'The engine runs hotter than it should under load, or a fault code for the thermostat.',
   },
   oilvalve: {

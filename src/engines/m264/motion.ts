@@ -6,9 +6,9 @@ import { bore, ductPath, fromValve, PORT_IN, runnerPath, TURBO } from './shapes'
 
 /** Around the turbine wheel and on into the catalyst. */
 const TURBINE: Vec3[] = [
-  [TURBO.x + 0.3, TURBO.y - 0.2, TURBO.turbine],
-  [TURBO.x - 0.1, TURBO.y - 0.3, TURBO.turbine],
-  [TURBO.x, TURBO.y, 0.6],
+  [TURBO.x + 0.34, TURBO.y - 0.2, TURBO.turbine],
+  [TURBO.x - 0.1, TURBO.y - 0.34, TURBO.turbine],
+  [TURBO.x, TURBO.y, TURBO.turbine - 0.5],
   [TURBO.x, TURBO.y - 0.1, 0.2],
   [TURBO.x, 1.2, -0.4],
 ];

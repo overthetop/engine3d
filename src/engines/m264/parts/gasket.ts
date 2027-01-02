@@ -2,7 +2,7 @@ import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import { dims } from '../dims';
 import type { Vec2 } from '../../../types';
-import { FLOOR_Y, HALF } from '../shapes';
+import { FLOOR_Y, HALF, box } from '../shapes';
 import { BOLT_X, BOLT_Z } from './block';
 
 /** Head gasket: two layers of steel with a bead around every bore. */
@@ -16,7 +16,7 @@ export function gasket(p: Part): void {
   for (const z of BOLT_Z) for (const x of [-BOLT_X, BOLT_X]) Kit.hole(sheet, x, z, 0.052);
   p.add('copper', Kit.plan(sheet, 2.1508, 2.1545, { bevel: 0, curve: 6 }));
   p.add('gloss', Kit.plan(sheet, 2.1555, 2.1592, { bevel: 0, curve: 6 }));
-  p.add('satin', Kit.at(Kit.box(0.14, 0.008, 0.22, 0.002), 0.78, 2.155, -1.2));
+  p.add('satin', Kit.at(box(0.14, 0.008, 0.22, 0.002), 0.78, 2.155, -1.2));
   p.anchors.push([0.6, 2.155, 1.7], [-0.6, 2.155, 1.7], [0.6, 2.155, -1.7], [-0.6, 2.155, -1.7]);
 }
 
@@ -24,8 +24,8 @@ export function gasket(p: Part): void {
 export function headbolts(p: Part): void {
   for (const z of BOLT_Z) {
     for (const x of [-BOLT_X, BOLT_X]) {
-      p.add('zinc', Kit.at(Kit.ring(0.046, 0.08, 0.014, 'y', 16, 0), x, FLOOR_Y + 0.007, z));
-      p.add('forged', Kit.at(Kit.hex(0.065, 0.07), x, FLOOR_Y + 0.05, z), Kit.at(Kit.cyl(0.038, 1.0, 'y', 10), x, FLOOR_Y - 0.5, z)); // prettier-ignore
+      p.add('zinc', Kit.at(Kit.ring(0.046, 0.08, 0.014, 'y', 12, 0), x, FLOOR_Y + 0.007, z));
+      p.add('forged', Kit.at(Kit.hex(0.065, 0.07), x, FLOOR_Y + 0.05, z), Kit.at(Kit.cyl(0.038, 1.0, 'y', 8), x, FLOOR_Y - 0.5, z)); // prettier-ignore
       p.add('steel', Kit.at(Kit.lathe(thread(), 9), x, 1.45, z));
       p.anchors.push([x, FLOOR_Y + 0.08, z]);
     }

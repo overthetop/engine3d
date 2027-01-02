@@ -42,6 +42,18 @@ export const topEnd = {
       'If the seats of the exhaust valves leak, they cannot be cut again. Mercedes replaces the whole head (bulletin LI01.30-P-072328).',
     ],
   },
+  liftingeyes: {
+    name: 'Lifting Eyes',
+    material: 'Steel plate',
+    what: 'Two thick steel plates with a hole, one at the front and one at the rear of the cylinder head.',
+    purpose:
+      'The workshop hangs the whole engine on them when it comes out or goes in. They are not needed for driving.',
+    note: 'They stay on the engine for its whole life. Chains hooked in anywhere else would bend the thin covers or break plastic.',
+    wear: [
+      ['Scratched or bent plate', 'the engine was once taken out.'],
+      ['Rattle at the rear of the head', 'a loose bolt.'],
+    ],
+  },
   valveseats: {
     name: 'Valve Seats',
     material: 'Sintered steel rings',
@@ -219,13 +231,25 @@ export const topEnd = {
   liftactuator: {
     name: 'Valve Lift Actuator',
     material: 'Two solenoids in one housing',
-    what: 'A block with two magnets on top of the cover, above the intake camshaft. Each has a thin pin pointing down.',
+    what: 'A round black housing on top of the cover, above the intake camshaft. Two thin pins point down from it.',
     purpose:
       'When a pin drops, it falls into a groove of the turning sleeves. The slanted groove then pushes the sleeves to the other lobe.',
     note: 'The maker describes this place on the cover. The force for the shift comes from the turning camshaft, so the magnets can be tiny.',
     wear: [
       ['Fault code for the valve lift', 'a pin sticks or a magnet has failed.'],
       ['High fuel consumption', 'the engine stays on the high lobe.'],
+    ],
+  },
+  cableduct: {
+    name: 'Cable Duct',
+    material: 'Plastic',
+    what: 'A flat black channel along the middle of the engine. It lies between the coils and the injectors.',
+    purpose:
+      'It holds the cables of both in place, away from hot and moving parts. Clips keep each branch at its own cylinder.',
+    note: 'Injector cables carry high voltage in short pulses. In a fixed channel they cannot rub through, and they disturb the sensor cables less.',
+    wear: [
+      ['Misfire that comes and goes', 'a cable rubbed through beside the duct.'],
+      ['Rattle from above', 'a broken clip.'],
     ],
   },
   enginecover: {

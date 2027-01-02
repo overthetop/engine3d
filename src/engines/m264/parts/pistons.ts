@@ -33,12 +33,12 @@ export function pistons(p: Part, moving: M264Moving): void {
   const { intake, exhaust } = dims;
   moving.piston = p.instanced(
     {
-      piston: [Kit.lathe(outside, 32), ...[-1, 1].map((s) => Kit.at(Kit.ring(0.115, 0.17, 0.12, 'z', 14), 0, 0, s * 0.2))], // prettier-ignore
+      piston: [Kit.lathe(outside, 28), ...[-1, 1].map((s) => Kit.at(Kit.ring(0.115, 0.17, 0.12, 'z', 14), 0, 0, s * 0.2))], // prettier-ignore
       // The skirt is coated against wear
       aluDark: [Kit.plan(skirt, -0.19, 0.105, { bevel: 0.006, curve: 8 })],
       // Way in and way out of the cooling duct
-      dark: [-1, 1].map((s) => Kit.at(Kit.cyl(0.028, 0.008, 'y', 10, 0), 0.325, 0.098, s * 0.12)),
-      bowl: [Kit.lathe(bowl, 32), ...[-1, 1].flatMap((s) => [pocket(intake.x, s * intake.z, 0.1), pocket(-exhaust.x, s * exhaust.z, 0.1)])], // prettier-ignore
+      dark: [-1, 1].map((s) => Kit.at(Kit.cyl(0.028, 0.008, 'y', 8, 0), 0.325, 0.098, s * 0.12)),
+      bowl: [Kit.lathe(bowl, 28), ...[-1, 1].flatMap((s) => [pocket(intake.x, s * intake.z, 0.1), pocket(-exhaust.x, s * exhaust.z, 0.1)])], // prettier-ignore
     },
     dims.bores.length,
   );

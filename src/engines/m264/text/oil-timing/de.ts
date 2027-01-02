@@ -40,9 +40,9 @@ export const oilTiming = {
   filterelement: {
     name: 'Ölfiltereinsatz',
     material: 'Gefaltetes Papier auf Kunststoffkern',
-    what: 'Eine Patrone aus Papier, die aufrecht vorn am Motor steht, in einem Turm, der an den Steuergehäusedeckel gegossen ist.',
+    what: 'Eine Patrone aus Papier in einem runden Gehäuse vorn am Motor. Das Gehäuse ist an den Steuergehäusedeckel gegossen und neigt sich nach vorn.',
     purpose: 'Alles Öl geht auf dem Weg zu den Lagern durch das Papier. Schmutz und Metallstaub bleiben in den Falten.',
-    note: 'Er wird von oben gewechselt, ohne unter dem Auto zu liegen. Zuerst müssen einige Luftrohre weg, und das Öl im Turm sollte ablaufen.',
+    note: 'Er wird von oben gewechselt, ohne unter dem Auto zu liegen. Zuerst müssen einige Luftrohre weg, und das Öl im Gehäuse sollte ablaufen.',
     wear: [
       ['Öllampe flackert nach dem Service', 'der Einsatz fehlt oder ist falsch.'],
       ['Metallstaub in den Falten', 'ein Lager oder die Kette verschleißt.'],
@@ -54,7 +54,7 @@ export const oilTiming = {
   filtercap: {
     name: 'Ölfilterdeckel',
     material: 'Kunststoff mit Gummidichtung',
-    what: 'Ein schwarzer Schraubdeckel mit Sechskant oben auf dem Filterturm. Er schließt das Gehäuse und hält den Einsatz.',
+    what: 'Ein schwarzer Schraubdeckel mit Sechskant auf dem schrägen Filtergehäuse. Er schließt das Gehäuse und hält den Einsatz.',
     purpose: 'Er hält das Öl unter vollem Druck im Inneren. Beim Abschrauben zieht er den Einsatz mit heraus.',
     note: 'Diesen Deckel öffnet die Werkstatt bei jedem Service. Zu viel Kraft lässt den Kunststoff reißen, und dann spritzt Öl heraus.',
     wear: [
@@ -65,10 +65,10 @@ export const oilTiming = {
   oilcooler: {
     name: 'Ölkühler',
     material: 'Aluminiumplatten',
-    what: 'Ein flacher Stapel dünner Platten an der Ansaugseite des Blocks. Öl und Kühlmittel fließen abwechselnd dazwischen.',
+    what: 'Ein flacher Stapel dünner Platten vorn auf dem Steuergehäusedeckel, direkt unter dem Ölfilter. Zwischen ihnen fließen abwechselnd Öl und Kühlmittel.',
     purpose:
       'Bei Volllast nimmt das Kühlmittel dem Öl Wärme ab. Nach einem Kaltstart ist es umgekehrt, und es wärmt das Öl.',
-    note: 'Er braucht weder Fahrtwind noch lange Schläuche, weil er direkt am Block sitzt. Das Handbuch des M274 zeigt die gleiche Idee.',
+    note: 'Er braucht weder Fahrtwind noch lange Rohre: Kühler, Filter und Ölkanäle sitzen zusammen an einem Gussteil. Fotos eines echten Motors zeigen diesen Platz.',
     wear: [
       ['Öl im Kühlmittel', 'ein Riss zwischen zwei Platten.'],
       ['Öl wird zu heiß', 'der Kühler ist verstopft.'],
@@ -148,7 +148,7 @@ export const oilTiming = {
     note: 'In diesem Modell hat es 20 Zähne für die Steuerkette. Der Hersteller nennt die Zahl nicht, sie ist also geschätzt.',
     wear: [
       ['Surren von vorn', 'verschlissene Zähne.'],
-      ['Rad ist verrutscht', 'die Schraube der Riemenscheibe war nicht fest.'],
+      ['Rad ist verrutscht', 'die Kurbelwellenschraube war nicht fest.'],
     ],
   },
   intakeadjuster: {
@@ -178,6 +178,18 @@ export const oilTiming = {
       ['Fehlercode zur Auslassnockenwelle', 'zu wenig Öldruck am Versteller.'],
     ],
   },
+  centralvalves: {
+    name: 'Zentralventile',
+    material: 'Stahl, innen ein Schieber',
+    what: 'Zwei hohle Schrauben in der Mitte der Nockenwellenversteller. In jeder gleitet ein kleiner Schieber.',
+    purpose:
+      'Sie halten die Versteller auf den Nockenwellen. Der Schieber leitet Öl auf die eine oder andere Seite der Flügel und verdreht so die Nockenwelle.',
+    note: 'Schraube und Ventil sind hier ein Teil, deshalb hat das Öl nur einen kurzen Weg. Der Magnet davor drückt den Schieber gegen eine Feder.',
+    wear: [
+      ['Nockenwelle verstellt sich langsam oder gar nicht', 'Schmutz unter dem Schieber.'],
+      ['Rasseln beim Start', 'das Ventil lässt im Stand das Öl ablaufen.'],
+    ],
+  },
   pumpchain: {
     name: 'Kette der Ölpumpe',
     material: 'Stahl, gezahnte Laschen',
@@ -204,13 +216,25 @@ export const oilTiming = {
   timingcover: {
     name: 'Steuergehäusedeckel',
     material: 'Aluminium-Druckguss',
-    what: 'Der untere vordere Deckel. Er schließt den Raum beider Ketten und trägt Ölfilter, Kühlmittelpumpe und zwei Riemenrollen.',
+    what: 'Der untere vordere Deckel. Er schließt den Raum beider Ketten und trägt Ölfilter und Ölkühler.',
     purpose:
-      'Er hält das Öl drinnen und den Schmutz draußen. Die Kurbelwelle geht durch einen runden Dichtring aus Gummi hindurch.',
-    note: 'Das Handbuch des M274 zeigt den Ölfilter an derselben Stelle, oben an diesem Deckel. So ersetzt ein Gussteil mehrere Halter.',
+      'Er hält das Öl drinnen und den Schmutz draußen. Eingegossene Kanäle führen das Öl von der Pumpe durch Kühler und Filter zum Block.',
+    note: 'Ein Gussteil ersetzt mehrere Halter und Schläuche. Beim M274 saß auch die Kühlmittelpumpe an diesem Deckel. Hier hängt sie mit eigenem Motor neben dem Block.',
     wear: [
-      ['Öl vorn am Motor', 'ein verschlissener Wellendichtring oder eine alte Dichtraupe.'],
-      ['Kühlmittel vorn', 'die Dichtung der Kühlmittelpumpe.'],
+      ['Öl vorn am Motor', 'eine alte Dichtraupe oder ein verschlissener Wellendichtring.'],
+      ['Öl rund um das Filtergehäuse', 'die Dichtung des Kühlers.'],
+    ],
+  },
+  frontseal: {
+    name: 'Vorderer Wellendichtring',
+    material: 'Gummi auf einem Stahlring',
+    what: 'Eine runde Dichtung im Steuergehäusedeckel, wo die Kurbelwelle herauskommt. Die Riemenscheibe verdeckt sie.',
+    purpose:
+      'Ihre dünne Lippe gleitet auf der Nabe der Riemenscheibe und hält das Öl drinnen. Eine zweite Lippe davor hält Staub und Wasser draußen.',
+    note: 'Um sie zu erreichen, muss die Riemenscheibe ab. Der Ring wird bündig und ohne Verkanten eingepresst, sonst leckt er wieder.',
+    wear: [
+      ['Öl rund um die Riemenscheibe verspritzt', 'eine harte oder verschlissene Lippe.'],
+      ['Neue Dichtung wird wieder undicht', 'eine Rille in der Nabe.'],
     ],
   },
   frontcover: {
@@ -237,10 +261,22 @@ export const oilTiming = {
       ['Öl im Stecker', 'Öl kriecht durch den Magneten am Kabel entlang.'],
     ],
   },
+  fillerneck: {
+    name: 'Öleinfüllstutzen',
+    material: 'Kunststoff',
+    what: 'Ein kurzes schwarzes Rohr auf der Zylinderkopfhaube, mit drei Schrauben befestigt. Die Motorabdeckung hat ein rundes Loch dafür.',
+    purpose:
+      'Frisches Öl läuft hier auf die Nockenwellen und weiter in die Wanne. An der Seite mündet der Entlüftungsschlauch des Kurbelgehäuses.',
+    note: 'Einfüllen und Entlüften teilen sich eine Öffnung, so braucht die Haube weniger Löcher. Der Teilekatalog des M264 führt den Stutzen als 264 010 98 02.',
+    wear: [
+      ['Ölfilm um den Stutzen', 'eine harte Dichtung darunter.'],
+      ['Pfeifen im Leerlauf', 'ein Riss an der Seite, wo der Schlauch ansetzt.'],
+    ],
+  },
   oilcap: {
     name: 'Öleinfülldeckel',
     material: 'Kunststoff mit Gummidichtung',
-    what: 'Der schwarze Deckel auf der Haube über der Einlassnockenwelle. Eine Vierteldrehung öffnet ihn.',
+    what: 'Der schwarze Deckel auf dem Einfüllstutzen über der Einlassnockenwelle. Eine Vierteldrehung öffnet ihn.',
     purpose:
       'Hier kommt frisches Öl hinein. Der Deckel muss gut dichten, weil im Motor ein leichter Unterdruck herrscht.',
     note: 'Ein undichter Deckel lässt Luft herein, die kein Sensor gemessen hat. Das Gemisch wird dann zu mager und der Leerlauf unrund.',

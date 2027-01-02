@@ -10,7 +10,7 @@ export function rings(p: Part, moving: M264Moving): void {
   const ring = (height: number) => splitRing(dims.boreR - 0.0005, 0.374, 0.04, height, 15);
   moving.rings = {
     compression: p.instanced('ringA', [ring(0.0135)], count * 2),
-    oil: p.instanced('ringB', [Kit.at(ring(0.006), 0, 0.007, 0), Kit.at(ring(0.006), 0, -0.007, 0), Kit.at(Kit.gear(0.402, 48, 0.009, { bore: 0.378, depth: 0.012, bevel: 0 }), 0, 0, 0, Math.PI / 2)], count), // prettier-ignore
+    oil: p.instanced('ringB', [Kit.at(ring(0.006), 0, 0.007, 0), Kit.at(ring(0.006), 0, -0.007, 0), Kit.at(Kit.gear(0.402, 36, 0.009, { bore: 0.378, depth: 0.012, bevel: 0 }), 0, 0, 0, Math.PI / 2)], count), // prettier-ignore
   };
   for (const z of dims.bores) p.anchors.push([0.41, 1.65, z]);
 }

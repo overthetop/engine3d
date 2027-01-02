@@ -42,6 +42,18 @@ export const topEnd = {
       'Sind die Sitze der Auslassventile undicht, lassen sie sich nicht nacharbeiten. Mercedes ersetzt den ganzen Kopf (Mitteilung LI01.30-P-072328).',
     ],
   },
+  liftingeyes: {
+    name: 'Transportösen',
+    material: 'Stahlblech',
+    what: 'Zwei dicke Stahlplatten mit Loch, eine vorn und eine hinten am Zylinderkopf.',
+    purpose:
+      'Daran hängt die Werkstatt den ganzen Motor auf, wenn er heraus- oder hineinkommt. Zum Fahren braucht man sie nicht.',
+    note: 'Sie bleiben ein Leben lang am Motor. Ketten an jeder anderen Stelle würden die dünnen Deckel verbiegen oder Kunststoff brechen.',
+    wear: [
+      ['Verkratzte oder verbogene Platte', 'der Motor war schon einmal ausgebaut.'],
+      ['Rasseln hinten am Kopf', 'eine lose Schraube.'],
+    ],
+  },
   valveseats: {
     name: 'Ventilsitzringe',
     material: 'Ringe aus Sinterstahl',
@@ -222,13 +234,25 @@ export const topEnd = {
   liftactuator: {
     name: 'Steller des Ventilhubs',
     material: 'Zwei Magnete in einem Gehäuse',
-    what: 'Ein Block mit zwei Magneten oben auf der Haube, über der Einlassnockenwelle. Jeder hat einen dünnen Stift nach unten.',
+    what: 'Ein rundes schwarzes Gehäuse oben auf der Haube, über der Einlassnockenwelle. Zwei dünne Stifte zeigen nach unten.',
     purpose:
       'Fällt ein Stift, taucht er in eine Nut der drehenden Hülsen. Die schräge Nut schiebt die Hülsen dann auf den anderen Nocken.',
     note: 'Der Hersteller beschreibt diesen Platz auf der Haube. Die Kraft zum Umschalten liefert die drehende Nockenwelle, deshalb dürfen die Magnete winzig sein.',
     wear: [
       ['Fehlercode zum Ventilhub', 'ein Stift klemmt oder ein Magnet ist defekt.'],
       ['Hoher Verbrauch', 'der Motor bleibt auf dem hohen Nocken.'],
+    ],
+  },
+  cableduct: {
+    name: 'Kabelkanal',
+    material: 'Kunststoff',
+    what: 'Eine flache schwarze Rinne entlang der Motormitte. Sie liegt zwischen den Zündspulen und den Düsen.',
+    purpose:
+      'Sie hält die Kabel von beiden an ihrem Platz, fern von heißen und bewegten Teilen. Clips halten jeden Abzweig an seinem Zylinder.',
+    note: 'Die Kabel der Düsen führen hohe Spannung in kurzen Pulsen. In einem festen Kanal scheuern sie nicht durch und stören die Sensorkabel weniger.',
+    wear: [
+      ['Aussetzer, die kommen und gehen', 'ein neben dem Kanal durchgescheuertes Kabel.'],
+      ['Klappern von oben', 'ein gebrochener Clip.'],
     ],
   },
   enginecover: {

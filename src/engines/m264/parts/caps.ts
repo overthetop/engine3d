@@ -2,6 +2,7 @@ import { Shape } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import { dims } from '../dims';
+import { boltAt, box } from '../shapes';
 
 /** Five main bearing caps of cast iron, each held by two bolts from below. */
 export function caps(p: Part): void {
@@ -12,11 +13,11 @@ export function caps(p: Part): void {
     s.absarc(0, 0, 0.292, 0, -Math.PI, true);
     p.add('iron', Kit.at(Kit.ext(s, 0.18, { bevel: 0.014, curve: 8 }), 0, -0.004, z));
     for (const x of [-0.42, 0.42]) {
-      p.add('bolt', Kit.boltAt(0.062, 0.09, x, -0.41, z, Math.PI));
-      p.add('satin', Kit.at(Kit.cyl(0.045, 0.4, 'y', 12), x, 0.19, z));
+      p.add('bolt', boltAt(0.062, 0.09, x, -0.41, z, Math.PI));
+      p.add('satin', Kit.at(Kit.cyl(0.045, 0.4, 'y', 8), x, 0.19, z));
     }
     // Number that says where the cap belongs
-    p.add('dark', Kit.at(Kit.box(0.05, 0.004, 0.08, 0), 0, -0.466, z));
+    p.add('dark', Kit.at(box(0.05, 0.004, 0.08, 0), 0, -0.466, z));
     p.anchors.push([0, -0.3, z]);
   }
 }

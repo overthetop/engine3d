@@ -11,7 +11,7 @@ export const wiring: M264Text['wiring'] = {
   },
   crank: {
     name: 'Kurbelwellen-Drehzahlsensor',
-    what: 'Ein Hallsensor hinten am Block, unten auf der Ansaugseite. Er blickt auf einen Ring aus Magneten an der Mitnehmerscheibe.',
+    what: 'Ein Hallsensor hinten am Block, unten auf der Auslassseite, hinter einem Hitzeschild. Er blickt auf einen Ring aus Magneten im Dichtflansch.',
     signal:
       'Jeder Magnet schaltet die Spannung. Eine Lücke im Ring zeigt dem Steuergerät, wo Kolben 1 steht. Mercedes nennt ihn B70.',
     fault: 'Der Motor geht aus oder startet nicht. Der Anlasser dreht, aber nichts geschieht.',
@@ -49,7 +49,7 @@ export const wiring: M264Text['wiring'] = {
   },
   lowpressure: {
     name: 'Niederdruck-Sensor',
-    what: 'Ein kleiner Sensor am Eingang der Hochdruckpumpe. Er misst Druck und Temperatur des Kraftstoffs aus dem Tank.',
+    what: 'Ein kleiner Sensor in der Kraftstoffleitung auf der Ansaugseite. Er misst Druck und Temperatur des Kraftstoffs aus dem Tank.',
     signal:
       'Das Steuergerät lässt die Pumpe im Tank nur so schnell laufen wie nötig. Bei heißem Kraftstoff hebt es den Druck an, damit keine Blasen entstehen.',
     fault: 'Ruckeln oder Ausgehen bei Hitze. Der Code P146364 gehört zu diesem Sensor (Mitteilung LI47.20-P-071172).',
@@ -70,14 +70,14 @@ export const wiring: M264Text['wiring'] = {
   },
   oillevel: {
     name: 'Ölstandsensor',
-    what: 'Ein Fühler in der Seite der Ölwanne, am tiefen Ende. Der Fahrer liest den Stand in der Anzeige ab.',
+    what: 'Ein Fühler in der Seite der oberen Ölwanne, am tiefen Ende. Der Fahrer liest den Stand in der Anzeige ab.',
     signal: 'Er meldet Stand und Temperatur des Öls. Für einen wahren Wert muss das Auto einige Minuten eben stehen.',
     fault:
       'Ein falscher Stand in der Anzeige. In einem solchen Fall erneuert Mercedes die Software des Kombiinstruments (LI54.30-P-073761).',
   },
   oilpressure: {
     name: 'Öldrucksensor',
-    what: 'Ein Sensor im Turm des Ölfilters, hinter dem Filtereinsatz.',
+    what: 'Ein Sensor neben dem Gehäuse des Ölfilters, hinter dem Filtereinsatz.',
     signal:
       'Er meldet den wirklichen Druck als Spannung. Das Steuergerät sieht, ob die Pumpe zwischen ihren zwei Stufen gewechselt hat.',
     fault: 'Die Öllampe geht an. Erst den Druck mit einem Manometer messen, bevor der Sensor schuld ist.',
@@ -106,7 +106,7 @@ export const wiring: M264Text['wiring'] = {
   },
   pump: {
     name: 'Mengensteuer-Ventil',
-    what: 'Ein Magnetventil an der Hochdruckpumpe, nach hinten gerichtet.',
+    what: 'Ein Magnetventil an der Hochdruckpumpe, nach vorn gerichtet.',
     signal:
       'Es schließt zu einem bestimmten Zeitpunkt in jedem Hub. Je früher es schließt, desto mehr Kraftstoff geht in den Verteiler.',
     fault: 'Der Druck bleibt niedrig, und der Motor läuft mit wenig Leistung.',
@@ -134,7 +134,7 @@ export const wiring: M264Text['wiring'] = {
   },
   lift: {
     name: 'Steller des Ventilhubs',
-    what: 'Zwei Magnete in einem Block oben auf der Haube. Sie verschieben die Hülsen der Einlassnockenwelle.',
+    what: 'Zwei Magnete in einem runden Gehäuse oben auf der Haube. Sie verschieben die Hülsen der Einlassnockenwelle.',
     signal:
       'Ein kurzer Puls lässt einen Stift in eine Nut fallen. Ein Stift schaltet auf den niedrigen Nocken, der andere zurück auf den hohen.',
     fault:
@@ -173,11 +173,19 @@ export const wiring: M264Text['wiring'] = {
     signal: 'Es wärmt den Schlauch bei Frost. Sonst könnte Wasser aus dem Gas gefrieren und die Leitung verschließen.',
     fault: 'Im Sommer nichts. Bei starkem Frost kann Öl aus den Dichtungen gedrückt werden.',
   },
-  thermostat: {
-    name: 'Thermostat-Heizung',
-    what: 'Ein Heizelement im Wachs des Thermostats.',
+  coolantpump: {
+    name: 'Elektrische Kühlmittelpumpe',
+    what: 'Ein 12-Volt-Motor mit eigener Elektronik, unten vorn auf der Auslassseite.',
     signal:
-      'Ohne Strom öffnet das Thermostat erst bei hoher Temperatur. Mit Strom öffnet es früher, und das braucht der Motor bei Volllast.',
+      'Das Steuergerät sendet die gewünschte Drehzahl über eine Datenleitung, und auf demselben Weg meldet die Pumpe Fehler. Ein Teilehersteller nennt dafür LIN und Pulssteuerung.',
+    fault:
+      'Eine Kühlmittelwarnung und weniger Leistung. Versorgung und Stecker prüfen, bevor die Pumpe getauscht wird.',
+  },
+  thermostat: {
+    name: 'Thermostat-Antrieb',
+    what: 'Ein elektrischer Antrieb oben auf dem Thermostatgehäuse vorn.',
+    signal:
+      'Damit hält das Steuergerät den Motor bei wenig Last wärmer und bei Volllast kühler. Beim M274 übernimmt das ein Heizelement.',
     fault: 'Der Motor läuft unter Last heißer als er soll, oder ein Fehlercode zum Thermostat.',
   },
   oilvalve: {

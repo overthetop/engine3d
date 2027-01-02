@@ -47,7 +47,7 @@ const text: M264Text = {
     hint: 'Ziehe den Regler „Zerlegen“ und wähle dann ein Teil, um zu sehen, was es tut und wie es verschleißt.',
   },
   repairNote:
-    'Die Angaben unter „Reparatur“ stammen aus der Werkstattzeitschrift StarTuned von Mercedes-Benz, aus Servicemitteilungen und aus einem Rückruf bei der US-Behörde NHTSA. Wo der M274 genannt ist, stammen sie aus dem Handbuch dieses direkten Vorgängers und sind für den M264 zu prüfen. Die Reihenfolge beim Ausbau folgt diesem Modell. Drehmomente, Ölmenge und Spiele fehlen, wenn keine offizielle Quelle sie nennt. Arbeite nur nach der Reparaturanleitung in XENTRY.',
+    'Die Angaben unter „Reparatur“ stammen aus der Werkstattzeitschrift StarTuned von Mercedes-Benz, aus Servicemitteilungen und aus einem Rückruf bei der US-Behörde NHTSA. Teilenummern und viele Formen stammen aus den Zeichnungen des Mercedes-Teilekatalogs und von Fotos eines echten Motors. Wo der M274 genannt ist, stammen sie aus dem Handbuch dieses direkten Vorgängers und sind für den M264 zu prüfen. Die Reihenfolge beim Ausbau folgt diesem Modell. Drehmomente, Ölmenge und Spiele fehlen, wenn keine offizielle Quelle sie nennt. Arbeite nur nach der Reparaturanleitung in XENTRY.',
   parts: { ...bottomEnd, ...oilTiming, ...topEnd, ...fuelAir, ...exhaust, ...ancillaries },
   wiring,
 };
