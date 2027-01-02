@@ -9,7 +9,7 @@ import { band, bolts, boltsFacing } from '../shapes';
 const { boreR: R, exhaustPort, airPort, injectorY } = dims;
 const OUTER = 0.236;
 /** Lower and upper end of the liner. */
-export const LINER = [0.907, 3.16] as const;
+const LINER = [0.907, 3.16] as const;
 /** Height of the flange that hangs in the frame. */
 const FLANGE = 2.94;
 const JACKET = [1.66, 2.48] as const;

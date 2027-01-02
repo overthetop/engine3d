@@ -11,7 +11,7 @@ const COOLER = { x0: 1.663, x1: 2.568, y0: 1.975, y1: 2.69, z0: -0.09, z1: 1.456
 const CX = (COOLER.x0 + COOLER.x1) / 2;
 const CZ = (COOLER.z0 + COOLER.z1) / 2;
 /** Auxiliary blowers stand on either side of the cooler. */
-export const BLOWERS = [1.86, -0.5] as const;
+const BLOWERS = [1.86, -0.5] as const;
 
 /** Scavenge air receiver: a large vessel that feeds all cylinders. */
 export function scavenge(p: Part): void {

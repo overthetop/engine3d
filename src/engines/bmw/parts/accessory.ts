@@ -2,9 +2,10 @@ import type { BufferGeometry } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import type { BeltWheel } from '../../../modeling/serpentine';
+import { turning } from '../../../motion/wheels';
 import type { Vec2 } from '../../../types';
 import { AC_BELT, ALTERNATOR, COMPRESSOR, CRANK_R, DEFLECTION, FRONT, MAIN_BELT, REAR, STEERING, TENSIONER } from '../belts'; // prettier-ignore
-import { type BmwMoving, turning } from '../moving';
+import type { BmwMoving } from '../moving';
 
 /** A group at the middle of a pulley, turning as fast as the belt drives it. */
 const pulleyGroup = (p: Part, moving: BmwMoving, { x, y, r, back }: BeltWheel) =>

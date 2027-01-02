@@ -2,10 +2,11 @@
 import { Path, Shape } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import type { Vec2, Vec3 } from '../../../types';
 import { CLUTCH, COUNTER } from '../dims';
 import { CLUTCH_RATIO } from '../drives';
-import { type VTwinMoving, turning } from '../moving';
+import type { VTwinMoving } from '../moving';
 import { screwsOn } from '../shapes';
 
 const [mx, my] = CLUTCH;

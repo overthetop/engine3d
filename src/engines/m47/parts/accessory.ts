@@ -2,8 +2,9 @@ import type { BufferGeometry } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import type { Vec2, Vec3 } from '../../../types';
-import { type M47Moving, turning } from '../moving';
+import type { M47Moving } from '../moving';
 import { type BeltWheel, serpentine } from '../../../modeling/serpentine';
+import { turning } from '../../../motion/wheels';
 import { TENSIONER_SHAFT } from './timingcase';
 
 /** The two ribbed belts: planes, wheels and radii. The wheels of the main belt go around counterclockwise. */
@@ -29,8 +30,8 @@ export const BELT = {
 } as const;
 
 const at = ([x, y]: Vec2, r: number, back = false): BeltWheel => ({ x, y, r, back });
-export const MAIN_BELT = serpentine([at([0, 0], BELT.crankR), at(BELT.idler, BELT.rollerR, true), at(BELT.alternator, BELT.alternatorR), at(BELT.tensioner, BELT.rollerR, true), at(BELT.steering, BELT.steeringR), at(BELT.pump, BELT.pumpR)], BELT.z, BELT.width - 0.02); // prettier-ignore
-export const AC_BELT = serpentine([at([0, 0], BELT.crankR), at(BELT.compressor, BELT.compressorR)].toReversed(), BELT.acZ, BELT.acWidth - 0.02); // prettier-ignore
+const MAIN_BELT = serpentine([at([0, 0], BELT.crankR), at(BELT.idler, BELT.rollerR, true), at(BELT.alternator, BELT.alternatorR), at(BELT.tensioner, BELT.rollerR, true), at(BELT.steering, BELT.steeringR), at(BELT.pump, BELT.pumpR)], BELT.z, BELT.width - 0.02); // prettier-ignore
+const AC_BELT = serpentine([at([0, 0], BELT.crankR), at(BELT.compressor, BELT.compressorR)].toReversed(), BELT.acZ, BELT.acWidth - 0.02); // prettier-ignore
 
 /** Six ribs, from the crankshaft to the alternator, the steering pump and the coolant pump. */
 export function ribbedbelt(p: Part): void {

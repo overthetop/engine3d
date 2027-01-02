@@ -2,10 +2,11 @@
 import { type BufferGeometry, type Group, Shape } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import type { Vec2 } from '../../../types';
 import { dims } from '../dims';
 import { CAM_GEAR, meshTurn } from '../drives';
-import { type DieselMoving, turning } from '../moving';
+import type { DieselMoving } from '../moving';
 import { CAM_BEARINGS, CAM_Y, camCenter, FRAME_Y, HALF, HEAD_W, KINDS, lobeOutline, type Side, SIDES, TOP_Y, valveFrame } from '../shapes'; // prettier-ignore
 
 /** z of the disc that the camshaft sensor looks at. */

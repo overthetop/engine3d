@@ -2,8 +2,9 @@ import { type BufferGeometry, Shape } from 'three';
 import { RAD } from '../../../math';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import { dims } from '../dims';
-import { type M47Moving, turning } from '../moving';
+import type { M47Moving } from '../moving';
 
 /** Radius of the main journals, 60 mm across, and of the crankpins, 45 mm across. */
 const MAIN = 0.3;

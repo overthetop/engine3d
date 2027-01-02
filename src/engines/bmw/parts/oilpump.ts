@@ -1,9 +1,10 @@
 import { chainLinks, sprocket } from '../../../modeling/chain';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import type { Vec3 } from '../../../types';
 import { PUMP, PUMP_DRIVE } from '../chain';
-import { type BmwMoving, turning } from '../moving';
+import type { BmwMoving } from '../moving';
 
 const { z, loop } = PUMP_DRIVE;
 /** Where the main pickup draws its oil, in the deep part of the pan. */

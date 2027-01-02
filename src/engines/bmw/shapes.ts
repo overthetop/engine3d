@@ -3,6 +3,7 @@ import { type BufferGeometry, Matrix4, Vector3 } from 'three';
 import { RAD } from '../../math';
 import * as Kit from '../../modeling/kit';
 import { valveLift } from '../../motion/four-stroke';
+import { lobeOutline as lobeOf } from '../../motion/four-stroke-inline';
 import type { Vec2, Vec3 } from '../../types';
 import { CAM, dims, FINGER } from './dims';
 
@@ -12,7 +13,7 @@ export const SIDES: readonly Side[] = [1, -1];
 export const rowOf = (side: Side) => (side > 0 ? dims.intake : dims.exhaust);
 
 const TILT = dims.tiltDeg * RAD;
-export const SLOPE = Math.tan(TILT);
+const SLOPE = Math.tan(TILT);
 
 /** Half the length of block and head. */
 export const HALF = 2.93;
@@ -31,7 +32,7 @@ export const FLOOR_Y = 2.66;
 export const bore = (cylinder: number): Matrix4 => new Matrix4().makeTranslation(0, 0, dims.bores[cylinder]);
 
 /** Height of the chamber's roof above the bore, x from its axis. */
-export const roofY = (x: number) => dims.headY + (dims.boreR - Math.abs(x)) * SLOPE;
+const roofY = (x: number) => dims.headY + (dims.boreR - Math.abs(x)) * SLOPE;
 
 /** Frame of a valve: x points outward from the bore, y up the stem, and the origin is under its head. */
 export function valveFrame(side: Side, z: number): Matrix4 {
@@ -50,35 +51,10 @@ export function fromValve(side: Side, [u, v]: Vec2): Vec2 {
 export const camCenter = (side: Side): Vec2 => fromValve(side, CAM.center);
 export const fingerShaft = (side: Side): Vec2 => fromValve(side, FINGER.pivot);
 
-/** How far a finger is turned down when its valve is open by "lift". */
-export const fingerTurn = (lift: number): number => Math.asin(lift / FINGER.tip);
-
-/**
- * Outline of a cam lobe around its shaft in the frame of the valve, at phase 0. It follows from the motion that the
- * valve should make: the middle of the finger's pad draws a path on the turning cam, and the lobe is that path moved
- * inward by the radius of the pad.
- */
-export function lobeOutline(side: Side, cylinder: number, points: number): Vec2[] {
-  const pathAt = (phase: number): Vec2 => {
-    const down = -fingerTurn(valveLift(dims, phase, cylinder, side > 0) * dims.valveLift);
-    const [px, py] = FINGER.pad;
-    const x = FINGER.pivot[0] + px * Math.cos(down) - py * Math.sin(down) - CAM.center[0];
-    const y = FINGER.pivot[1] + px * Math.sin(down) + py * Math.cos(down) - CAM.center[1];
-    // The frame of the exhaust valves looks from the other side, so there the cam turns the other way
-    const back = (side * phase * RAD) / 2;
-    return [x * Math.cos(back) - y * Math.sin(back), x * Math.sin(back) + y * Math.cos(back)];
-  };
-  return Array.from({ length: points }, (_, i): Vec2 => {
-    const phase = (i / points) * 720;
-    const [x, y] = pathAt(phase);
-    const [ax, ay] = pathAt(phase - 0.5);
-    const [bx, by] = pathAt(phase + 0.5);
-    const scale = FINGER.padR / Math.hypot(bx - ax, by - ay);
-    const [nx, ny] = [(by - ay) * scale, (ax - bx) * scale];
-    const inward = nx * x + ny * y > 0 ? -1 : 1;
-    return [x + nx * inward, y + ny * inward];
-  });
-}
+/** Outline of a cam lobe around its shaft in the frame of the valve, at phase 0. */
+export const lobeOutline = (side: Side, cylinder: number, points: number): Vec2[] =>
+  // The frame of the exhaust valves looks from the other side, so there the cam turns the other way
+  lobeOf(FINGER, CAM.center, side, points, (phase) => valveLift(dims, phase, cylinder, side > 0) * dims.valveLift);
 
 /** The way of the intake air: straight, and rising outward from the head. */
 const RISE = 25 * RAD;

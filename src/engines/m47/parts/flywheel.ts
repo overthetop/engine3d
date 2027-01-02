@@ -1,7 +1,8 @@
 import type { BufferGeometry } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
-import { type M47Moving, turning } from '../moving';
+import { turning } from '../../../motion/wheels';
+import type { M47Moving } from '../moving';
 
 /** How far it sits behind the places given below, which count from the end of a shorter crankshaft. */
 const BACK = -0.06;

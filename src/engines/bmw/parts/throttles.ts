@@ -54,7 +54,7 @@ function body(p: Part, inside: Group, z: number): void {
 }
 
 /** z of the motor's gear case, below cylinders 4 and 5. */
-export const MOTOR_Z = -0.62;
+const MOTOR_Z = -0.62;
 
 /** Electric motor with its gear case and position sensors. It turns the common shaft. */
 export function throttlemotor(p: Part): void {

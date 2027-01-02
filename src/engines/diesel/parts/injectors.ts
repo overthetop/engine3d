@@ -10,7 +10,7 @@ import { PUMP_PORTS } from './hpump';
 export const RAIL = { x: 0.52, y: 4.42, r: 0.08, from: -1.42, to: 1.3 } as const;
 /** Height of the thread where the fuel enters an injector, and of the top of its solenoid. */
 const INLET_Y = 4.33;
-export const PLUG_Y = 4.53;
+const PLUG_Y = 4.53;
 /** z on the rail of the line to each injector, and of the one from the pump. */
 const outletOf = (z: number) => z * 0.86;
 const RAIL_INLET = 0.72;

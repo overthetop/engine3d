@@ -2,9 +2,10 @@
 import type { BufferGeometry } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import type { Vec2, Vec3 } from '../../../types';
 import { COOLANT_PUMP, rollerRatio, TIMING } from '../drives';
-import { type DieselMoving, turning } from '../moving';
+import type { DieselMoving } from '../moving';
 import { FILTER, HALF, HEAD_W } from '../shapes';
 
 const { x: X, y: Y, r: R } = COOLANT_PUMP;
@@ -92,7 +93,7 @@ export function coolantpipes(p: Part): void {
 const { x: FX, z: FZ, from: LOW, to: HIGH } = FILTER;
 /** Threads of the two pressure switches. */
 export const OIL_PORTS = { high: [FX + 0.2, 1.3, FZ + 0.2], low: [FX + 0.24, 1.3, FZ - 0.16] } as const;
-export const OIL_COOLER_Y = HIGH + 0.24;
+const OIL_COOLER_Y = HIGH + 0.24;
 
 /** Housing on the side of the block. The filter hangs in it and comes out below, the cooler sits on top. */
 export function oilfilter(p: Part): void {

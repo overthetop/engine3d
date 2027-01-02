@@ -1,12 +1,13 @@
 import { Shape } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import { dims } from '../dims';
-import { type BmwMoving, turning } from '../moving';
+import type { BmwMoving } from '../moving';
 import { camCenter, lobeOutline, rowOf, SIDES, type Side, valveFrame } from '../shapes';
 
 /** z of the toothed wheels for the cam sensors, behind the last bearing. */
-export const SENSOR_Z = -2.83;
+const SENSOR_Z = -2.83;
 
 /** z of the bearings, front to rear. */
 const BEARINGS = dims.mains.map((z) => z * 0.985);

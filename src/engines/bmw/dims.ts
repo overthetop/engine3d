@@ -37,15 +37,15 @@ export const dims = {
 
 /**
  * A finger between cam and valve, in the frame of the valve: u points outward from the bore's axis, and v runs up
- * the stem from the head. The finger turns on its shaft at "pivot". "pad" and "tip" count from there: the middle of
- * the curve that the cam slides on, and of the round end that presses on the shim.
+ * the stem from the head. The finger turns on its shaft at "pivot". "roller" and "tip" count from there: the
+ * middle of the curved pad that the cam slides on instead of a roller, and of the round end that presses on the shim.
  */
 const pivot: Vec2 = [-0.34, 1.07];
 const pad: Vec2 = [0.225, -0.11];
 export const FINGER = {
   pivot,
-  pad,
-  padR: 0.18,
+  roller: pad,
+  rollerR: 0.18,
   tip: 0.34,
   tipR: 0.05,
   shim: 0.02,
@@ -55,5 +55,5 @@ const camBase = 0.14;
 export const CAM = {
   base: camBase,
   /** Middle of the camshaft in the frame of the valve, straight above the pad. */
-  center: [pivot[0] + pad[0], pivot[1] + pad[1] + FINGER.padR + camBase] as Vec2,
+  center: [pivot[0] + pad[0], pivot[1] + pad[1] + FINGER.rollerR + camBase] as Vec2,
 };

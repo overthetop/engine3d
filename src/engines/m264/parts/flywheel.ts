@@ -1,7 +1,8 @@
 import type { BufferGeometry } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
-import { type M264Moving, turning } from '../moving';
+import { turning } from '../../../motion/wheels';
+import type { M264Moving } from '../moving';
 import { boltAt } from '../shapes';
 
 /** Teeth and radius of the ring that the starter turns. */

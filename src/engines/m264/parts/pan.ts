@@ -13,7 +13,7 @@ const LENGTH = FRONT - BACK;
 const JOINT = SKIRT_Y - 0.005;
 /** Floor of the shallow front, joint of the deep rear with the lower pan, and its floor. */
 const SHALLOW = -1.5;
-export const DEEP = { y: -2.0, floor: -2.34, z: -0.98, long: 1.7, w: 1.34 };
+const DEEP = { y: -2.0, floor: -2.34, z: -0.98, long: 1.7, w: 1.34 };
 /** Drain plug on the exhaust side of the lower pan, and the oil level sensor on the intake side above it. */
 const DRAIN: Vec3 = [-DEEP.w / 2 - 0.015, -2.2, -0.72];
 export const LEVEL: Vec3 = [0.68, -1.78, -1.3];

@@ -1,9 +1,10 @@
 import { Shape } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import type { Vec2 } from '../../../types';
 import { BALANCER, GEAR_TURN, GEARS } from '../chain';
-import { type M264Moving, turning } from '../moving';
+import type { M264Moving } from '../moving';
 import { box } from '../shapes';
 
 /** Bearings of the shafts, as z and width. They hang under the main bearing caps. */

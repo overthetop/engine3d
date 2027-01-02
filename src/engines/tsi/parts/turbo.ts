@@ -12,9 +12,9 @@ const { x: X, y: Y, turbine: HOT, compressor: COLD } = TURBO;
 /** Middle of the bearing housing. */
 const CORE = (HOT + COLD) / 2 + 0.03;
 /** Motor that moves the guide vanes. */
-export const VANE_MOTOR: Vec3 = [X - 0.34, Y + 0.44, COLD + 0.2];
+const VANE_MOTOR: Vec3 = [X - 0.34, Y + 0.44, COLD + 0.2];
 /** Guide vanes stand on this radius, 11 of them. */
-export const VANE = { count: 11, r: 0.27, z: HOT + 0.02 } as const;
+const VANE = { count: 11, r: 0.27, z: HOT + 0.02 } as const;
 
 const TURBINE: Vec2[] = [[0.06, -0.14], [0.31, -0.13], [0.35, 0], [0.33, 0.09], [0.27, 0.15], [0.235, 0.24], [0.26, 0.25], [0.26, 0.29], [0.2, 0.29], [0.2, 0.1], [0.215, 0.02], [0.06, -0.1], [0.06, -0.14]]; // prettier-ignore
 const BEARING: Vec2[] = [[0.04, -0.24], [0.29, -0.24], [0.29, -0.19], [0.18, -0.14], [0.165, 0.02], [0.2, 0.1], [0.3, 0.18], [0.3, 0.22], [0.04, 0.22]]; // prettier-ignore

@@ -1,8 +1,9 @@
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import type { Vec2 } from '../../../types';
 import { GEARS } from '../dims';
-import { turning, type TankMoving } from '../moving';
+import type { TankMoving } from '../moving';
 import { flipped, mirrored, slab } from '../shapes';
 import { CASE, RAIL_Y } from './case';
 

@@ -2,10 +2,11 @@
 import { type BufferGeometry, Shape } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import type { Vec2 } from '../../../types';
 import { dims, PLANES } from '../dims';
 import { BREATHER_TURN, PINION_GEAR } from '../drives';
-import { type VTwinMoving, turning } from '../moving';
+import type { VTwinMoving } from '../moving';
 import { BREATHER, BREATHER_R, chest, CHEST_SCREWS, PUMP, screwsOn } from '../shapes';
 
 const { joint, gears, coverTip, pumpDrive } = PLANES;

@@ -208,7 +208,7 @@ function governor(p: Part): void {
 }
 
 /** Box at the front that collects fuel from leaking pipes. A float in it gives the alarm. */
-export const LEAK = { x: -0.41, z: 2.13 };
+const LEAK = { x: -0.41, z: 2.13 };
 
 /** Double-walled pipes that carry the fuel at high pressure from a pump to the two valves of its cylinder. */
 export function fuelpipes(p: Part): void {

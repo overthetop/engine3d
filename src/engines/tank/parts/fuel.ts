@@ -1,9 +1,10 @@
 import { RAD } from '../../../math';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import type { Vec3 } from '../../../types';
 import { dims, GEARS } from '../dims';
-import { seat, type TankMoving, turning } from '../moving';
+import { seat, type TankMoving } from '../moving';
 import { CYLINDERS, nutsOn, onCylinder, slab, zOf } from '../shapes';
 import { FLOOR_Y } from './case';
 import { NOZZLE_DEG } from './cylinders';

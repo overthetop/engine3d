@@ -1,9 +1,10 @@
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import type { Vec2, Vec3 } from '../../../types';
 import { CASE_Z, caseBetween, caseJoint } from '../case';
 import { HP_PUMP } from '../chain';
-import { type M47Moving, turning } from '../moving';
+import type { M47Moving } from '../moving';
 import { camCenter, SKIRT_Y } from '../shapes';
 
 /** Where the belt tensioner is bolted to the case. */

@@ -1,8 +1,9 @@
 import { Shape } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import { dims, INCH } from '../dims';
-import { seat, turning, type TankMoving } from '../moving';
+import { seat, type TankMoving } from '../moving';
 import { KINDS, LOBE_Z, lobeOutline } from '../rockers';
 import { BANKS, CYLINDERS, inBank, nutsOn, onCylinder, sideOf, zsOf } from '../shapes';
 import { BEARING_R, SLEEVE_R } from './cylinders';

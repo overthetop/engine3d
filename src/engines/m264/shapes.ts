@@ -3,6 +3,7 @@ import { Matrix4, Vector3, type BufferGeometry } from 'three';
 import * as Kit from '../../modeling/kit';
 import { RAD } from '../../math';
 import { valveLift } from '../../motion/four-stroke';
+import { lobeOutline as lobeOf } from '../../motion/four-stroke-inline';
 import type { Vec2, Vec3 } from '../../types';
 import { CAM, dims, FINGER } from './dims';
 
@@ -55,35 +56,16 @@ export const CAM_BEARINGS = [1.8, ...dims.bores];
 /** Floor of the space around the camshafts. */
 export const FLOOR_Y = 2.9;
 
-/** How far a finger is turned when its valve is open by "lift": its tip, which lies inside of the pivot, goes down. */
-export const fingerTurn = (lift: number): number => Math.asin(lift / FINGER.tip);
-
-/**
- * Outline of a cam lobe around its shaft in the frame of the valve, at phase 0, for a share of the full lift. It
- * follows from the motion that the valve should make: the middle of the roller draws a path on the turning cam, and
- * the lobe is that path moved inward by the radius of the roller.
- */
-export function lobeOutline(side: Side, cylinder: number, points: number, share = 1): Vec2[] {
-  const pathAt = (phase: number): Vec2 => {
-    const down = fingerTurn(valveLift(dims, phase, cylinder, side > 0) * dims.valveLift * share);
-    const [rx, ry] = FINGER.roller;
-    const x = FINGER.pivot[0] + rx * Math.cos(down) - ry * Math.sin(down) - CAM.center[0];
-    const y = FINGER.pivot[1] + rx * Math.sin(down) + ry * Math.cos(down) - CAM.center[1];
-    // The frame of the exhaust valves looks from the other side, so there the cam turns the other way
-    const back = (side * phase * RAD) / 2;
-    return [x * Math.cos(back) - y * Math.sin(back), x * Math.sin(back) + y * Math.cos(back)];
-  };
-  return Array.from({ length: points }, (_, i): Vec2 => {
-    const phase = (i / points) * 720;
-    const [x, y] = pathAt(phase);
-    const [ax, ay] = pathAt(phase - 0.5);
-    const [bx, by] = pathAt(phase + 0.5);
-    const scale = FINGER.rollerR / Math.hypot(bx - ax, by - ay);
-    const [nx, ny] = [(by - ay) * scale, (ax - bx) * scale];
-    const inward = nx * x + ny * y > 0 ? -1 : 1;
-    return [x + nx * inward, y + ny * inward];
-  });
-}
+/** Outline of a cam lobe around its shaft in the frame of the valve, at phase 0, for a share of the full lift. */
+export const lobeOutline = (side: Side, cylinder: number, points: number, share = 1): Vec2[] =>
+  // The frame of the exhaust valves looks from the other side, so there the cam turns the other way
+  lobeOf(
+    FINGER,
+    CAM.center,
+    side,
+    points,
+    (phase) => valveLift(dims, phase, cylinder, side > 0) * dims.valveLift * share,
+  );
 
 /** Where the intake ports meet the manifold, and where the exhaust leaves the head. */
 export const PORT_IN: Vec2 = [HEAD_W, 2.74];

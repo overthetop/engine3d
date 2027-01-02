@@ -12,9 +12,9 @@ export const TOP_Y = 3.93;
 /** Middle of the trough for the air filter on the exhaust side, its radius, and its ends. */
 export const FILTER = { x: -0.57, y: 4.3, r: 0.345, from: -1.86, to: 1.76 } as const;
 /** Oil filler, dome of the pressure valve, and lid of the oil separator, all above the intake camshaft. */
-export const FILLER = { x: 0.42, z: 1.72, top: 4.2 } as const;
-export const DOME = { x: 0.4, z: 0.1, r: 0.2 } as const;
-export const LID = { x: 0.4, z: -0.72 } as const;
+const FILLER = { x: 0.42, z: 1.72, top: 4.2 } as const;
+const DOME = { x: 0.4, z: 0.1, r: 0.2 } as const;
+const LID = { x: 0.4, z: -0.72 } as const;
 
 /** Plastic cover over the camshafts. The trough for the air filter is part of it, and so are the upper intake ports. */
 export function cover(p: Part): void {

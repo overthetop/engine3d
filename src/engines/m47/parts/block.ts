@@ -1,8 +1,9 @@
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import type { Vec2 } from '../../../types';
 import { dims } from '../dims';
-import { type M47Moving, turning } from '../moving';
+import type { M47Moving } from '../moving';
 import { HALF, SKIRT_Y } from '../shapes';
 
 const CAST = { color: '#7f8891', metalness: 0.6, roughness: 0.6 };
@@ -14,11 +15,11 @@ export const BOLT_Z = dims.mains.map((z) => z * 0.99);
 /** Holes for the coolant on its way from the block to the head. */
 export const PASSAGES: readonly Vec2[] = dims.bores.flatMap((z) => [-0.57, 0.57].flatMap((x) => [-0.17, 0.17].map((dz): Vec2 => [x, z + dz]))); // prettier-ignore
 /** Outer half width of the crankcase, and of the wall around the cylinders. */
-export const SKIRT_W = 0.94;
+const SKIRT_W = 0.94;
 const WALL_W = 0.6;
 /** Ring of the speed sensor, and the plate in front of the gearbox. */
-export const RELUCTOR = { r: 0.435, z: -HALF - 0.09 };
-export const PLATE_Z = -HALF - 0.035;
+const RELUCTOR = { r: 0.435, z: -HALF - 0.09 };
+const PLATE_Z = -HALF - 0.035;
 
 /** Cast iron block: four bores, five bulkheads for the crankshaft and a skirt that reaches far below it. */
 export function block(p: Part): void {

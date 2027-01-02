@@ -3,13 +3,14 @@ import { type BufferGeometry, Shape } from 'three';
 import { RAD } from '../../../math';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import { dims } from '../dims';
-import { type TsiMoving, turning } from '../moving';
+import type { TsiMoving } from '../moving';
 import { HALF } from '../shapes';
 
 /** z of the front face of the timing belt's lower cover, and of the flywheel. */
 const PULLEY_Z = 2.52;
-export const FLYWHEEL_Z = -2.02;
+const FLYWHEEL_Z = -2.02;
 /** Journals of 48 mm, as in the engine family. */
 const JOURNAL = 0.24;
 

@@ -3,7 +3,7 @@ import type { Part } from '../../../modeling/part';
 import { dims } from '../dims';
 
 /** Middle of the filter, which is changed from above. */
-export const FILTER = { x: 1.2, z: 1.72, from: 1.78, to: 2.74 };
+const FILTER = { x: 1.2, z: 1.72, from: 1.78, to: 2.74 };
 /** z of the threads for the pressure switches and for the valve of the piston jets. */
 export const OIL_PORTS = [1.2, 0.95, 0.68] as const;
 export const OIL_PORT = { x: 0.79, y: 1.82 };

@@ -3,9 +3,10 @@ import { belt } from '../../../modeling/belt';
 import type { Finish } from '../../../modeling/finishes';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import type { Vec2 } from '../../../types';
 import { BALANCER } from '../chain';
-import { type AudiMoving, turning } from '../moving';
+import type { AudiMoving } from '../moving';
 
 /** Shaft of the coolant pump, and the plane of its small toothed belt behind the block. */
 const PUMP: Vec2 = [1.42, 1.1];

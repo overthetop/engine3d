@@ -1,10 +1,11 @@
 import type { BufferGeometry } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import type { Vec2, Vec3 } from '../../../types';
 import { bevel, onAxis } from '../bevels';
 import { GEARS } from '../dims';
-import { turning, type TankMoving } from '../moving';
+import type { TankMoving } from '../moving';
 import { slab } from '../shapes';
 import { FLOOR_Y } from './case';
 

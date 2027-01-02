@@ -2,7 +2,7 @@ import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 
 /** Middle of the filter, and the height of its joint. */
-export const FILTER = { x: 1.13, z: 1.72 };
+const FILTER = { x: 1.13, z: 1.72 };
 const RIM = 1.98;
 
 /** Housing of the oil filter with its lid, held by one bolt in the middle, and the lines to the oil cooler. */

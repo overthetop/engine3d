@@ -1,8 +1,9 @@
 import { type BufferGeometry, Shape } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import { dims } from '../dims';
-import { type AudiMoving, turning } from '../moving';
+import type { AudiMoving } from '../moving';
 import { CAM_BEARINGS, camCenter, lobeOutline, rowOf, type Side, valveFrame } from '../shapes';
 
 /** z of the toothed rings for the cam sensors. */

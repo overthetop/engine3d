@@ -154,7 +154,7 @@ export function cableduct(p: Part): void {
   p.anchors.push([x, y + 0.02, 0.5]);
 }
 /** Middle of the cables under the channel. */
-export const DUCT = { x: -0.46, y: 4.08 };
+const DUCT = { x: -0.46, y: 4.08 };
 
 /** Pump for the brake booster on the end of the exhaust camshaft, under a wide flat lid. */
 export function vacuumpump(p: Part): void {

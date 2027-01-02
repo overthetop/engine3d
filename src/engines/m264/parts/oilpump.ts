@@ -1,9 +1,10 @@
 import { sprocket } from '../../../modeling/chain';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import type { Vec3 } from '../../../types';
 import { PUMP, PUMP_DRIVE, PUMP_TEETH } from '../chain';
-import { type M264Moving, turning } from '../moving';
+import type { M264Moving } from '../moving';
 import { boltAt, box } from '../shapes';
 
 /** Where the pump draws its oil, in the deep part of the pan. */

@@ -10,8 +10,8 @@ const { pinToCrown: CROWN, skirt: SKIRT, cylinders } = dims;
 const R = dims.boreR - 0.0035;
 const INNER = 0.168;
 /** Middle of each groove below the crown: four gas rings, then three oil rings at the end of the skirt. */
-export const GAS_RINGS = [0.055, 0.082, 0.109, 0.136];
-export const OIL_RINGS = [0.5, 0.526, 0.552];
+const GAS_RINGS = [0.055, 0.082, 0.109, 0.136];
+const OIL_RINGS = [0.5, 0.526, 0.552];
 const GROOVE = 0.007;
 const SEG = 16;
 

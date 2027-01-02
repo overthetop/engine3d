@@ -2,12 +2,13 @@ import { type BufferGeometry, Shape } from 'three';
 import { RAD } from '../../../math';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import type { Vec2 } from '../../../types';
 import { dims } from '../dims';
-import { type BmwMoving, turning } from '../moving';
+import type { BmwMoving } from '../moving';
 
 /** Between the last web and the last bearing. */
-export const IMPULSE_Z = -2.602;
+const IMPULSE_Z = -2.602;
 
 /** Forged crankshaft: three pairs of throws 120° apart, seven main journals and a counterweight on every web. */
 export function crank(p: Part, moving: BmwMoving): void {

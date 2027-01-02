@@ -5,7 +5,7 @@ import type { Vec3 } from '../../../types';
 import { boltAt, box } from '../shapes';
 
 /** Shaft of the coolant pump, low at the front of the exhaust side. */
-export const PUMP_AT = { x: -1.95, y: -0.48, rear: 1.92, volute: 2.52, front: 2.9 } as const;
+const PUMP_AT = { x: -1.95, y: -0.48, rear: 1.92, volute: 2.52, front: 2.9 } as const;
 /** Plug on the rear lid of its motor. */
 export const PUMP_PLUG: Vec3 = [PUMP_AT.x - 0.43, PUMP_AT.y - 0.16, 2.3];
 /** Middle of the thermostat housing in front of the pump. */

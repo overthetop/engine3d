@@ -2,9 +2,10 @@ import type { BufferGeometry } from 'three';
 import { RAD } from '../../../math';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import type { Vec2 } from '../../../types';
 import { dims, GEARS, INCH } from '../dims';
-import { turning, type TankMoving } from '../moving';
+import type { TankMoving } from '../moving';
 import { arc, mirrored, nutsOn, slab } from '../shapes';
 import { CASE, RAIL_Y } from './case';
 
@@ -13,7 +14,7 @@ const throwAngle = (i: number) => (90 - dims.bankDeg + dims.tdcOffset[i]) * RAD;
 /** Flange that carries the accessory drive gear. */
 const FLANGE_R = 4.874 * INCH;
 /** Middle of the damper, and plane of the flywheel's bolts. */
-export const DAMPER_Z = 3.36;
+const DAMPER_Z = 3.36;
 const FLYWHEEL_Z = -3.9;
 
 /** Crankshaft: six throws 120° apart, seven main journals, and flanges for the damper, the gear and the flywheel. */

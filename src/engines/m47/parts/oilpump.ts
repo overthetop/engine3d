@@ -1,8 +1,9 @@
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import type { Vec2 } from '../../../types';
 import { OIL_PUMP, OIL_TEETH } from '../chain';
-import { type M47Moving, turning } from '../moving';
+import type { M47Moving } from '../moving';
 import { SKIRT_Y } from '../shapes';
 
 const [X, Y] = OIL_PUMP;

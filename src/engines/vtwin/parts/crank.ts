@@ -2,9 +2,10 @@
 import { Shape } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import type { Vec2 } from '../../../types';
 import { dims, PLANES } from '../dims';
-import { type VTwinMoving, turning } from '../moving';
+import type { VTwinMoving } from '../moving';
 
 /** Radius of the crankpin, and of the rollers around it. */
 const PIN = 0.159;

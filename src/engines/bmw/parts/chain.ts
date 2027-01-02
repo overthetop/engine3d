@@ -2,9 +2,10 @@ import { chainLinks, sprocket } from '../../../modeling/chain';
 import { chainGuide, guideBolt } from '../../../modeling/chain-guides';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import type { Vec2 } from '../../../types';
 import { PUMP_DRIVE, TIMING } from '../chain';
-import { type BmwMoving, turning } from '../moving';
+import type { BmwMoving } from '../moving';
 
 const { z, loop } = TIMING;
 /** The two rows of rollers. */

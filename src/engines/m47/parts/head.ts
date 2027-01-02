@@ -22,7 +22,7 @@ import { FRONT_BOLTS, JOINT_W } from './gasket';
 /** Studs of the exhaust manifold, above and below each port. */
 export const STUDS = dims.bores.flatMap((z, i) => [-0.2, 0.2].map((dy) => [PORT_Y + dy, z + (i < 2 ? 0.17 : -0.17)] as const)); // prettier-ignore
 /** Size of the opening of an intake port. */
-export const PORT = { w: 0.24, h: 0.24 };
+const PORT = { w: 0.24, h: 0.24 };
 
 /** Aluminum head: upright valves, a flat roof over the pistons, and a housing for the chain in front. */
 export function head(p: Part): void {

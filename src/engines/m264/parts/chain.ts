@@ -3,8 +3,9 @@ import { sprocket } from '../../../modeling/chain';
 import { chainGuide, chainTensioner, guideBolt } from '../../../modeling/chain-guides';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import { PUMP_DRIVE, TIMING } from '../chain';
-import { type M264Moving, turning } from '../moving';
+import type { M264Moving } from '../moving';
 import { camCenter, type Side, SIDES, box } from '../shapes';
 import { toothedLinks } from './toothed-chain';
 

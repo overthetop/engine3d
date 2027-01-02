@@ -3,9 +3,10 @@ import { chainLinks, type ChainLoop, sprocket } from '../../../modeling/chain';
 import { chainGuide, chainTensioner, guideBolt } from '../../../modeling/chain-guides';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import type { Vec2 } from '../../../types';
 import { HP_RATIO, LOWER, OIL_DRIVE, OIL_TEETH, UPPER } from '../chain';
-import { type M47Moving, turning } from '../moving';
+import type { M47Moving } from '../moving';
 
 /** A group that turns around the middle of a chain wheel. */
 const spinAt = (p: Part, moving: M47Moving, { wheels }: ChainLoop, i: number, ratio: number) =>

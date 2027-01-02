@@ -1,7 +1,8 @@
 import type { BufferGeometry } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
-import { type BmwMoving, turning } from '../moving';
+import { turning } from '../../../motion/wheels';
+import type { BmwMoving } from '../moving';
 
 /** Teeth and radius of the ring that the starter turns. */
 export const RING_GEAR = { teeth: 120, r: 1.2, z: -3.14 };

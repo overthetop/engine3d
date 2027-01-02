@@ -6,7 +6,7 @@ import { arc, BANKS, flipped, inBank, mirrored, nutsOn, sideOf, slab, zsOf } fro
 import { FAN } from './fans';
 
 /** Box of the coolers on either side: between x and out, from low to high, and its ends along the engine. */
-export const COOLER = { x: 3.14, out: 3.76, low: 1.8, high: 3.5, front: 2.98, rear: -2.98 };
+const COOLER = { x: 3.14, out: 3.76, low: 1.8, high: 3.5, front: 2.98, rear: -2.98 };
 const DECK = { x: 3.9, z: 3.06 };
 const [LOW, HIGH] = [COOLER.low, COOLER.high];
 const MID_X = (COOLER.x + COOLER.out) / 2;
