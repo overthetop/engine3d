@@ -40,9 +40,9 @@ export const oilTiming = {
   filterelement: {
     name: 'Oil Filter Element',
     material: 'Folded paper on a plastic core',
-    what: 'A cartridge of paper that stands upright at the front of the engine, in a tower cast onto the timing cover.',
+    what: 'A cartridge of paper in a round housing at the front of the engine. The housing is cast onto the timing cover and leans forward.',
     purpose: 'All oil passes through the paper on its way to the bearings. Dirt and metal dust stay in the folds.',
-    note: 'It is changed from above, without lying under the car. First some of the air pipes must come off, and the oil in the tower should drain.',
+    note: 'It is changed from above, without lying under the car. First some of the air pipes must come off, and the oil in the housing should drain.',
     wear: [
       ['Oil light flickers after a service', 'the element is missing or wrong.'],
       ['Metal dust in the folds', 'a bearing or the chain wears.'],
@@ -52,7 +52,7 @@ export const oilTiming = {
   filtercap: {
     name: 'Oil Filter Cap',
     material: 'Plastic with a rubber seal',
-    what: 'A black screw cap with a hexagon on top of the filter tower. It closes the housing and holds the element.',
+    what: 'A black screw cap with a hexagon on the slanted filter housing. It closes the housing and holds the element.',
     purpose: 'It keeps oil under full pressure inside. When it is unscrewed, it pulls the element out with it.',
     note: 'It is the only cap that a workshop opens at every service. Too much force cracks the plastic, and then oil sprays out.',
     wear: [
@@ -63,10 +63,10 @@ export const oilTiming = {
   oilcooler: {
     name: 'Oil Cooler',
     material: 'Aluminum plates',
-    what: 'A flat stack of thin plates on the intake side of the block. Oil and coolant flow between them in turns.',
+    what: 'A flat stack of thin plates on the front of the timing cover, right below the oil filter. Oil and coolant flow between them in turns.',
     purpose:
       'Coolant takes heat from the oil at full load. After a cold start it works the other way around and warms the oil.',
-    note: 'It needs no wind and no long hoses, because it is bolted straight onto the block. The M274 manual shows the same idea.',
+    note: 'It needs no wind and no long pipes: cooler, filter and oil ducts sit together on one casting. Photos of a real engine show this place.',
     wear: [
       ['Oil in the coolant', 'a crack between two plates.'],
       ['Oil gets too hot', 'the cooler is clogged.'],
@@ -146,7 +146,7 @@ export const oilTiming = {
     note: 'It has 20 teeth for the timing chain in this model. The maker does not publish the number, so it is an estimate.',
     wear: [
       ['Whirring from the front', 'worn teeth.'],
-      ['Wheel has slipped', 'the bolt of the pulley was not tight.'],
+      ['Wheel has slipped', 'the crankshaft bolt was not tight.'],
     ],
   },
   intakeadjuster: {
@@ -176,6 +176,18 @@ export const oilTiming = {
       ['Fault code for the exhaust camshaft', 'too little oil pressure at the adjuster.'],
     ],
   },
+  centralvalves: {
+    name: 'Central Valves',
+    material: 'Steel, spool inside',
+    what: 'Two hollow bolts in the middle of the cam adjusters. A small spool slides in each of them.',
+    purpose:
+      'They hold the adjusters on the camshafts. The spool leads oil to one side of the vanes or to the other, and so turns the camshaft.',
+    note: 'Bolt and valve are one part here, so the oil has only a short way. The solenoid in front pushes the spool against a spring.',
+    wear: [
+      ['Camshaft moves slowly or not at all', 'dirt under the spool.'],
+      ['Rattle at the start', 'the valve lets the oil run out while the engine stands.'],
+    ],
+  },
   pumpchain: {
     name: 'Oil Pump Chain',
     material: 'Steel, toothed plates',
@@ -202,12 +214,25 @@ export const oilTiming = {
   timingcover: {
     name: 'Timing Cover',
     material: 'Die-cast aluminum',
-    what: 'The lower front cover. It closes the space of both chains and carries the oil filter, the coolant pump and two belt pulleys.',
-    purpose: 'It keeps oil in and dirt out. The crankshaft passes through it in a round seal made of rubber.',
-    note: 'The M274 manual shows the oil filter in the same place, at the top of this cover. One casting thus replaces several brackets.',
+    what: 'The lower front cover. It closes the space of both chains and carries the oil filter and the oil cooler.',
+    purpose:
+      'It keeps oil in and dirt out. Ducts cast into it lead the oil from the pump through the cooler and the filter to the block.',
+    note: 'One casting replaces several brackets and hoses. The coolant pump of the M274 sat on this cover as well. Here it hangs beside the block with a motor of its own.',
     wear: [
-      ['Oil at the front of the engine', 'a worn shaft seal or an old sealant bead.'],
-      ['Coolant at the front', 'the seal of the coolant pump.'],
+      ['Oil at the front of the engine', 'an old sealant bead or a worn shaft seal.'],
+      ['Oil around the filter housing', 'the seal of the cooler.'],
+    ],
+  },
+  frontseal: {
+    name: 'Front Shaft Seal',
+    material: 'Rubber on a steel ring',
+    what: 'A round seal in the timing cover, where the crankshaft comes out. The pulley hides it.',
+    purpose:
+      'Its thin lip slides on the hub of the pulley and keeps the oil in. A second lip in front keeps out dust and water.',
+    note: 'The pulley has to come off to reach it. The seal is pressed in flush and without tilting, or it will leak again.',
+    wear: [
+      ['Oil thrown around the pulley', 'a hard or worn lip.'],
+      ['New seal leaks again', 'a groove worn into the hub.'],
     ],
   },
   frontcover: {
@@ -233,10 +258,22 @@ export const oilTiming = {
       ['Oil in the plug', 'oil creeps through the magnet along the wire.'],
     ],
   },
+  fillerneck: {
+    name: 'Oil Filler Neck',
+    material: 'Plastic',
+    what: 'A short black tube on the cylinder head cover, held by three screws. The engine cover has a round hole for it.',
+    purpose:
+      'Fresh oil runs through it onto the camshafts and down into the pan. At its side the vent hose from the crankcase joins.',
+    note: 'Filler and vent share one opening, so the cover needs fewer holes. The M264 parts catalog lists the neck as 264 010 98 02.',
+    wear: [
+      ['Oil film around the neck', 'a hard seal below it.'],
+      ['Whistling at idle', 'a crack at the side where the hose joins.'],
+    ],
+  },
   oilcap: {
     name: 'Oil Filler Cap',
     material: 'Plastic with a rubber seal',
-    what: 'The black cap on the cover above the intake camshaft. A quarter of a turn opens it.',
+    what: 'The black cap on the filler neck above the intake camshaft. A quarter of a turn opens it.',
     purpose: 'Fresh oil goes in here. The cap must seal well, because the engine is under a slight vacuum inside.',
     note: 'A leaking cap lets in air that no sensor has measured. The mixture then gets too lean and the idle too rough.',
     wear: [

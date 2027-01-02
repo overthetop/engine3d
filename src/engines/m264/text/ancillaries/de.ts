@@ -4,7 +4,7 @@ export const ancillaries = {
   separator: {
     name: 'Ölabscheider',
     material: 'Kunststoff, innen ein Labyrinth',
-    what: 'Ein flacher schwarzer Kasten vorn am Block, unter dem Saugrohr. Auf seiner Vorderseite sitzt ein Ventil.',
+    what: 'Ein flacher schwarzer Kasten, der eine große Öffnung in der Seite des Blocks unter dem Saugrohr schließt. Auf seiner Fläche sitzt ein Ventil.',
     purpose:
       'Etwas Gas bläst immer an den Kolben vorbei. Das Labyrinth fängt den Öldunst darin auf, und das Öl läuft zurück in die Wanne.',
     note: 'Das Handbuch des M274 nennt denselben Ort, vorn links am Block. Bei Teillast geht das Gas durch das Ventil ins Saugrohr.',
@@ -16,10 +16,10 @@ export const ancillaries = {
   breather: {
     name: 'Entlüftungsschläuche',
     material: 'Gummi und Kunststoff',
-    what: 'Zwei Schläuche für das Gas des Kurbelgehäuses. Einer führt vom Abscheider zum Saugrohr, einer von der Haube zum Ansaugrohr.',
+    what: 'Drei Schläuche für das Gas des Kurbelgehäuses: zum Saugrohr, zum Öleinfüllstutzen und von der Haube zum Ansaugrohr.',
     purpose:
       'Bei Teillast saugt der Unterdruck im Saugrohr das Gas ein. Unter Ladedruck nimmt es den anderen Weg, in das Rohr vor dem Verdichter.',
-    note: 'Eine Heizung im längeren Schlauch verhindert, dass im Winter Wasser gefriert. Ein gefrorener Schlauch würde das Öl aus den Dichtungen drücken.',
+    note: 'Eine Heizung im vorderen Schlauch verhindert, dass im Winter Wasser gefriert. Ein gefrorener Schlauch würde das Öl aus den Dichtungen drücken.',
     wear: [
       ['Öl tritt an mehreren Stellen aus', 'ein verstopfter Schlauch.'],
       ['Unrunder Leerlauf', 'ein Schlauch ist abgerutscht.'],
@@ -41,46 +41,61 @@ export const ancillaries = {
     ],
   },
   coolantpump: {
-    name: 'Kühlmittelpumpe',
-    material: 'Aluminiumdeckel mit Lager',
-    what: 'Die Pumpe vorn auf der Auslassseite. Ihre Platte schließt eine Tasche im Steuergehäusedeckel.',
+    name: 'Elektrische Kühlmittelpumpe',
+    material: 'Aluminiumgehäuse, 12-Volt-Motor',
+    what: 'Eine runde Pumpe unten vorn auf der Auslassseite. Ein Elektromotor dreht ihr Rad, deshalb führt kein Riemen zu ihr.',
     purpose:
-      'Sie hält das Kühlmittel in Bewegung, vom Block durch den Kopf zum Kühler und zurück. Der Rippenriemen treibt sie an.',
-    note: 'Ein Riemenantrieb ist einfach und läuft immer mit dem Motor. Andere Hersteller nutzen zum Teil elektrische oder abschaltbare Pumpen.',
+      'Sie bewegt das Kühlmittel vom Block durch den Kopf zum Kühler und zurück. Das Steuergerät stellt ihre Drehzahl nach Bedarf ein.',
+    note: 'Beim Kaltstart kann sie stillstehen, dann wird der Motor schneller warm. Nach schneller Fahrt läuft sie nach und kühlt den Turbolader.',
     wear: [
-      ['Kühlmittel vorn am Motor', 'ein verschlissener Wellendichtring.'],
-      ['Mahlendes Geräusch', 'das Lager ist verschlissen.'],
+      ['Gelbe oder rote Kühlmittelwarnung', 'die Pumpe ist ausgefallen oder ihr Stecker korrodiert.'],
+      [
+        'Motor überhitzt, obwohl der Riemen heil ist',
+        'diese Pumpe hat einen eigenen Motor, also ihre Versorgung prüfen.',
+      ],
     ],
+    service: ['Der Mercedes-Katalog nennt für den 264.920 das Teil 264 200 03 01. Es ersetzt 264 200 01 00.'],
   },
-  pumpwheel: {
-    name: 'Rad der Kühlmittelpumpe',
-    material: 'Stahlwelle, Kunststoffrad',
-    what: 'Das drehende Stück der Kühlmittelpumpe: Riemenscheibe, Welle und ein Rad mit gebogenen Schaufeln.',
-    purpose:
-      'Die Schaufeln schleudern das Kühlmittel nach außen und erzeugen so die Strömung. Die Pumpe dreht etwa doppelt so schnell wie die Kurbelwelle.',
-    note: 'Das Rad dreht sich verborgen im Deckel. Bricht eine Schaufel, sieht die Pumpe von außen heil aus, aber der Motor wird heiß.',
+  pumpbracket: {
+    name: 'Halter der Kühlmittelpumpe',
+    material: 'Aluminium-Druckguss',
+    what: 'Ein Arm mit Rippen an der vorderen Ecke des Blocks. An ihm hängt die Kühlmittelpumpe.',
+    purpose: 'Er hält Pumpe und Thermostatgehäuse am richtigen Platz und hält ihre Schläuche frei von Zug.',
+    note: 'Gummibuchsen an den Schrauben halten das Summen des Elektromotors vom Block fern. Der Katalog führt den Arm als 264 203 17 00.',
     wear: [
-      ['Motor überhitzt im Leerlauf', 'gebrochene Schaufeln.'],
-      ['Riemenscheibe eiert', 'ein verschlissenes Lager.'],
+      ['Brummen im Leerlauf', 'eine verschlissene Buchse.'],
+      ['Kühlmittel an einem Schlauchstutzen', 'ein verbogener Halter zieht am Schlauch.'],
     ],
   },
   thermostat: {
-    name: 'Thermostat',
-    material: 'Kunststoffgehäuse, Wachselement mit Heizung',
-    what: 'Ein Gehäuse auf der Ansaugseite des Blocks, mit einem dicken Stutzen für den Schlauch zum Kühler.',
+    name: 'Thermostatmodul',
+    material: 'Kunststoffgehäuse mit elektrischem Antrieb',
+    what: 'Ein schwarzes Gehäuse mit vielen Stutzen vor der Kühlmittelpumpe. Hier beginnen alle dicken Kühlmittelschläuche.',
     purpose:
       'Es hält den Weg zum Kühler geschlossen, bis der Motor warm ist. Dann öffnet es und hält die Temperatur gleichmäßig.',
-    note: 'Beim M274 kann das Steuergerät über eine Heizung zwischen etwa 98 und 108 °C wählen. Wärmeres Öl ist dünner und spart bei wenig Last Kraftstoff.',
+    note: 'Beim M274 wählt das Steuergerät zwischen etwa 98 und 108 °C. Wärmeres Öl ist dünner und spart bei wenig Last Kraftstoff. Wie dieser Antrieb innen arbeitet, ist eine Annahme.',
     wear: [
       ['Motor wird nie warm', 'das Thermostat bleibt offen.'],
       ['Motor überhitzt', 'es bleibt geschlossen.'],
     ],
   },
+  coolanthoses: {
+    name: 'Vordere Kühlmittelschläuche',
+    material: 'Gummi mit Gewebelage',
+    what: 'Zwei dicke Formschläuche, die vorn quer über den Motor laufen, vom Thermostat zur Ansaugseite.',
+    purpose: 'Einer bringt heißes Kühlmittel vom Zylinderkopf, der andere versorgt die Rohre zur Heizung.',
+    note: 'Sie queren den Motor, weil die Pumpe auf der Auslassseite sitzt und der Austritt des Kopfs auf der Ansaugseite. Geformte Bögen verhindern Knicke.',
+    wear: [
+      ['Sinkender Kühlmittelstand', 'ein weiches oder rissiges Schlauchende.'],
+      ['Schlauch bleibt nach dem Abkühlen flach', 'der Deckel des Ausgleichsbehälters ist verstopft.'],
+    ],
+  },
   coolantpipes: {
     name: 'Kühlmittelrohre',
-    material: 'Kunststoff und Gummi',
-    what: 'Rohre entlang der Ansaugseite. Sie verbinden Thermostat, Kühlmittelpumpe, Ölkühler und die Heizung des Autos.',
-    purpose: 'Sie führen das Kühlmittel auf kurzen Wegen um den Motor. Kunststoffrohre sind leicht und rosten nicht.',
+    material: 'Kunststoff',
+    what: 'Zwei lange Rohre unter dem Saugrohr. Sie führen am Block entlang nach hinten zur Heizung.',
+    purpose:
+      'Sie bringen heißes Kühlmittel zur Heizung des Autos und wieder zurück. Kunststoffrohre sind leicht und rosten nicht.',
     note: 'Hitze macht Kunststoff mit den Jahren spröde. Die Wege dieser Rohre sind geschätzt und verbinden die Teile sinnvoll.',
     wear: [
       ['Kühlmittel unter dem Saugrohr', 'ein sprödes Rohr oder eine alte Dichtung.'],
@@ -94,8 +109,8 @@ export const ancillaries = {
     name: 'Rippenriemen',
     material: 'Gummi mit Zugfäden',
     what: 'Ein langer flacher Riemen vorn mit Rippen an seiner Innenseite.',
-    purpose: 'Er treibt von der Kurbelwelle aus Klimakompressor, Lichtmaschine und Kühlmittelpumpe an.',
-    note: 'Der Riemen biegt sich nach beiden Seiten: Sein Rücken läuft über zwei glatte Rollen. Reißt er, hören Laden und Kühlen zugleich auf.',
+    purpose: 'Er treibt von der Kurbelwelle aus den Klimakompressor und die Lichtmaschine an.',
+    note: 'Der Riemen biegt sich nach beiden Seiten: Sein Rücken läuft über zwei glatte Rollen. Reißt er, wird die Batterie nicht mehr geladen, aber die elektrische Kühlmittelpumpe läuft noch eine Weile weiter.',
     wear: [
       ['Quietschen beim Start', 'ein alter Riemen oder ein schwacher Spanner.'],
       ['Risse quer über die Rippen', 'ein alter Riemen.'],
@@ -104,10 +119,10 @@ export const ancillaries = {
   tensioner: {
     name: 'Riemenspanner',
     material: 'Aluminiumarm, Feder, Kunststoffrolle',
-    what: 'Eine Rolle an einem gefederten Arm. Sie drückt auf den glatten Rücken des Rippenriemens.',
+    what: 'Eine Rolle an einem gefederten Arm, zwischen Lichtmaschine und Umlenkrolle. Sie drückt auf den glatten Rücken des Riemens.',
     purpose:
       'Er hält den Riemen straff, während dieser länger wird und die Last wechselt. Reibung im Inneren verhindert, dass der Arm schwingt.',
-    note: 'Er sitzt hinter der Kurbelwellenscheibe, wo der Riemen lose ist. Zum Riemenwechsel wird der Arm mit einem Schlüssel zurückgedrückt.',
+    note: 'Er sitzt hinter der Lichtmaschine, wo der Riemen lose ist. Ausführungen mit 48-Volt-Startergenerator brauchen zwei solche Rollen, weil der Riemen dort auch den Motor antreibt.',
     wear: [
       ['Riemen flattert', 'die Feder oder ihr Dämpfer ist müde.'],
       ['Zirpen', 'ein trockenes Lager in der Rolle.'],
@@ -116,12 +131,24 @@ export const ancillaries = {
   guidepulley: {
     name: 'Umlenkrolle',
     material: 'Kunststoff auf Kugellager',
-    what: 'Eine glatte Rolle zwischen Lichtmaschine und Kühlmittelpumpe. Auf ihr läuft der Rücken des Riemens.',
-    purpose: 'Sie lenkt den Riemen so, dass er Lichtmaschine und Pumpe weiter umschlingt. Das verhindert Schlupf.',
+    what: 'Eine glatte Rolle nahe der Kurbelwellen-Riemenscheibe. Auf ihr läuft der Rücken des Riemens.',
+    purpose:
+      'Sie lenkt den Riemen so, dass er die Kurbelwellen-Riemenscheibe weiter umschlingt. Das verhindert Schlupf.',
     note: 'Das Handbuch des M274 nennt eine solche Rolle im Riementrieb. Sie hat keine Feder und bleibt immer an ihrem Platz.',
     wear: [
       ['Surren von vorn', 'ein verschlissenes Lager.'],
       ['Riemen läuft zur Seite', 'die Rolle steht schief.'],
+    ],
+  },
+  accessorybracket: {
+    name: 'Träger der Nebenaggregate',
+    material: 'Aluminium-Druckguss',
+    what: 'Eine Platte mit Rippen an der vorderen Ecke der Ansaugseite. Lichtmaschine, Klimakompressor und beide Rollen sind daran verschraubt.',
+    purpose: 'Er hält alle Teile am Riemen genau in einer Ebene und leitet den Zug des Riemens in den Block.',
+    note: 'Ein Gussteil statt mehrerer kleiner Halter hält die Abweichungen klein. So läuft der Riemen ruhig. Die Form folgt Fotos eines echten Motors.',
+    wear: [
+      ['Riemen verschleißt an einer Kante', 'ein loser oder verbogener Träger.'],
+      ['Brummen bei hohem Strombedarf', 'eine lose Schraube der Lichtmaschine.'],
     ],
   },
   alternator: {

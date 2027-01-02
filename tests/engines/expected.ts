@@ -41,8 +41,8 @@ export const EXPECTED: Readonly<Record<string, Expected>> = {
     running: ['Cylinder 1Power', 'Cylinder 2Exhaust', 'Cylinder 3Compression', 'Cylinder 4Intake'],
   },
   m264: {
-    parts: 102,
-    devices: 30,
+    parts: 118,
+    devices: 31,
     title: 'Mercedes-Benz M264',
     heroes: ['camsleeves', 'balancers', 'turbohousing', 'timingchain'],
     running: ['Cylinder 1Power', 'Cylinder 2Exhaust', 'Cylinder 3Compression', 'Cylinder 4Intake'],

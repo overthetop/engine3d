@@ -77,7 +77,7 @@ export const fuelAir = {
     what: 'Eine kleine Pumpe hinten am Kopf. Ein Nocken auf der Einlassnockenwelle treibt sie mit vier Hüben je Umdrehung an.',
     purpose:
       'Sie hebt den Kraftstoffdruck von wenigen bar auf bis zu 200 bar. Ein Ventil am Einlass bestimmt, wie viel sie bei jedem Hub aufnimmt.',
-    note: 'Das Handbuch des M274 zeigt sie an derselben Stelle. Den Kolben schmiert nur das Benzin, deshalb darf sie nie trocken laufen.',
+    note: 'Das Handbuch des M274 zeigt sie an derselben Stelle. Beim M264 deckt eine gegossene Haube sie ab. Den Kolben schmiert nur das Benzin, deshalb darf sie nie trocken laufen.',
     wear: [
       ['Leistungsverlust bei hoher Last', 'die Pumpe erreicht ihren Druck nicht mehr.'],
       ['Lautes Ticken hinten', 'Kolben oder Rolle verschlissen.'],
@@ -96,23 +96,46 @@ export const fuelAir = {
     ],
     service: ['Sie darf nach dem Ausbau wieder verwendet werden (Handbuch M274).'],
   },
+  fuelline: {
+    name: 'Kraftstoffzulauf',
+    material: 'Stahlrohr mit Schnellkupplung',
+    what: 'Ein dünnes Stahlrohr entlang der Ansaugseite des Kopfs. Vier Schellen halten es, und nahe der Vorderseite sitzt ein kleiner Sensor in einem Block.',
+    purpose: 'Es bringt den Kraftstoff vom Tank zur Hochdruckpumpe hinten, mit einem Druck von wenigen bar.',
+    note: 'Die Kupplung vorn öffnet sich mit einem Löser, ohne Schraubenschlüssel. Zuerst den Druck ablassen, sonst spritzt Kraftstoff heraus.',
+    wear: [
+      ['Benzingeruch auf der Ansaugseite', 'eine harte Dichtung in der Kupplung.'],
+      ['Ruckeln bei Hitze', 'Kraftstoff siedet in der Leitung, weil der Druck zu niedrig ist.'],
+    ],
+  },
+  pumpshield: {
+    name: 'Haube der Hochdruckpumpe',
+    material: 'Aluminiumguss',
+    what: 'Eine gerundete Haube über der Hochdruckpumpe hinten am Motor. Drei Schrauben halten sie.',
+    purpose:
+      'Sie dämpft das Ticken der Pumpe. Bei einem Unfall verhindert sie, dass die Wand des Motorraums eine Kraftstoffleitung abreißt.',
+    note: 'Nur wenige Motoren auf dieser Seite haben eine Pumpenhaube aus Metall. Der Katalog führt sie als Teil 264 092 04 00.',
+    wear: [
+      ['Lautes Ticken nach einer Reparatur', 'die Haube wurde weggelassen.'],
+      ['Rasseln hinten', 'eine lose Schraube.'],
+    ],
+  },
   vacuumpump: {
     name: 'Vakuumpumpe',
     material: 'Aluminiumgehäuse, ein Flügel',
-    what: 'Eine flache runde Pumpe am hinteren Ende der Auslassnockenwelle. Ein Rohr führt von ihr zum Bremskraftverstärker.',
+    what: 'Eine flache Pumpe mit breitem Deckel am hinteren Ende der Auslassnockenwelle. Ein Schlauch führt von ihr zum Bremskraftverstärker.',
     purpose: 'Sie saugt Luft aus dem Bremskraftverstärker. So genügt dem Fahrer ein leichter Fuß zum Bremsen.',
     note: 'Ein Turbomotor hat unter Ladedruck zu wenig Unterdruck im Saugrohr. Diese Pumpe erzeugt ihn immer, auch bei Vollgas.',
     wear: [
-      ['Hartes Bremspedal', 'die Pumpe oder ihr Rohr ist undicht.'],
+      ['Hartes Bremspedal', 'die Pumpe oder ihr Schlauch ist undicht.'],
       ['Öl hinten am Kopf', 'die Dichtung der Pumpe.'],
     ],
   },
   manifold: {
     name: 'Saugrohr',
     material: 'Zwei verschweißte Kunststoffschalen',
-    what: 'Ein schwarzer Kasten auf der Ansaugseite. Vier sehr kurze Rohre führen von ihm zum Kopf.',
+    what: 'Ein schwarzer Kasten neben dem Kopf auf der Ansaugseite. Vier kurze Rohre steigen über die Kante des Kopfs und biegen nach unten in ihn hinein.',
     purpose:
-      'Er verteilt die verdichtete Luft gleichmäßig auf die vier Zylinder. Zwei Schalen halten das Geräusch der Luft drinnen.',
+      'Es verteilt die verdichtete Luft gleichmäßig auf die vier Zylinder. Rippen ringsum halten die dünnen Schalen unter Ladedruck steif.',
     note: 'Der Hersteller betont den kurzen Weg vom Verdichter zum Ventil. Weniger Luft muss verdichtet werden, und der Motor reagiert schneller aufs Pedal.',
     wear: [
       ['Pfeifen und unrunder Leerlauf', 'ein Riss oder eine undichte Dichtung.'],

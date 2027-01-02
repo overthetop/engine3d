@@ -9,7 +9,7 @@ export const bottomEnd = {
       'Er nimmt die Kraft der Verbrennung zwischen Zylinderkopf und Kurbelwelle auf und leitet Kühlmittel und Öl dorthin, wo sie gebraucht werden.',
     note: 'Der Hersteller weitet die Bohrungen nach unten leicht auf. Diese Form namens CONICSHAPE gibt dem heißen Kolben Platz und senkt die Reibung. Die Bohrungen stehen 90 mm auseinander, wie beim Vorgänger M274.',
     wear: [
-      ['Kühlmittel unter dem Saugrohr', 'ein undichter Froststopfen oder die Dichtung am Thermostat.'],
+      ['Kühlmittel unter dem Saugrohr', 'ein undichter Froststopfen oder ein rissiges Kühlmittelrohr.'],
       ['Öl an der Fuge zum Getriebe', 'der hintere Wellendichtring der Kurbelwelle.'],
     ],
   },
@@ -127,7 +127,7 @@ export const bottomEnd = {
     what: 'Zwei Wellen mit Gewichten neben der Mitte, unter der Kurbelwelle. Sie drehen sich doppelt so schnell wie diese und gegeneinander.',
     purpose:
       'Im Vierzylinder kehren alle Kolben im selben Moment um, und das schüttelt den Motor zweimal je Umdrehung. Die Gewichte drücken genau dann dagegen.',
-    note: 'Laut Hersteller hat der 2,0-Liter seine Ausgleichswellen im unteren Kurbelgehäuse, der 1,5-Liter nicht. Der Antrieb über Zahnräder an einer Kurbelwange ist eine Annahme dieses Modells.',
+    note: 'Der Teilekatalog führt für M264 und M274 denselben Satz Wellen. Der Antrieb über Zahnräder von einer Kurbelwange ist eine Annahme dieses Modells.',
     wear: [
       ['Summen, das mit der Drehzahl steigt', 'Zahnräder oder Lager verschlissen.'],
       ['Starkes Zittern nach einer Reparatur', 'Wellen in falscher Stellung eingebaut.'],
@@ -145,16 +145,43 @@ export const bottomEnd = {
       ['Schaum im Öl', 'viel zu hoher Ölstand.'],
     ],
   },
+  balancercover: {
+    name: 'Deckel der Ausgleichswellen',
+    material: 'Kunststoff',
+    what: 'Eine dünne Wanne, die unter das Gehäuse der Ausgleichswellen geklipst ist. Durch kleine Schlitze läuft das Öl ab.',
+    purpose:
+      'Die Gewichte drehen mit bis zu 13.000/min. Der Deckel hält sie vom Öl in der Wanne fern, damit sie es nicht zu Schaum schlagen.',
+    note: 'Ein kleines Teil, aber der Katalog führt es einzeln. Bei diesem Tempo durch Öl zu pflügen würde Leistung und Kraftstoff kosten.',
+    wear: [
+      ['Schleifgeräusch aus der Wanne', 'ein Clip hat sich gelöst.'],
+      ['Kunststoffstücke im Ansaugsieb', 'der Deckel ist gebrochen.'],
+    ],
+  },
   damper: {
     name: 'Kurbelwellen-Riemenscheibe',
     material: 'Stahl, innen ein Gummiring',
-    what: 'Das Rad am vorderen Ende der Kurbelwelle. Seine Rillen treiben den Rippenriemen an, und ein Gummiring verbindet Nabe und Kranz.',
+    what: 'Die schwere Scheibe am vorderen Ende der Kurbelwelle. Ihre Rillen treiben den Rippenriemen an, und ein Gummiring verbindet Nabe und Kranz.',
     purpose:
       'Jede Verbrennung verdreht die Kurbelwelle ein wenig. Der schwere Kranz schwingt auf seinem Gummi dagegen und beruhigt sie.',
-    note: 'Sie treibt auch Lichtmaschine, Kühlmittelpumpe und Klimakompressor an. Gegen das übrige Zittern setzt der Hersteller schwingende Gewichte in den Antriebsstrang.',
+    note: 'Sie treibt nur Lichtmaschine und Klimakompressor an, denn die Kühlmittelpumpe hat einen Elektromotor. Gegen das übrige Zittern setzt der Hersteller zusätzlich Pendelgewichte in den Antriebsstrang.',
     wear: [
       ['Kranz eiert oder sitzt schief', 'der Gummi hat sich gelöst.'],
       ['Riemen quietscht', 'Öl auf den Rillen oder ein alter Riemen.'],
+    ],
+  },
+  crankbolt: {
+    name: 'Kurbelwellenschraube',
+    material: 'Hochfester Stahl, breite Scheibe',
+    what: 'Die große Schraube in der Mitte der Riemenscheibe. Sie reicht tief in das vordere Ende der Kurbelwelle.',
+    purpose:
+      'Sie presst Riemenscheibe und Kettenrad gegen die Kurbelwelle. Die Reibung zwischen diesen Flächen muss die Kraft beider Ketten und des Riemens übertragen.',
+    note: 'An ihrem Sechskant dreht man den Motor auch von Hand durch. Immer nur in der Richtung drehen, in der der Motor läuft.',
+    wear: [
+      [
+        'Motor läuft nach Arbeiten an der Stirnseite schlecht',
+        'die Schraube war zu lose, das Kettenrad ist verrutscht.',
+      ],
+      ['Öl hinter der Riemenscheibe', 'der Dichtring dahinter, nicht die Schraube.'],
     ],
   },
   driveplate: {
@@ -163,7 +190,7 @@ export const bottomEnd = {
     what: 'Eine dünne Stahlscheibe am hinteren Ende der Kurbelwelle. An ihr ist der Wandler der Neungang-Automatik verschraubt.',
     purpose:
       'Sie gibt das Drehmoment an das Getriebe weiter und biegt sich etwas, wenn die Teile nicht genau fluchten. Der Anlasser dreht ihren Zahnkranz.',
-    note: 'Ein schweres Schwungrad ist unnötig, weil der Wandler genug Masse hat. Ein Ring aus Magneten an der Vorderseite zeigt dem Drehzahlsensor, wie sich die Welle dreht.',
+    note: 'Ein schweres Schwungrad ist unnötig, weil der Wandler genug Masse hat. Die Magnete für den Drehzahlsensor sitzen im Dichtflansch davor.',
     wear: [
       ['Rasseln am Getriebe im Leerlauf', 'ein Riss um die Schrauben.'],
       ['Anlasser kreischt', 'beschädigte Zähne am Kranz.'],
@@ -171,14 +198,14 @@ export const bottomEnd = {
   },
   rearcover: {
     name: 'Hinterer Dichtflansch',
-    material: 'Aluminium mit Gummilippe',
-    what: 'Eine Platte hinten am Block, zwischen Kurbelwelle und Mitnehmerscheibe. In ihrer Mitte sitzt der runde Wellendichtring.',
+    material: 'Kunststoff, Gummilippe, Magnetring',
+    what: 'Ein schwarzer Deckel hinten am Block. Er hält den runden Wellendichtring, und davor dreht sich ein Ring aus Magneten mit der Kurbelwelle.',
     purpose:
-      'Die Lippe der Dichtung gleitet auf der drehenden Welle und hält das Öl im Motor und den Staub des Getriebes draußen.',
-    note: 'Um ihn zu erreichen, muss das Getriebe heraus. Wer dort ohnehin arbeitet, sieht sich gleich auch diese Dichtung an.',
+      'Die Dichtlippe hält das Öl im Motor. Die Magnete zeigen dem Drehzahlsensor, wie sich die Welle dreht und wo Zylinder 1 steht.',
+    note: 'Der Teilekatalog zeigt Deckel, Dichtung und Ring als ein Stück. Um ihn zu erreichen, muss das Getriebe heraus.',
     wear: [
       ['Öl tropft zwischen Motor und Getriebe', 'eine verschlissene Dichtlippe.'],
-      ['Neue Dichtung wird wieder undicht', 'eine Rille in der Welle.'],
+      ['Motor geht aus, das Drehzahlsignal fehlt', 'ein beschädigter Magnetring.'],
     ],
   },
   jets: {
@@ -194,17 +221,29 @@ export const bottomEnd = {
     ],
   },
   oilpan: {
-    name: 'Ölwanne',
+    name: 'Obere Ölwanne',
     material: 'Aluminium-Druckguss mit Rippen',
-    what: 'Die Wanne unter dem Motor. Vorn, unter den Ausgleichswellen, ist sie flach und hinten tief.',
+    what: 'Der große Rahmen unter dem Kurbelgehäuse. Vorn, unter den Ausgleichswellen, ist er flach. Hinten ist er tief und unten offen.',
     purpose:
-      'Sie speichert das Öl und kühlt es im Fahrtwind unter dem Auto. Die Rippen machen sie steif, damit sie weniger dröhnt.',
-    note: 'Der tiefe Teil liegt hinten, wie es das Handbuch des M274 zeigt. Dort sitzt der Ölstandsensor, und der Fahrer liest den Stand in der Anzeige ab.',
+      'Er fasst das Öl, versteift den Motor von unten und ist auch mit dem Getriebe verschraubt. Die Rippen verhindern, dass die Wände dröhnen.',
+    note: 'Beim 264.920 besteht die Wanne aus zwei Stücken. Das obere kann meist am Motor bleiben, weil sich das untere allein abnehmen lässt.',
     wear: [
-      ['Ölfilm an der Unterseite', 'undichte Dichtraupe oder Ablassschraube.'],
-      ['Delle und Geräusch nach einem Bordstein', 'die Ölansaugung ist vielleicht blockiert.'],
+      ['Ölfilm rund um das Kurbelgehäuse', 'eine undichte Dichtraupe.'],
+      ['Dumpfes Dröhnen bei einer bestimmten Drehzahl', 'lose Schrauben am Getriebe.'],
     ],
     service: ['Drei Verkleidungen unter dem Auto müssen weg, bevor die Wanne zugänglich ist (StarTuned 2022).'],
+  },
+  lowerpan: {
+    name: 'Untere Ölwanne',
+    material: 'Aluminium-Druckguss',
+    what: 'Eine flache Schale, die das tiefe Ende von unten schließt. Dicht über ihrem Boden hängt das Sieb der Ölpumpe.',
+    purpose:
+      'Hier sammelt sich das Öl, und Schmutz und Metallstaub setzen sich ab. Der Fahrtwind unter dem Auto kühlt das Öl durch den dünnen Boden.',
+    note: 'Mercedes verkauft dieses Stück einzeln, als Teil 264 010 44 02 für den GLE 350 von 2020 bis 2023. Ohne die Schale sieht man von unten Sieb und Ölhobel.',
+    wear: [
+      ['Öl tropft von der tiefsten Stelle', 'ein verbogener Flansch oder eine undichte Ablassschraube.'],
+      ['Delle und Geräusch nach einem Bordstein', 'der Boden drückt auf das Sieb.'],
+    ],
   },
   baffle: {
     name: 'Ölhobel',
@@ -212,7 +251,7 @@ export const bottomEnd = {
     what: 'Dünne Bleche mit Schlitzen zwischen Kurbelwelle und Ölwanne. Eines liegt über dem tiefen Teil, zwei schmale neben den Ausgleichswellen.',
     purpose:
       'Sie streifen das Öl von der drehenden Kurbelwelle und lassen es ruhig ablaufen, damit die Pumpe nie Luft ansaugt.',
-    note: 'Das Handbuch des M274 nennt ein solches Blech. Die genaue Form ist hier geschätzt und folgt dem Platz unter der Kurbelwelle.',
+    note: 'Der Teilekatalog zeigt zwei solche Bleche in der Wanne. Die genaue Form ist hier geschätzt und folgt dem Platz unter der Kurbelwelle.',
     wear: [
       ['Öldruck fällt in schnellen Kurven', 'ein loses oder gebrochenes Blech.'],
       ['Klappern aus der Wanne', 'eine fehlende Schraube.'],
@@ -220,26 +259,37 @@ export const bottomEnd = {
   },
   drainplug: {
     name: 'Ölablassschraube',
-    material: 'Kunststoff mit Gummidichtung',
-    what: 'Ein Kunststoffstopfen im Boden der Ölwanne. Er hat kein normales Gewinde: Ein Teil einer Umdrehung öffnet und schließt ihn.',
+    material: 'Stahl mit Dichtring',
+    what: 'Eine Sechskantschraube tief unten in der Seite der unteren Ölwanne. Ein weicher Ring unter ihrem Kopf dichtet ab.',
     purpose:
-      'Er verschließt die tiefste Stelle der Wanne. Beim Ölwechsel läuft hier das alte Öl mit dem Schmutz heraus.',
-    note: 'Die meisten Motoren auf dieser Seite haben eine Stahlschraube mit Kupferring. Dieser Stopfen kommt nach einmaligem Gebrauch in den Müll.',
+      'Sie verschließt die tiefste Stelle der Wanne. Beim Ölwechsel läuft hier das alte Öl mit dem Schmutz heraus.',
+    note: 'Die Zeichnung im Teilekatalog zeigt eine Schraube mit Ring. Andere Mercedes-Motoren dieser Jahre haben einen Stopfen, der nach einmaligem Gebrauch in den Müll kommt.',
     wear: [
-      ['Tropft nach dem Ölwechsel', 'ein alter Stopfen wurde wieder benutzt.'],
-      ['Stopfen hält nicht', 'nicht bis zum Anschlag gedreht.'],
+      ['Tropft nach dem Ölwechsel', 'der alte Ring wurde wieder benutzt.'],
+      ['Schraube dreht durch', 'ein ausgerissenes Gewinde in der Wanne.'],
     ],
     service: [
-      'Immer einen neuen Stopfen nehmen und bis zum Anschlag drehen. Mercedes nennt dafür kein Drehmoment (StarTuned 2022).',
+      'StarTuned 2022 zeigt einen Stopfen, der jedes Mal neu sein muss und ohne Drehmoment bis zum Anschlag gedreht wird. Prüfen, was verbaut ist.',
     ],
   },
   mounts: {
+    name: 'Motorträger',
+    material: 'Glasfaserverstärkter Kunststoff',
+    what: 'Zwei dicke schwarze Halter, einer auf jeder Seite des Blocks. Jeder sitzt mit vier Schrauben fest.',
+    purpose: 'Sie tragen das Gewicht des Motors und leiten sein Drehmoment in die Gummilager darunter.',
+    note: 'Der Hersteller nennt Halter aus Kunststoff als Mittel, um Gewicht zu sparen. Kunststoff gibt auch weniger Lärm weiter als Aluminium. Im GLE steht der Motor längs über der Vorderachse.',
+    wear: [
+      ['Schlag beim Anfahren', 'eine lose Schraube oder ein Riss im Halter.'],
+      ['Motor hängt schief', 'ein gebrochener Halter nach einem Unfall.'],
+    ],
+  },
+  rubbermounts: {
     name: 'Motorlager',
-    material: 'Arme aus Aluminium, Lager aus Kunststoff und Gummi',
-    what: 'Ein Arm auf jeder Seite des Kurbelgehäuses. Jeder ruht auf einem Lager aus Gummi und Öl in einem Kunststoffgehäuse.',
+    material: 'Gummi, Öl und Aluminium',
+    what: 'Zwei runde Töpfe unter den Haltern. Innen sitzt ein Gummiblock über einer Kammer voll Öl.',
     purpose:
-      'Sie tragen das Gewicht des Motors, stützen sein Drehmoment ab und halten sein Zittern von der Karosserie fern.',
-    note: 'Der Hersteller nennt Lager aus Kunststoff als Mittel, um Gewicht zu sparen. Im GLE steht der Motor längs über der Vorderachse.',
+      'Das Gummi trägt den Motor und schluckt sein Zittern. Das Öl muss sich durch einen engen Kanal zwängen und beruhigt so große Bewegungen.',
+    note: 'Gummi allein ist entweder weich genug für den Leerlauf oder steif genug für die Straße. Mit Öl geht beides. Die Form dieser Töpfe ist geschätzt.',
     wear: [
       ['Zittern im Leerlauf', 'das Gummi hat sich gesetzt oder sein Öl verloren.'],
       ['Schlag beim Wechsel von D nach R', 'ein gerissenes Lager.'],

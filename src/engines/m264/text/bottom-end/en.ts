@@ -9,7 +9,7 @@ export const bottomEnd = {
       'It takes up the force of combustion between the cylinder head and the crankshaft, and leads coolant and oil to where they are needed.',
     note: 'The maker widens the bores slightly toward the bottom. This CONICSHAPE gives the hot piston room and cuts friction. The bores stand 90 mm apart, as on the M274 before it.',
     wear: [
-      ['Coolant under the intake manifold', 'a leaking core plug or thermostat seal.'],
+      ['Coolant under the intake manifold', 'a leaking core plug or a cracked coolant pipe.'],
       ['Oil at the joint with the gearbox', 'the rear seal of the crankshaft.'],
     ],
   },
@@ -127,7 +127,7 @@ export const bottomEnd = {
     what: 'Two shafts with off-center weights below the crankshaft. They turn at twice its speed and against each other.',
     purpose:
       'In a four-cylinder engine all pistons change direction at the same moment, which shakes the engine twice per turn. The weights push back at exactly these moments.',
-    note: 'The maker states that the 2.0 has its balance shafts in the lower crankcase, unlike the 1.5. The drive by gears from a crank web is an assumption of this model.',
+    note: 'The parts catalog lists the same set of shafts for the M264 and the M274. The drive by gears from a crank web is an assumption of this model.',
     wear: [
       ['Hum that rises with engine speed', 'worn gears or bearings.'],
       ['Strong vibration after a repair', 'shafts fitted in the wrong position.'],
@@ -145,16 +145,40 @@ export const bottomEnd = {
       ['Foamy oil', 'oil level far too high.'],
     ],
   },
+  balancercover: {
+    name: 'Balance Shaft Cover',
+    material: 'Plastic',
+    what: 'A thin trough that is clipped under the housing of the balance shafts. Small slots let the oil out.',
+    purpose:
+      'The weights turn at up to 13,000 rpm. The cover keeps them out of the oil in the pan, so they do not beat it into foam.',
+    note: 'It is a small part, but the catalog lists it by itself. Diving through oil at this speed would cost power and fuel.',
+    wear: [
+      ['Scraping noise from the pan', 'a clip has come loose.'],
+      ['Plastic pieces in the strainer', 'the cover has broken.'],
+    ],
+  },
   damper: {
     name: 'Crankshaft Pulley',
     material: 'Steel, rubber ring inside',
-    what: 'The wheel at the front end of the crankshaft. Its grooves drive the ribbed belt, and a rubber ring joins hub and rim.',
+    what: 'The heavy disc at the front end of the crankshaft. Its grooves drive the ribbed belt, and a rubber ring joins hub and rim.',
     purpose:
       'Each combustion twists the crankshaft a little. The heavy rim swings on its rubber against this twist and calms it.',
-    note: 'It also drives the alternator, the coolant pump and the compressor. Against the rest of the shaking, the maker adds swinging weights in the drivetrain.',
+    note: 'It drives only the alternator and the compressor, because the coolant pump has an electric motor. Against the rest of the shaking, the maker adds swinging weights in the drivetrain.',
     wear: [
       ['Rim wobbles or sits crooked', 'the rubber has come loose.'],
       ['Belt squeals', 'oil on the grooves or a worn belt.'],
+    ],
+  },
+  crankbolt: {
+    name: 'Crankshaft Bolt',
+    material: 'High-strength steel, wide washer',
+    what: 'The large bolt in the middle of the pulley. It goes deep into the front end of the crankshaft.',
+    purpose:
+      'It presses the pulley and the chain sprocket against the crankshaft. The friction between these faces has to carry the force of both chains and the belt.',
+    note: 'Mechanics also use its hexagon to turn the engine by hand. Turn it only in the direction in which the engine runs.',
+    wear: [
+      ['Engine runs badly after work at the front', 'the bolt was too loose and the sprocket slipped.'],
+      ['Oil behind the pulley', 'the seal behind it, not the bolt.'],
     ],
   },
   driveplate: {
@@ -163,7 +187,7 @@ export const bottomEnd = {
     what: 'A thin steel disc at the rear of the crankshaft. The torque converter of the nine-speed automatic is bolted to it.',
     purpose:
       'It passes the torque to the gearbox and bends a little when the parts are not perfectly in line. The starter turns its toothed rim.',
-    note: 'A heavy flywheel is not needed here, because the torque converter has enough mass. A ring of magnets on its front tells the speed sensor how the shaft turns.',
+    note: 'A heavy flywheel is not needed here, because the torque converter has enough mass. The magnets for the speed sensor sit in the seal cover in front of it.',
     wear: [
       ['Rattle near the gearbox at idle', 'a crack around the bolts.'],
       ['Starter screeches', 'damaged teeth on the rim.'],
@@ -171,14 +195,14 @@ export const bottomEnd = {
   },
   rearcover: {
     name: 'Rear Seal Cover',
-    material: 'Aluminum with a rubber lip',
-    what: 'A plate at the rear of the block, between crankshaft and driveplate. In its middle sits the round shaft seal.',
+    material: 'Plastic, rubber lip, ring of magnets',
+    what: 'A black cover at the rear of the block. It holds the round shaft seal, and a ring of magnets turns with the crankshaft in front of it.',
     purpose:
-      'The lip of the seal slides on the turning shaft and keeps the oil in the engine, while the dust of the gearbox stays outside.',
-    note: 'The gearbox has to come off to reach it. Anyone who works there anyway looks at this seal at the same time.',
+      'The lip of the seal keeps the oil in the engine. The magnets show the speed sensor how the shaft turns and where cylinder 1 stands.',
+    note: 'The parts catalog shows cover, seal and ring as one piece. The gearbox has to come off to reach it.',
     wear: [
       ['Oil drips between engine and gearbox', 'a worn sealing lip.'],
-      ['New seal leaks again', 'a groove worn into the shaft.'],
+      ['Engine dies and the speed signal is missing', 'a damaged ring of magnets.'],
     ],
   },
   jets: {
@@ -194,16 +218,29 @@ export const bottomEnd = {
     ],
   },
   oilpan: {
-    name: 'Oil Pan',
+    name: 'Upper Oil Pan',
     material: 'Die-cast aluminum with ribs',
-    what: 'The tub under the engine. It is shallow at the front, below the balance shafts, and deep at the rear.',
-    purpose: 'It stores the oil and cools it in the wind below the car. The ribs make it stiff, so that it hums less.',
-    note: 'The deep end is at the rear, as the M274 manual shows. The level sensor sits there, and the driver reads the level on the display.',
+    what: 'The large frame under the crankcase. It is shallow at the front, below the balance shafts, and open at the bottom of the deep rear.',
+    purpose:
+      'It holds the oil, stiffens the bottom of the engine and is also bolted to the gearbox. The ribs keep the walls from humming.',
+    note: 'The pan of the 264.920 has two pieces. The upper one can stay in place for most jobs, because the lower one comes off alone.',
     wear: [
-      ['Oil film on the underside', 'a leaking sealant bead or drain plug.'],
-      ['Dent and noise after hitting a curb', 'the oil intake may be blocked.'],
+      ['Oil film around the crankcase', 'a leaking sealant bead.'],
+      ['Dull hum at a certain speed', 'loose bolts at the gearbox.'],
     ],
     service: ['Three panels under the car come off before the pan can be reached (StarTuned 2022).'],
+  },
+  lowerpan: {
+    name: 'Lower Oil Pan',
+    material: 'Die-cast aluminum',
+    what: 'A shallow dish that closes the deep end from below. The strainer of the oil pump hangs right above its floor.',
+    purpose:
+      'Here the oil gathers, and dirt and metal dust settle. The wind under the car also cools the oil through this thin floor.',
+    note: 'Mercedes sells this piece by itself, as part 264 010 44 02 for the 2020 to 2023 GLE 350. Without it, the strainer and the baffle can be seen from below.',
+    wear: [
+      ['Oil drips from the lowest point', 'a bent flange or a leaking drain plug.'],
+      ['Dent and noise after hitting a curb', 'the floor presses on the strainer.'],
+    ],
   },
   baffle: {
     name: 'Oil Baffle',
@@ -211,7 +248,7 @@ export const bottomEnd = {
     what: 'Thin plates with slots between crankshaft and oil pan. One lies over the deep end, two narrow ones beside the balance shafts.',
     purpose:
       'They scrape the oil off the turning crankshaft and let it run down calmly, so that the pump never draws in air.',
-    note: 'The M274 manual lists such a plate. Its exact shape here is an estimate that follows the space below the crankshaft.',
+    note: 'The parts catalog shows two such plates in the pan. Their exact shape here is an estimate that follows the space below the crankshaft.',
     wear: [
       ['Oil pressure drops in fast corners', 'a loose or broken plate.'],
       ['Rattle from the pan', 'a missing bolt.'],
@@ -219,24 +256,37 @@ export const bottomEnd = {
   },
   drainplug: {
     name: 'Oil Drain Plug',
-    material: 'Plastic with a rubber seal',
-    what: 'A plastic plug in the bottom of the oil pan. It has no normal thread: a part of a turn opens and closes it.',
+    material: 'Steel with a sealing ring',
+    what: 'A screw with a hexagon, low in the side of the lower oil pan. A soft ring under its head seals it.',
     purpose:
       'It closes the lowest point of the pan. At an oil change the old oil runs out here with the dirt it carries.',
-    note: 'Most engines on this page use a steel screw and a copper washer. This plug is thrown away after one use.',
+    note: 'The drawing in the parts catalog shows a screw with a ring. Other Mercedes engines of these years use a plug that is thrown away after one use.',
     wear: [
-      ['Drips after an oil change', 'an old plug was used again.'],
-      ['Plug does not hold', 'not turned as far as the stop.'],
+      ['Drips after an oil change', 'the old ring was used again.'],
+      ['Plug turns without holding', 'a stripped thread in the pan.'],
     ],
-    service: ['Always fit a new plug and turn it until it stops. Mercedes gives no torque for it (StarTuned 2022).'],
+    service: [
+      'StarTuned 2022 shows a plug that must be new every time and is turned to its stop, without a torque. Check which one is fitted.',
+    ],
   },
   mounts: {
+    name: 'Engine Mount Brackets',
+    material: 'Plastic with glass fiber',
+    what: 'Two thick black brackets, one on each side of the block. Four bolts hold each of them.',
+    purpose: 'They carry the weight of the engine and lead its torque into the rubber mounts below.',
+    note: 'The maker names brackets of plastic as a way to save weight. Plastic also passes on less noise than aluminum. In the GLE, the engine stands lengthwise above the front axle.',
+    wear: [
+      ['Clunk when pulling away', 'a loose bolt or a crack in the bracket.'],
+      ['Engine hangs to one side', 'a broken bracket after an accident.'],
+    ],
+  },
+  rubbermounts: {
     name: 'Engine Mounts',
-    material: 'Aluminum arms, plastic and rubber mounts',
-    what: 'One arm on each side of the crankcase. Each rests on a mount made of rubber and oil in a plastic housing.',
+    material: 'Rubber, oil and aluminum',
+    what: 'Two round pots under the brackets. Inside is a block of rubber above a chamber filled with oil.',
     purpose:
-      'They carry the weight of the engine, hold it against its own torque and keep its shaking away from the body.',
-    note: 'The maker names mounts of plastic as a way to save weight. In the GLE, the engine stands lengthwise above the front axle.',
+      'The rubber carries the engine and takes up its shaking. The oil has to squeeze through a narrow duct, which calms large movements.',
+    note: 'Rubber alone is either soft enough for idle or stiff enough for the road. The oil gives both. The shape of these pots is an estimate.',
     wear: [
       ['Shaking at idle', 'the rubber has settled or lost its oil.'],
       ['Thump when shifting from D to R', 'a torn mount.'],

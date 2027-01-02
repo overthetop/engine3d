@@ -3,7 +3,7 @@ import type { Part } from '../../../modeling/part';
 import { dims, FINGER } from '../dims';
 import type { M264Moving } from '../moving';
 import { SPRING } from '../pose';
-import { fromValve, rowOf, type Side, SIDES, valveFrame } from '../shapes';
+import { fromValve, rowOf, type Side, SIDES, valveFrame, box } from '../shapes';
 
 /** End of the stem: the round end of the finger rests on it. */
 const TIP = FINGER.pivot[1] - FINGER.tipR;
@@ -50,11 +50,11 @@ export function valveseats(p: Part): void {
 export function stemseals(p: Part): void {
   for (const side of SIDES) {
     const y = SPRING.y + 0.01;
-    p.add('satin', onEach(side, () => Kit.lathe([[0.05, y], [0.088, y], [0.088, y + 0.008], [0.058, y + 0.012], [0.056, y + 0.07], [0.05, y + 0.07], [0.05, y]], 11))); // prettier-ignore
-    p.add('red', onEach(side, () => Kit.lathe([[0.031, y + 0.06], [0.056, y + 0.07], [0.05, y + 0.1], [0.04, y + 0.125], [0.031, y + 0.125], [0.031, y + 0.06]], 11))); // prettier-ignore
+    p.add('satin', onEach(side, () => Kit.lathe([[0.05, y], [0.088, y], [0.088, y + 0.008], [0.058, y + 0.012], [0.056, y + 0.07], [0.05, y + 0.07], [0.05, y]], 8))); // prettier-ignore
+    p.add('red', onEach(side, () => Kit.lathe([[0.031, y + 0.06], [0.056, y + 0.07], [0.05, y + 0.1], [0.04, y + 0.125], [0.031, y + 0.125], [0.031, y + 0.06]], 8))); // prettier-ignore
     p.add(
       'steel',
-      onEach(side, () => Kit.at(Kit.torus(0.046, 0.005, 'y', 11, 4), 0, y + 0.112, 0)),
+      onEach(side, () => Kit.at(Kit.torus(0.046, 0.005, 'y', 8, 4), 0, y + 0.112, 0)),
     );
     mark(p, side, y + 0.08);
   }
@@ -69,8 +69,8 @@ export function springs(p: Part, moving: M264Moving): void {
 export function lifters(p: Part): void {
   const [u, v] = FINGER.pivot;
   for (const side of SIDES) {
-    p.add('satin', onEach(side, () => Kit.at(Kit.lathe([[0, v - 0.44], [0.058, v - 0.44], [0.062, v - 0.43], [0.062, v - 0.13], [0.05, v - 0.12], [0, v - 0.12]], 12), u, 0, 0))); // prettier-ignore
-    p.add('steel', onEach(side, () => Kit.at(Kit.lathe([[0, v - 0.12], [0.03, v - 0.12], [0.03, v - 0.05], [0.04, v - 0.02], [0.034, v + 0.012], [0, v + 0.024]], 12), u, 0, 0))); // prettier-ignore
+    p.add('satin', onEach(side, () => Kit.at(Kit.lathe([[0, v - 0.44], [0.058, v - 0.44], [0.062, v - 0.43], [0.062, v - 0.13], [0.05, v - 0.12], [0, v - 0.12]], 8), u, 0, 0))); // prettier-ignore
+    p.add('steel', onEach(side, () => Kit.at(Kit.lathe([[0, v - 0.12], [0.03, v - 0.12], [0.03, v - 0.05], [0.04, v - 0.02], [0.034, v + 0.012], [0, v + 0.024]], 8), u, 0, 0))); // prettier-ignore
     const [x, y] = fromValve(side, [u, v - 0.3]);
     for (const z of dims.bores) p.anchors.push([x, y, z + rowOf(side).z]);
   }
@@ -96,9 +96,9 @@ function finger() {
   const side = Kit.poly([[0.055, 0.0], [0.045, 0.055], [-0.05, 0.06], [-0.12, 0.045], [axle[0], 0.062], [-0.28, 0.045], [-tip - 0.045, 0.02], [-tip - 0.05, -0.01], [-tip, -tipR + 0.012], [-0.28, -0.05], [axle[0], -0.045], [-0.06, -0.04], [0.02, -0.03]]); // prettier-ignore
   return [
     ...[-0.044, 0.044].map((z) => Kit.at(Kit.ext(side, 0.014, { bevel: 0 }), 0, 0, z)),
-    Kit.at(Kit.box(0.09, 0.03, 0.084, 0.006), 0, 0.045, 0),
+    Kit.at(box(0.09, 0.03, 0.084, 0.006), 0, 0.045, 0),
     Kit.at(Kit.cyl(tipR, 0.08, 'z', 10), -tip, 0, 0),
-    Kit.at(Kit.box(0.05, 0.02, 0.084, 0.004), -0.085, 0.0, 0),
+    Kit.at(box(0.046, 0.02, 0.084, 0.004), -0.085, 0.0, 0),
   ];
 }
 

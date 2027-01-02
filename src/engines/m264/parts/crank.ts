@@ -25,7 +25,7 @@ export function crank(p: Part, moving: M264Moving): void {
       dark.push(Kit.at(Kit.cyl(0.018, 0.008, 'x', 8, 0), x - Math.sin(side) * 0.237, y + Math.cos(side) * 0.237, z + s * 0.05, 0, 0, side + Math.PI / 2)); // prettier-ignore
       if (!heavy) continue;
       const under = angle + Math.PI + s * 0.45;
-      dark.push(Kit.at(Kit.cyl(0.05, 0.008, 'x', 12, 0), -Math.sin(under) * 0.688, Math.cos(under) * 0.688, z + s * 0.225, 0, 0, under + Math.PI / 2)); // prettier-ignore
+      dark.push(Kit.at(Kit.cyl(0.05, 0.008, 'x', 8, 0), -Math.sin(under) * 0.688, Math.cos(under) * 0.688, z + s * 0.225, 0, 0, under + Math.PI / 2)); // prettier-ignore
     }
     steel.push(Kit.at(Kit.cyl(0.239, 0.28, 'z', 24), x, y, z));
   });
@@ -37,7 +37,7 @@ export function crank(p: Part, moving: M264Moving): void {
   // Toothed snout for the sprockets and the pulley, and the flange for the flywheel
   steel.push(Kit.at(Kit.cyl(0.15, 0.8, 'z', 24), 0, 0, 2.28), Kit.at(Kit.cyl(0.22, 0.09, 'z', 24), 0, 0, 1.98));
   steel.push(Kit.at(Kit.cyl(0.33, 0.2, 'z', 32), 0, 0, -2.035));
-  for (const [x, y] of Kit.circle(8, 0.23)) dark.push(Kit.at(Kit.cyl(0.03, 0.004, 'z', 10, 0), x, y, -2.136));
+  for (const [x, y] of Kit.circle(8, 0.23)) dark.push(Kit.at(Kit.cyl(0.03, 0.004, 'z', 8, 0), x, y, -2.136));
   p.mesh('forged', forged, spin);
   p.mesh('steel', steel, spin);
   p.mesh('dark', dark, spin);

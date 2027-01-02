@@ -41,7 +41,7 @@ const text: M264Text = {
     hint: 'Pull the Explode slider, then select any part to see what it does and how it wears.',
   },
   repairNote:
-    'Facts under “Repair” come from Mercedes-Benz’s workshop magazine StarTuned, service bulletins and a recall filed with the US road safety agency NHTSA. Where the M274 is named, they come from the manual of this direct predecessor and must be checked for the M264. The removal order follows this model. Torques, oil quantity and clearances are left out unless an official source gives them. Work only with the repair instructions in XENTRY.',
+    'Facts under “Repair” come from Mercedes-Benz’s workshop magazine StarTuned, service bulletins and a recall filed with the US road safety agency NHTSA. Part numbers and many shapes come from the drawings of the Mercedes parts catalog and from photos of a real engine. Where the M274 is named, they come from the manual of this direct predecessor and must be checked for the M264. The removal order follows this model. Torques, oil quantity and clearances are left out unless an official source gives them. Work only with the repair instructions in XENTRY.',
   parts: { ...bottomEnd, ...oilTiming, ...topEnd, ...fuelAir, ...exhaust, ...ancillaries },
   wiring,
 };

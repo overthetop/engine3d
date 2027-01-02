@@ -4,7 +4,7 @@ export const ancillaries = {
   separator: {
     name: 'Oil Separator',
     material: 'Plastic with a maze inside',
-    what: 'A flat black box at the front of the block, below the intake manifold. A valve sits on its face.',
+    what: 'A flat black box that closes a large opening in the side of the block, below the intake manifold. A valve sits on its face.',
     purpose:
       'Some gas always blows past the pistons. The maze catches the oil mist in it, and the oil runs back to the pan.',
     note: 'The M274 manual names the same place, at the front left of the block. At part load the gas goes to the manifold through the valve.',
@@ -16,10 +16,10 @@ export const ancillaries = {
   breather: {
     name: 'Vent Hoses',
     material: 'Rubber and plastic',
-    what: 'Two hoses for the gas of the crankcase. One leads from the separator to the intake manifold, one from the cover to the air pipe.',
+    what: 'Three hoses for the gas of the crankcase: to the intake manifold, to the oil filler neck, and from the cover to the air pipe.',
     purpose:
       'At part load the vacuum in the manifold draws the gas in. Under boost it takes the other way, to the pipe before the compressor.',
-    note: 'A heater in the longer hose stops water from freezing in winter. A frozen hose would press the oil out of the seals.',
+    note: 'A heater in the front hose stops water from freezing in winter. A frozen hose would press the oil out of the seals.',
     wear: [
       ['Oil leaks in several places', 'a blocked hose.'],
       ['Rough idle', 'a hose has slipped off.'],
@@ -41,46 +41,58 @@ export const ancillaries = {
     ],
   },
   coolantpump: {
-    name: 'Coolant Pump',
-    material: 'Aluminum cover with a bearing',
-    what: 'The pump at the front on the exhaust side. Its plate closes a pocket in the timing cover.',
+    name: 'Electric Coolant Pump',
+    material: 'Aluminum housing, 12-volt motor',
+    what: 'A round pump low at the front of the exhaust side. An electric motor turns its wheel, so no belt leads to it.',
     purpose:
-      'It keeps the coolant moving from the block through the head to the radiator and back. The ribbed belt drives it.',
-    note: 'A belt drive is simple and always runs with the engine. Some rivals use an electric pump or one that can be switched off.',
+      'It moves the coolant from the block through the head to the radiator and back. The computer sets its speed as needed.',
+    note: 'On a cold start it can stand still, so the engine warms up sooner. After a fast drive it goes on running and cools the turbocharger.',
     wear: [
-      ['Coolant at the front', 'a worn shaft seal.'],
-      ['Grinding noise', 'the bearing is worn.'],
+      ['Yellow or red coolant warning', 'the pump has failed or its plug is corroded.'],
+      ['Engine overheats, but the belt is fine', 'this pump has its own motor, so test its supply.'],
     ],
+    service: ['The Mercedes catalog lists part 264 200 03 01 for the 264.920. It replaces 264 200 01 00.'],
   },
-  pumpwheel: {
-    name: 'Coolant Pump Wheel',
-    material: 'Steel shaft, plastic wheel',
-    what: 'The turning piece of the coolant pump: pulley, shaft and a wheel with curved vanes.',
-    purpose:
-      'The vanes throw the coolant outward and so make the flow. The pump turns about twice as fast as the crankshaft.',
-    note: 'The wheel turns hidden in the cover. If a vane breaks, the pump looks intact from outside, but the engine gets hot.',
+  pumpbracket: {
+    name: 'Coolant Pump Bracket',
+    material: 'Die-cast aluminum',
+    what: 'An arm with ribs on the front corner of the block. The coolant pump hangs on it.',
+    purpose: 'It holds the pump and the thermostat housing at the right place and keeps their hoses free of strain.',
+    note: 'Rubber bushings at the bolts keep the hum of the electric motor out of the block. The catalog lists the arm as 264 203 17 00.',
     wear: [
-      ['Engine overheats at idle', 'broken vanes.'],
-      ['Pulley wobbles', 'a worn bearing.'],
+      ['Humming at idle', 'a worn bushing.'],
+      ['Coolant at a hose neck', 'a bent bracket pulls on the hose.'],
     ],
   },
   thermostat: {
-    name: 'Thermostat',
-    material: 'Plastic housing, wax element with heater',
-    what: 'A housing on the intake side of the block, with a thick neck for the hose to the radiator.',
+    name: 'Thermostat Module',
+    material: 'Plastic housing with an electric drive',
+    what: 'A black housing with many necks in front of the coolant pump. All large coolant hoses start here.',
     purpose:
       'It keeps the way to the radiator closed until the engine is warm. Then it opens and holds the temperature steady.',
-    note: 'On the M274 a heater lets the computer choose between about 98 and 108 °C. Warmer oil is thinner, which saves fuel at low load.',
+    note: 'On the M274 the computer chooses between about 98 and 108 °C. Warmer oil is thinner, which saves fuel at low load. How this drive works inside is an assumption.',
     wear: [
       ['Engine never gets warm', 'the thermostat stays open.'],
       ['Engine overheats', 'it stays closed.'],
     ],
   },
+  coolanthoses: {
+    name: 'Front Coolant Hoses',
+    material: 'Rubber with a fabric layer',
+    what: 'Two thick molded hoses that cross the front of the engine, from the thermostat to the intake side.',
+    purpose: 'One brings hot coolant from the cylinder head, the other supplies the pipes to the heater.',
+    note: 'They cross because the pump sits on the exhaust side and the outlet of the head on the intake side. Molded bends keep them from kinking.',
+    wear: [
+      ['Falling coolant level', 'a soft or cracked hose end.'],
+      ['Hose stays flat after cooling down', 'the cap of the coolant tank is blocked.'],
+    ],
+  },
   coolantpipes: {
     name: 'Coolant Pipes',
-    material: 'Plastic and rubber',
-    what: 'Pipes along the intake side. They join the thermostat, the coolant pump, the oil cooler and the heater of the car.',
-    purpose: 'They lead the coolant around the engine on short ways. Plastic pipes are light and do not rust.',
+    material: 'Plastic',
+    what: 'Two long pipes below the intake manifold. They lead along the block to the heater at the rear.',
+    purpose:
+      'They bring hot coolant to the heater of the car and take it back. Plastic pipes are light and do not rust.',
     note: 'Heat makes plastic brittle over the years. The ways of these pipes are an estimate that joins the parts sensibly.',
     wear: [
       ['Coolant under the manifold', 'a brittle pipe or an old seal.'],
@@ -94,9 +106,8 @@ export const ancillaries = {
     name: 'Ribbed Belt',
     material: 'Rubber with cords',
     what: 'A long flat belt at the front with ribs along its inner side.',
-    purpose:
-      'It drives the compressor of the air conditioning, the alternator and the coolant pump from the crankshaft.',
-    note: 'The belt bends both ways: its back runs on two smooth rollers. If it breaks, both charging and cooling stop.',
+    purpose: 'It drives the compressor of the air conditioning and the alternator from the crankshaft.',
+    note: 'The belt bends both ways: its back runs on two smooth rollers. If it breaks, the battery is no longer charged, but the electric coolant pump goes on for a while.',
     wear: [
       ['Squealing when starting', 'a worn belt or a weak tensioner.'],
       ['Cracks across the ribs', 'an old belt.'],
@@ -105,10 +116,10 @@ export const ancillaries = {
   tensioner: {
     name: 'Belt Tensioner',
     material: 'Aluminum arm, spring, plastic roller',
-    what: 'A roller on a sprung arm. It presses on the smooth back of the ribbed belt.',
+    what: 'A roller on a sprung arm, between the alternator and the guide pulley. It presses on the smooth back of the belt.',
     purpose:
       'It keeps the belt tight while the belt gets longer and the load changes. Friction inside stops the arm from swinging.',
-    note: 'It sits behind the crankshaft pulley, where the belt is loose. To change the belt, the arm is pushed back with a wrench.',
+    note: 'It sits where the belt is loose, after the alternator. Versions with a 48-volt starter generator need two such rollers, because there the belt also pulls the engine.',
     wear: [
       ['Belt flutters', 'the spring or its damper is tired.'],
       ['Chirping', 'a dry bearing in the roller.'],
@@ -117,12 +128,23 @@ export const ancillaries = {
   guidepulley: {
     name: 'Guide Pulley',
     material: 'Plastic on a ball bearing',
-    what: 'A smooth roller between alternator and coolant pump. The back of the belt runs on it.',
-    purpose: 'It bends the belt so that it wraps further around the alternator and the pump. This prevents slipping.',
+    what: 'A smooth roller close to the crankshaft pulley. The back of the belt runs on it.',
+    purpose: 'It bends the belt so that it wraps further around the crankshaft pulley. This prevents slipping.',
     note: 'The M274 manual lists one such pulley in its belt drive. It has no spring and never changes its place.',
     wear: [
       ['Whirring from the front', 'a worn bearing.'],
       ['Belt runs to the side', 'the roller is tilted.'],
+    ],
+  },
+  accessorybracket: {
+    name: 'Accessory Bracket',
+    material: 'Die-cast aluminum',
+    what: 'A plate with ribs on the front corner of the intake side. Alternator, compressor and both rollers are bolted to it.',
+    purpose: 'It holds all belt-driven parts in exactly one plane and leads the pull of the belt into the block.',
+    note: 'One casting instead of several small brackets keeps the tolerances low. The belt then runs quietly. The shape follows photos of a real engine.',
+    wear: [
+      ['Belt wears on one edge', 'a loose or bent bracket.'],
+      ['Rumble under electrical load', 'a loose bolt of the alternator.'],
     ],
   },
   alternator: {

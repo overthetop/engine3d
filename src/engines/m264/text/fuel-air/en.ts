@@ -76,7 +76,7 @@ export const fuelAir = {
     what: 'A small pump at the rear of the head. A cam on the intake camshaft drives it with four strokes per turn.',
     purpose:
       'It raises the fuel from a few bar to up to 200 bar. A valve at its inlet decides how much it takes in at each stroke.',
-    note: 'The M274 manual shows it in the same place. The plunger is greased only by gasoline, so it must never run dry.',
+    note: 'The M274 manual shows it in the same place. On the M264 a cast dome covers it. The plunger is greased only by gasoline, so it must never run dry.',
     wear: [
       ['Loss of power at high load', 'the pump no longer reaches its pressure.'],
       ['Loud ticking at the rear', 'worn plunger or roller.'],
@@ -94,23 +94,46 @@ export const fuelAir = {
     ],
     service: ['It may be used again after removal (M274 manual).'],
   },
+  fuelline: {
+    name: 'Fuel Feed Line',
+    material: 'Steel pipe with a quick coupling',
+    what: 'A thin steel pipe along the intake side of the head. Four clips hold it, and a small sensor sits in a block near its front.',
+    purpose: 'It brings fuel from the tank to the high-pressure pump at the rear, with a pressure of a few bar.',
+    note: 'The coupling at the front opens with a tool and no wrench. Release the pressure first, or fuel sprays out.',
+    wear: [
+      ['Smell of gasoline on the intake side', 'a hard seal in the coupling.'],
+      ['Jerking in hot weather', 'fuel boils in the line because its pressure is too low.'],
+    ],
+  },
+  pumpshield: {
+    name: 'Pump Cover',
+    material: 'Cast aluminum',
+    what: 'A rounded dome over the high-pressure pump at the rear of the engine. Three bolts hold it.',
+    purpose:
+      'It dampens the ticking of the pump. In a crash it keeps the wall of the engine bay from tearing off a fuel line.',
+    note: 'Few engines on this page cover their pump with metal. The catalog lists this dome as part 264 092 04 00.',
+    wear: [
+      ['Loud ticking after a repair', 'the dome was left off.'],
+      ['Rattle at the rear', 'a loose bolt.'],
+    ],
+  },
   vacuumpump: {
     name: 'Vacuum Pump',
     material: 'Aluminum housing, one vane',
-    what: 'A flat round pump at the rear end of the exhaust camshaft. A pipe leads from it to the brake booster.',
+    what: 'A flat pump with a wide lid at the rear end of the exhaust camshaft. A hose leads from it to the brake booster.',
     purpose: 'It sucks air out of the brake booster. The driver then needs only a light foot to brake.',
     note: 'A turbo engine has too little vacuum in its intake under boost. This pump makes it all the time, also at full throttle.',
     wear: [
-      ['Hard brake pedal', 'the pump or its pipe leaks.'],
+      ['Hard brake pedal', 'the pump or its hose leaks.'],
       ['Oil at the rear of the head', 'the seal of the pump.'],
     ],
   },
   manifold: {
     name: 'Intake Manifold',
     material: 'Two plastic shells, welded',
-    what: 'A black box on the intake side. Four very short pipes lead from it to the head.',
+    what: 'A black box beside the head on the intake side. Four short pipes rise over the edge of the head and turn down into it.',
     purpose:
-      'It spreads the compressed air evenly over the four cylinders. Two shells keep the noise of the air inside.',
+      'It spreads the compressed air evenly over the four cylinders. Ribs all around keep the thin shells stiff under boost.',
     note: 'The maker stresses the short way from compressor to valve. Less air has to be squeezed, so the engine answers faster to the pedal.',
     wear: [
       ['Whistling and rough idle', 'a crack or a leaking seal.'],

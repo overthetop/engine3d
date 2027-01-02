@@ -40,10 +40,10 @@ export const exhaust = {
   compressorhousing: {
     name: 'Verdichtergehäuse',
     material: 'Aluminiumguss',
-    what: 'Die kalte Seite des Turboladers vorn. Die Luft tritt in der Mitte ein und geht unten durch den Auslass hinaus.',
+    what: 'Die kalte Seite des Turboladers vorn. Die Luft tritt in der Mitte ein und verlässt ihn durch ein weites Rohr, das nach unten zeigt.',
     purpose:
       'Das Verdichterrad schleudert die Luft nach außen. Der weiter werdende Kanal bremst sie und macht aus Geschwindigkeit Druck.',
-    note: 'Das kurze schwarze Stück am Auslass dämpft das Pfeifen. Das Handbuch des M274 beschreibt einen Dämpfer an dieser Stelle.',
+    note: 'Es ist größer als die Turbine daneben. Eine angegossene Platte oben trägt den Motor des Wastegates, weit weg von der heißen Seite.',
     wear: [
       ['Pfeifen unter Last', 'ein Leck am Auslass.'],
       ['Öl im Auslass', 'die Wellendichtung oder der Ölabscheider.'],
@@ -64,7 +64,7 @@ export const exhaust = {
   wastegate: {
     name: 'Wastegate-Steller',
     material: 'Elektromotor mit Zahnrädern',
-    what: 'Ein kleiner Elektromotor über dem Verdichter. Eine Stange führt von ihm zu einer Klappe an der Turbine.',
+    what: 'Ein kleiner Elektromotor oben auf dem Verdichtergehäuse. Eine Stange führt von ihm zu einer Klappe an der Turbine.',
     purpose:
       'Er öffnet die Klappe und leitet Gas an der Turbine vorbei, sobald der Ladedruck reicht. So wird der Druck nie zu hoch.',
     note: 'Der Hersteller nennt den elektrischen Antrieb. Er kann die Klappe auch im Leerlauf öffnen, wo eine Unterdruckdose keine Kraft hätte.',
@@ -125,6 +125,18 @@ export const exhaust = {
       ['Kohle in den Lagern', 'ein verstopftes Rohr.'],
     ],
   },
+  turbobracket: {
+    name: 'Halter des Turboladers',
+    material: 'Geschmiedeter Stahl',
+    what: 'Ein kräftiger Arm vom Lagergehäuse des Turboladers zur Seite des Blocks.',
+    purpose:
+      'Er trägt das Gewicht des Turboladers. Ohne ihn würde jede Unebenheit der Straße am glühenden Abgaskrümmer zerren.',
+    note: 'Das Schraubenloch am Turbolader hat etwas Spiel, weil sich heiße Teile ausdehnen. Dort zuletzt festziehen, wenn nichts mehr unter Spannung steht.',
+    wear: [
+      ['Riss im Abgaskrümmer', 'der Halter ist lose oder fehlt.'],
+      ['Klappern auf schlechter Straße', 'eine fehlende Schraube.'],
+    ],
+  },
   hotpipe: {
     name: 'Heißer Ladeluftschlauch',
     material: 'Gummi mit Gewebeeinlage',
@@ -140,10 +152,10 @@ export const exhaust = {
   chargecooler: {
     name: 'Ladeluftkühler',
     material: 'Aluminiumrohre und Lamellen, Kunststoffkästen',
-    what: 'Ein Kühler vor dem Motor. Auf einer Seite tritt heiße Luft ein, auf der anderen verlässt sie ihn kühl.',
+    what: 'Ein breiter, niedriger Kühler vor dem Motor. Heiße Luft tritt auf einer Seite ein und verlässt ihn kühl auf der anderen.',
     purpose:
       'Der Fahrtwind nimmt der verdichteten Luft Wärme ab. Kühle Luft ist dichter und senkt die Gefahr des Klopfens.',
-    note: 'Der Hersteller zeigt dazu keine freie Zeichnung. Im Auto steht der Kühler weiter vorn. Hier steht er nah, damit beide Rohre zu sehen sind.',
+    note: 'Der Hersteller veröffentlicht keine Zeichnung davon. Im Auto sitzt er weiter vorn hinter der Stoßstange. Hier steht er nah, damit beide Rohre zu sehen sind.',
     wear: [
       ['Schwacher Durchzug', 'ein Loch von einem Stein oder ein gerissener Kasten.'],
       ['Öl im Inneren', 'ein Film ist normal, eine Pfütze nicht.'],
@@ -151,14 +163,14 @@ export const exhaust = {
   },
   coldpipe: {
     name: 'Kaltes Ladeluftrohr',
-    material: 'Kunststoff',
+    material: 'Aluminium mit Gummischläuchen',
     what: 'Das Rohr vom Ladeluftkühler hinauf zur Drosselklappe. Ein Sitz darauf hält den Ladedrucksensor.',
     purpose:
       'Es führt die gekühlte Luft zum Saugrohr. Hier misst das Steuergerät, wie viel Druck der Turbolader wirklich liefert.',
     note: 'Dieser Ort zählt für die Regelung des Wastegates. Hinter der Drosselklappe würde der Druck auch vom Winkel der Klappe abhängen.',
     wear: [
       ['Pfeifen bei Ladedruck', 'eine lose Schelle an der Drosselklappe.'],
-      ['Fehlercode zum Ladedruck', 'ein Riss im Rohr.'],
+      ['Fehlercode zum Ladedruck', 'ein Riss in einem Schlauch.'],
     ],
   },
   catalyst: {
@@ -174,14 +186,38 @@ export const exhaust = {
     ],
   },
   heatshield: {
-    name: 'Hitzeschild',
+    name: 'Hitzeschild des Krümmers',
     material: 'Geprägtes Aluminiumblech',
-    what: 'Ein gebogenes Blech über dem Abgaskrümmer, gehalten von drei Schrauben. Sicken machen es steif.',
-    purpose: 'Es wirft die Hitze zurück und schützt Spulen, Kabel und Schläuche über dem glühenden Krümmer.',
+    what: 'Ein gebogenes Blech über dem Abgaskrümmer, von zwei Schrauben gehalten. Seine Sicken machen es steif.',
+    purpose: 'Es wirft die Hitze zurück und schützt Spulen und Kabel über dem glühenden Krümmer.',
     note: 'Turbomotoren erzeugen mehr Hitze auf engem Raum. Der Luftspalt zwischen Blech und Krümmer wirkt besser als dickes Material.',
     wear: [
       ['Summen bei einer bestimmten Drehzahl', 'eine lose Schraube oder ein Riss.'],
       ['Geschmolzene Kabel', 'das Schild fehlt.'],
+    ],
+  },
+  turboshield: {
+    name: 'Hitzeschild der Turbine',
+    material: 'Geprägtes Aluminiumblech',
+    what: 'Ein zweites Blech, über die Turbine gebogen und außen weit heruntergezogen.',
+    purpose:
+      'Die Turbine ist das heißeste Teil im Motorraum. Das Blech schützt die Kotflügelseite und die Schläuche und Kabel, die dort vorbeilaufen.',
+    note: 'Mit zwei Blechen statt einem großen kommt die Werkstatt an den Krümmer, ohne den Turbolader anzufassen.',
+    wear: [
+      ['Brandgeruch nach schneller Fahrt', 'ein Schlauch berührt die Turbine, weil das Blech verbogen ist.'],
+      ['Blechernes Rasseln bei Kälte', 'ein Riss an einem Schraubenloch.'],
+    ],
+  },
+  sensorshield: {
+    name: 'Schutzblech des Drehzahlsensors',
+    material: 'Aluminiumblech und Stahlplatte',
+    what: 'Ein kleines gewölbtes Blech unten hinten auf der Auslassseite. Es deckt den Drehzahlsensor der Kurbelwelle ab.',
+    purpose:
+      'Direkt daneben glüht der Katalysator. Das Blech wirft die Hitze zurück, damit Stecker und Kabel des Sensors nicht schmelzen.',
+    note: 'Es muss ab, bevor der Sensor gewechselt werden kann. Wer es weglässt, wechselt den Sensor bald noch einmal.',
+    wear: [
+      ['Motor geht heiß aus und startet kalt wieder', 'fehlendes Blech und ein überhitzter Sensor.'],
+      ['Summen bei einer bestimmten Drehzahl', 'eine lose Mutter.'],
     ],
   },
 } satisfies Partial<M264Text['parts']>;

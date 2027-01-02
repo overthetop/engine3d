@@ -4,6 +4,7 @@ import type { Part } from '../../../modeling/part';
 import type { Vec2 } from '../../../types';
 import { dims } from '../dims';
 import type { M264Moving } from '../moving';
+import { boltAt, box } from '../shapes';
 
 /** Forged rods with caps broken off on purpose, and a bushing in the small end. Their origin is the crankpin. */
 export function rods(p: Part, moving: M264Moving): void {
@@ -28,10 +29,10 @@ export function rods(p: Part, moving: M264Moving): void {
     Kit.ext(Kit.poly(rail(-1).reverse()), 0.17, { bevel: 0.012 }),
   ];
   const bolts = [-1, 1].flatMap((s) => [
-    ...Kit.boltAt(0.045, 0.07, s * 0.298, -0.14, 0, Math.PI),
-    Kit.at(Kit.cyl(0.034, 0.05, 'y', 10), s * 0.298, 0.14, 0),
+    ...boltAt(0.045, 0.07, s * 0.298, -0.14, 0, Math.PI),
+    Kit.at(Kit.cyl(0.034, 0.05, 'y', 8), s * 0.298, 0.14, 0),
     // Where the cap was cracked off the rod
-    Kit.at(Kit.box(0.09, 0.005, 0.254, 0), s * 0.301, 0, 0),
+    Kit.at(box(0.09, 0.005, 0.254, 0), s * 0.301, 0, 0),
   ]);
   const bushing = Kit.at(Kit.ring(0.1155, 0.124, 0.2, 'z', 16, 0), 0, L, 0);
   moving.rods = p.instanced({ forged: body, bolt: bolts, bronze: [bushing] }, dims.bores.length);
@@ -45,7 +46,7 @@ export function rodbearings(p: Part, moving: M264Moving): void {
   shell.absarc(0, 0, 0.2405, Math.PI - 0.02, 0.02, true);
   const half = (turn: number) => Kit.at(Kit.ext(shell, 0.235, { bevel: 0, curve: 11 }), 0, 0, 0, 0, 0, turn);
   // A lug on each shell falls into a notch of the rod
-  const lugs = [1, -1].map((s) => Kit.at(Kit.box(0.01, 0.03, 0.05, 0.002), s * 0.254, s * 0.025, 0.06));
+  const lugs = [1, -1].map((s) => Kit.at(box(0.01, 0.03, 0.05, 0.002), s * 0.254, s * 0.025, 0.06));
   moving.rodShells = p.instanced({ bronze: [half(0), half(Math.PI)], steel: lugs }, dims.bores.length);
   for (const z of dims.bores) p.anchors.push([0, 0.3, z]);
 }
