@@ -2,8 +2,9 @@
 import type { BufferGeometry, Shape } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import type { Vec2, Vec3 } from '../../../types';
-import { type VTwinMoving, turning } from '../moving';
+import type { VTwinMoving } from '../moving';
 import { across, PUMP } from '../shapes';
 
 const { y: SHAFT_Y, idlerY, z: Z, face, joint, back } = PUMP;
@@ -71,7 +72,7 @@ export function pumpvalves(p: Part): void {
 }
 
 /** Fittings on the cover: from the tank, and back to it through the filter. */
-export const FITTINGS: Record<'feed' | 'back', Vec3> = { feed: [back, 0.12, Z - 0.13], back: [back, -0.34, Z + 0.1] };
+const FITTINGS: Record<'feed' | 'back', Vec3> = { feed: [back, 0.12, Z - 0.13], back: [back, -0.34, Z + 0.1] };
 
 /** Cover with the feed gears, its gaskets and the fittings of the oil lines. */
 export function pumpcover(p: Part): void {
@@ -92,7 +93,7 @@ export function pumpcover(p: Part): void {
 }
 
 /** Center of the filter's mount on the front of the engine. Its axis runs forward. */
-export const FILTER = { x: 1.62, y: -0.48, z: -0.02 };
+const FILTER = { x: 1.62, y: -0.48, z: -0.02 };
 
 /** Hoses from the tank to the pump, and from the pump through the filter back to the tank. They end where the motorcycle begins. */
 export function oillines(p: Part): void {

@@ -35,11 +35,7 @@ const at = (sorted: readonly number[], share: number) => sorted[Math.floor(sorte
 const round = (value: number, digits: number) => Number(value.toFixed(digits));
 
 /** Scripted run that measures real frames on this machine. */
-export async function runBenchmark(
-  app: App,
-  seconds = 5,
-  onRun: (index: number) => void = () => {},
-): Promise<BenchResult> {
+async function runBenchmark(app: App, seconds = 5, onRun: (index: number) => void = () => {}): Promise<BenchResult> {
   const runs: Run[] = [];
   for (const [i, scenario] of scenarios(app).entries()) {
     onRun(i);

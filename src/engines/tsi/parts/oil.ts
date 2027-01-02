@@ -3,16 +3,17 @@ import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import { chainGuide, guideBolt } from '../../../modeling/chain-guides';
 import { chainLinks, sprocket } from '../../../modeling/chain';
+import { turning } from '../../../motion/wheels';
 import type { Vec2, Vec3 } from '../../../types';
 import { OIL_DRIVE, OIL_PUMP, OIL_TEETH } from '../drives';
-import { type TsiMoving, turning } from '../moving';
+import type { TsiMoving } from '../moving';
 import { FILTER, PRESSURE_VALVE } from './block';
 
 /** Where the pump draws its oil, close to the floor of the pan. */
 const SUMP: Vec3 = [0.1, -1.3, 0.1];
 /** Middle of the cooler, and of the separator's can. */
-export const OIL_COOLER: Vec3 = [0.98, 1.0, 0.62];
-export const SEPARATOR = { x: 1.12, y: 0.92, z: -0.28 } as const;
+const OIL_COOLER: Vec3 = [0.98, 1.0, 0.62];
+const SEPARATOR = { x: 1.12, y: 0.92, z: -0.28 } as const;
 
 /** Vane pump for the oil, with the vacuum pump of the brake booster on the same shaft. */
 export function oilpump(p: Part): void {

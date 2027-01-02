@@ -6,7 +6,7 @@ import { onIntake } from '../shapes';
 /** Pipe above the throttles that feeds air past them when the engine idles. */
 const PIPE = onIntake(0.78, 0.46);
 /** Middle of the valve below the throttles, between cylinders 2 and 3. */
-export const IDLE = { x: 1.66, y: 2.4, z: 0.91 };
+const IDLE = { x: 1.66, y: 2.4, z: 0.91 };
 
 /** Pipe with one short hose for every cylinder. */
 export function airpipe(p: Part): void {

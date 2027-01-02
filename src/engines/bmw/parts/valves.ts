@@ -70,8 +70,8 @@ export function shims(p: Part, moving: BmwMoving): void {
 
 /** The finger lies along +X from its shaft: hub, arm, the curved pad under the cam, and the round end on the shim. */
 function finger() {
-  const [px, py] = FINGER.pad;
-  const { padR, tip, tipR } = FINGER;
+  const [px, py] = FINGER.roller;
+  const { rollerR: padR, tip, tipR } = FINGER;
   const arc = Array.from({ length: 11 }, (_, i) => {
     const a = (138 - i * 9.6) * (Math.PI / 180);
     return [px + Math.cos(a) * padR, py + Math.sin(a) * padR] as const;

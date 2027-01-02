@@ -1,9 +1,10 @@
 import { sprocket } from '../../../modeling/chain';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import type { Vec3 } from '../../../types';
 import { PUMP, PUMP_DRIVE, PUMP_TEETH } from '../chain';
-import { type AudiMoving, turning } from '../moving';
+import type { AudiMoving } from '../moving';
 
 /** Where the pump draws its oil, in the deep part of the pan. */
 const SUMP: Vec3 = [0.05, -1.54, -0.5];

@@ -1,9 +1,10 @@
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import type { Vec2 } from '../../../types';
 import { dims } from '../dims';
 import { BALANCE, COOLANT_PUMP } from '../drives';
-import { type DieselMoving, turning } from '../moving';
+import type { DieselMoving } from '../moving';
 import { HALF, SKIRT_Y } from '../shapes';
 
 const CAST = { color: '#7f8891', metalness: 0.6, roughness: 0.6 };

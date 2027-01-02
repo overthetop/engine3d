@@ -98,7 +98,7 @@ export const HPC_VANES = [
 export const HPT_VANES: Row = { count: 42, from: 1653, to: 1691, hub: 308, tip: 360 };
 export const HPT_BLADES: Row = { count: 62, from: 1702, to: 1742, hub: 312, tip: 357 };
 
-export const LPT_HUB: readonly Vec2[] = [
+const LPT_HUB: readonly Vec2[] = [
   [1755, 312],
   [1800, 345],
   [2255, 372],

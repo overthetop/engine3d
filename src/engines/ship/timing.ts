@@ -14,7 +14,7 @@ function fuelStroke(local: number): number {
 }
 
 export type Cam = 'exhaustCam' | 'fuelCam';
-export const camStroke = (cam: Cam, local: number): number =>
+const camStroke = (cam: Cam, local: number): number =>
   cam === 'exhaustCam' ? exhaustOpening(local) : fuelStroke(local);
 
 export const valveOpening = (phase: number, cylinder: number): number =>

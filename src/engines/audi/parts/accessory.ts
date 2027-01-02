@@ -2,15 +2,16 @@ import type { BufferGeometry } from 'three';
 import { belt } from '../../../modeling/belt';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import type { Vec2 } from '../../../types';
-import { type AudiMoving, turning } from '../moving';
+import type { AudiMoving } from '../moving';
 
 const CRANK = 0.62;
 /** Plane of the ribbed belt. */
 const Z = 2.64;
 const WIDTH = 0.2;
-export const ALTERNATOR: Vec2 = [1.42, 1.42];
-export const COMPRESSOR: Vec2 = [1.36, 0.12];
+const ALTERNATOR: Vec2 = [1.42, 1.42];
+const COMPRESSOR: Vec2 = [1.36, 0.12];
 const TENSIONER: Vec2 = [0.52, 1.2];
 
 /** One ribbed belt from the crankshaft to the alternator and the air conditioning. */

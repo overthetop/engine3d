@@ -2,8 +2,9 @@
 import { type BufferGeometry, Shape } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import type { Vec2, Vec3 } from '../../../types';
-import { type DieselMoving, turning } from '../moving';
+import type { DieselMoving } from '../moving';
 import { camCenter, TOP_Y } from '../shapes';
 import { GEAR_CASE } from './cams';
 
@@ -12,7 +13,7 @@ const [X, Y] = camCenter(1);
 const FROM = GEAR_CASE - 0.03;
 const TO = FROM - 0.2;
 /** Outer face of the housing, on which the electric valve sits. */
-export const ADJUSTER_Z = TO - 0.08;
+const ADJUSTER_Z = TO - 0.08;
 const TANK = { x: 1.0, z: -2.02, r: 0.17, from: 3.5, to: 4.16 } as const;
 
 /** Vane motor: the gear turns the outer ring, and oil pressure turns the rotor on the camshaft against it. */

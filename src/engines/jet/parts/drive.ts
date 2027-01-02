@@ -79,7 +79,7 @@ export function radialshaft(p: Part, moving: JetMoving): void {
 
 /** Place of the large bevel gear on the horizontal shaft, and the front end of that shaft. */
 const BOX_AT = radialAt - BEVEL.bottom.r;
-export const HORIZONTAL = { front: 474, rear: 792 };
+const HORIZONTAL = { front: 474, rear: 792 };
 
 /** Shaft that runs forward along the fan case to the accessory gearbox. */
 export function horizontalshaft(p: Part, moving: JetMoving): void {

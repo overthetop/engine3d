@@ -1,8 +1,9 @@
 import type { BufferGeometry } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import { HP_PUMP, HP_RATIO } from '../chain';
-import { type M47Moving, turning } from '../moving';
+import type { M47Moving } from '../moving';
 import { HALF } from '../shapes';
 
 const [X, Y] = HP_PUMP;

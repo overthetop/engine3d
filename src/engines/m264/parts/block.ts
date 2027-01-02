@@ -1,8 +1,9 @@
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import type { Vec2, Vec3 } from '../../../types';
 import { dims } from '../dims';
-import { type M264Moving, turning } from '../moving';
+import type { M264Moving } from '../moving';
 import { HALF, boltAt, box } from '../shapes';
 import { STARTER } from './starter';
 

@@ -3,9 +3,10 @@ import { Matrix4, Shape } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import { beltBand, toothedWheel } from '../../../modeling/toothed-belt';
+import { turning } from '../../../motion/wheels';
 import type { Vec2 } from '../../../types';
 import { PUMP_BELT, PUMP_TEETH } from '../drives';
-import { type TsiMoving, turning } from '../moving';
+import type { TsiMoving } from '../moving';
 import { camCenter, GX33, HALF, PUMP } from '../shapes';
 
 type Geometry = ReturnType<typeof Kit.cyl>;

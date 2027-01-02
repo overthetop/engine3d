@@ -8,7 +8,7 @@ import { onIntake } from '../shapes';
 const FOOT = onIntake(0.27, 0.27);
 const AXIS: Vec3 = [0.1, 1, 0];
 /** Middle of the fuel rail. */
-export const RAIL = [FOOT[0] + 0.054, FOOT[1] + 0.54] as const;
+const RAIL = [FOOT[0] + 0.054, FOOT[1] + 0.54] as const;
 
 /** A point on an injector's axis, above its foot. */
 export const onInjector = (up: number, z: number): Vec3 => [FOOT[0] + 0.0995 * up, FOOT[1] + 0.995 * up, z];

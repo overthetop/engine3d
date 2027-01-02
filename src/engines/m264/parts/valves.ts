@@ -77,7 +77,7 @@ export function lifters(p: Part): void {
 }
 
 /** Width of the rollers. Those of the intake are narrower: two lobes lie side by side above them. */
-export const ROLLER = { intake: 0.04, exhaust: 0.058 };
+const ROLLER = { intake: 0.04, exhaust: 0.058 };
 
 /** Pressed fingers with a roller on needles, between the lobes and the valves. */
 export function intakefingers(p: Part, moving: M264Moving): void {

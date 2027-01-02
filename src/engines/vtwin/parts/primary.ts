@@ -3,10 +3,11 @@ import { Shape } from 'three';
 import { chainLinks, sprocket } from '../../../modeling/chain';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import type { Vec2 } from '../../../types';
 import { CLUTCH, PLANES } from '../dims';
 import { CLUTCH_RATIO, PRIMARY } from '../drives';
-import { type VTwinMoving, turning } from '../moving';
+import type { VTwinMoving } from '../moving';
 import { capsule, type Circle, dish, screwsOn } from '../shapes';
 
 const [cx, cy] = CLUTCH;

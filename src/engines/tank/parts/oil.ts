@@ -5,12 +5,12 @@ import { arc, arch, mirrored, nutsOn } from '../shapes';
 import { CASE, RAIL_Y } from './case';
 
 /** The two oil filters lie side by side at the top of the housing in front of the damper. */
-export const FILTER = { x: 0.34, y: 1.72, r: 0.27 };
+const FILTER = { x: 0.34, y: 1.72, r: 0.27 };
 const Z0 = CASE.front;
 /** Front of the housing round the damper, and of the part with the filters. */
 export const HOUSING = { face: 3.72, top: 3.98 };
 /** Where the fuel valve of the heaters sits on it. */
-export const HEATER_VALVE: Vec2 = [-0.79, -0.4];
+const HEATER_VALVE: Vec2 = [-0.79, -0.4];
 
 const OVAL = Kit.hull([[FILTER.x, FILTER.y, 0.37], [-FILTER.x, FILTER.y, 0.37]], 0, 40); // prettier-ignore
 const BODY: readonly Vec2[] = mirrored([

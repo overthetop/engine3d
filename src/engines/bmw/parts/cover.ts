@@ -6,7 +6,7 @@ import { camCenter, CASE_Z, COVER_Y, HALF, HEAD_W, SIDES } from '../shapes';
 
 /** Floor of the channel between the camshafts, where the coils sit. */
 export const CHANNEL_Y = 3.765;
-export const TOP = 3.86;
+const TOP = 3.86;
 
 /** Place of the oil filler on the cover: x and z. */
 const FILLER = [-0.47, 1.95] as const;

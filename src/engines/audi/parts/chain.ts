@@ -3,8 +3,9 @@ import { chainLinks, sprocket } from '../../../modeling/chain';
 import { chainGuide, chainTensioner, guideBolt } from '../../../modeling/chain-guides';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import { BALANCE, PUMP_DRIVE, TIMING } from '../chain';
-import { type AudiMoving, turning } from '../moving';
+import type { AudiMoving } from '../moving';
 import { camCenter, HALF, type Side, SIDES } from '../shapes';
 
 /** Face of the camshaft adjusters' hollow bolts, which turn in the bearing bridge. */

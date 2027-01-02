@@ -2,19 +2,20 @@ import type { BufferGeometry } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import { type BeltWheel, serpentine } from '../../../modeling/serpentine';
+import { turning } from '../../../motion/wheels';
 import type { Vec2 } from '../../../types';
-import { type M264Moving, turning } from '../moving';
+import type { M264Moving } from '../moving';
 import { boltAt, box } from '../shapes';
 
 /** Radius of each pulley on which the belt runs. */
 const R = { crank: 0.8, compressor: 0.6, alternator: 0.28, tensioner: 0.32, guide: 0.32 };
 /** Plane of the ribbed belt. */
-export const BELT_Z = 2.72;
+const BELT_Z = 2.72;
 const WIDTH = 0.2;
 export const ALTERNATOR: Vec2 = [2.08, 1.68];
 export const COMPRESSOR: Vec2 = [2.02, -0.33];
-export const TENSIONER: Vec2 = [1.6, 1.08];
-export const GUIDE: Vec2 = [1.2, 0.46];
+const TENSIONER: Vec2 = [1.6, 1.08];
+const GUIDE: Vec2 = [1.2, 0.46];
 
 /** The way of the belt. The tensioner and the guide pulley press on its smooth back. */
 export const BELT: BeltWheel[] = (

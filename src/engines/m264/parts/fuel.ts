@@ -21,12 +21,9 @@ const UP: Vec3 = [0.5, Math.sqrt(0.75), 0];
 const [CAM_X, CAM_Y] = camCenter(1);
 const LIFT = 0.56;
 /** Middle of the high-pressure pump. */
-export const HP_PUMP: Vec3 = [CAM_X + UP[0] * LIFT, CAM_Y + UP[1] * LIFT, PUMP_CAM_Z];
+const HP_PUMP: Vec3 = [CAM_X + UP[0] * LIFT, CAM_Y + UP[1] * LIFT, PUMP_CAM_Z];
 /** A place beside the pump: along its axis, across it, and along the engine. */
 export const onPump = (up: number, across: number, dz = 0): Vec3 => [HP_PUMP[0] + UP[0] * up + UP[1] * across, HP_PUMP[1] + UP[1] * up - UP[0] * across, HP_PUMP[2] + dz]; // prettier-ignore
-
-/** Plug on an injector, where its two wires go in. */
-export const injectorPlug = (z: number): Vec3 => [-0.1, CHANNEL_Y + 0.33, z];
 
 /** Four injectors with a stack of piezo crystals, upright in the middle of each chamber. */
 export function injectors(p: Part): void {

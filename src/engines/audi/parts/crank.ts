@@ -2,8 +2,9 @@ import { type BufferGeometry, Shape } from 'three';
 import { RAD } from '../../../math';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import { dims } from '../dims';
-import { type AudiMoving, turning } from '../moving';
+import type { AudiMoving } from '../moving';
 
 /** Forged crankshaft: outer throws up while the inner ones are down, and a counterweight on every web. */
 export function crank(p: Part, moving: AudiMoving): void {

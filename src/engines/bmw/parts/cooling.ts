@@ -1,13 +1,14 @@
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import { CRANK_R, FRONT, WATER } from '../belts';
-import { type BmwMoving, turning } from '../moving';
+import type { BmwMoving } from '../moving';
 import { CASE_Z, onIntake } from '../shapes';
 import { grooved, spokes } from './accessory';
 
 /** Pipe that collects the coolant from the head, beside its three outlets. */
 const [OUTLET_X, OUTLET_Y] = onIntake(0.02, -0.36);
-export const RETURN = { x: OUTLET_X + 0.12, y: OUTLET_Y - 0.02 };
+const RETURN = { x: OUTLET_X + 0.12, y: OUTLET_Y - 0.02 };
 
 /** Middle of the thermostat on the front of the head. */
 const HOUSING = [0.47, 2.6] as const;

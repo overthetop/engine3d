@@ -3,14 +3,15 @@ import { Shape } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import { beltBand, toothedWheel } from '../../../modeling/toothed-belt';
+import { turning } from '../../../motion/wheels';
 import type { Vec2, Vec3 } from '../../../types';
 import { IDLER, TENSIONER, TIMING, WHEEL } from '../drives';
-import { type TsiMoving, turning } from '../moving';
+import type { TsiMoving } from '../moving';
 import { camCenter, HALF, type Side, SIDES } from '../shapes';
 
 /** Joint of the two covers, and the plane of their front. */
 const JOINT = 2.42;
-export const COVER_Z = 2.3;
+const COVER_Z = 2.3;
 const BACK = HALF + 0.19;
 const { z: Z, width: WIDTH, loop: LOOP } = TIMING;
 

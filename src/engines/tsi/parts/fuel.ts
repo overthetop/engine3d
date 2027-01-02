@@ -10,9 +10,9 @@ type Geometry = ReturnType<typeof Kit.cyl>;
 /** Tip of the spark plug, just under the roof of the chamber. */
 export const PLUG_Y = 2.215;
 /** Lower edge of a coil's head. */
-export const COIL_Y = 3.66;
+const COIL_Y = 3.66;
 /** Valve for the fuel vapor, on the plenum. */
-export const PURGE: Vec3 = [1.2, 3.5, 0.62];
+const PURGE: Vec3 = [1.2, 3.5, 0.62];
 
 export function plugs(p: Part): void {
   const y = PLUG_Y;

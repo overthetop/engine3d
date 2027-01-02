@@ -2,8 +2,9 @@ import { Shape } from 'three';
 import { sprocket } from '../../../modeling/chain';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import { BALANCE, BALANCER, GEAR, GEAR_TURN } from '../chain';
-import { type AudiMoving, turning } from '../moving';
+import type { AudiMoving } from '../moving';
 import { HALF } from '../shapes';
 
 /** Middles of the two long weights, front and rear. */

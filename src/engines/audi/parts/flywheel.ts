@@ -1,13 +1,14 @@
 import type { BufferGeometry } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import type { Vec2 } from '../../../types';
-import { type AudiMoving, turning } from '../moving';
+import type { AudiMoving } from '../moving';
 
 /** Teeth and radius of the ring that the starter turns. */
 export const RING_GEAR = { teeth: 132, r: 1.22, z: -2.2 };
 /** z of the toothed wheel for the speed sensor, and its radius. */
-export const TRIGGER = { z: -2.09, r: 0.62 };
+const TRIGGER = { z: -2.09, r: 0.62 };
 
 /** Dual-mass flywheel: two discs with long springs between them that swallow the jolts of the four cylinders. */
 export function flywheel(p: Part, moving: AudiMoving): void {

@@ -5,6 +5,7 @@ import type { Part, PartInstances } from '../../modeling/part';
 import { crankAt } from '../../motion/crank';
 import { valveLift } from '../../motion/four-stroke';
 import { poseRings } from '../../motion/piston';
+import { turnWheels } from '../../motion/wheels';
 import type { Pose } from '../types';
 import type { VTwinPart } from './catalog';
 import { dims, PLANES } from './dims';
@@ -79,7 +80,7 @@ export function createPose(moving: VTwinMoving, parts: ReadonlyMap<string, Part>
 
   return (phase, explode) => {
     const turn = -phase * RAD;
-    for (const { spin, ratio, axis } of moving.wheels) spin.rotation[axis] = turn * ratio;
+    turnWheels(moving.wheels, turn);
     poseChain(moving.links, PRIMARY, PLANES.chain, (phase / 360) * PRIMARY.wheels[0].teeth);
     // The crankpin stands at the top at phase 0
     rodBearing.position.set(-Math.sin(turn) * dims.crankR, Math.cos(turn) * dims.crankR, 0);

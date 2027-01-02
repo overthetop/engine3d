@@ -3,9 +3,10 @@ import type { BufferGeometry } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
 import { beltBand, toothedWheel } from '../../../modeling/toothed-belt';
+import { turning } from '../../../motion/wheels';
 import type { Vec2 } from '../../../types';
 import { OIL_DRIVE, OIL_PUMP, OIL_TEETH } from '../drives';
-import { type DieselMoving, turning } from '../moving';
+import type { DieselMoving } from '../moving';
 import { HALF, SKIRT_Y } from '../shapes';
 
 const [X, Y] = OIL_PUMP;

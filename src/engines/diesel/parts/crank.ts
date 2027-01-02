@@ -2,9 +2,10 @@ import { type BufferGeometry, Shape } from 'three';
 import { RAD } from '../../../math';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import { dims } from '../dims';
 import { BALANCE } from '../drives';
-import { type DieselMoving, turning } from '../moving';
+import type { DieselMoving } from '../moving';
 
 /** Radius of the main journals, and of the crankpins. Both are estimated. */
 const MAIN = 0.3;

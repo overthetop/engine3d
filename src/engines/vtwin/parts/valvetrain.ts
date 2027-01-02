@@ -4,10 +4,11 @@ import { RAD } from '../../../math';
 import type { Finish } from '../../../modeling/finishes';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import type { Vec2, Vec3 } from '../../../types';
 import { dims, PLANES } from '../dims';
 import { CAM_GEAR, CAM_TURN } from '../drives';
-import { type VTwinMoving, turning } from '../moving';
+import type { VTwinMoving } from '../moving';
 import { CYLINDERS, pushrodEnds, sideOf, SLOPE, tappetFrame } from '../shapes';
 
 const KINDS = [0, 1] as const;

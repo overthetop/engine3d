@@ -1,8 +1,9 @@
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import type { Vec2, Vec3 } from '../../../types';
 import { GEARS } from '../dims';
-import { turning, type TankMoving } from '../moving';
+import type { TankMoving } from '../moving';
 import { nutsOn, slab } from '../shapes';
 import { CASE } from './case';
 
@@ -20,8 +21,8 @@ function pair(side: number, teeth: number) {
   const turnOwn = Kit.meshed({ teeth: idler.teeth, turn: turnIdler }, teeth, (second * Math.PI) / 180);
   return { idler: { ...idler, at: middle, turn: turnIdler }, own: { ...own, at: end, turn: turnOwn } };
 }
-export const GENERATOR = pair(1, 24);
-export const STARTER = pair(-1, 26);
+const GENERATOR = pair(1, 24);
+const STARTER = pair(-1, 26);
 
 /** Gears that link a machine on the side of the crankcase with the crankshaft. */
 function drive(p: Part, moving: TankMoving, { idler, own }: ReturnType<typeof pair>): void {

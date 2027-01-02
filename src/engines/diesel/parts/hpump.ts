@@ -1,8 +1,9 @@
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import type { Vec3 } from '../../../types';
 import { HP_PUMP } from '../drives';
-import { type DieselMoving, turning } from '../moving';
+import type { DieselMoving } from '../moving';
 import { HALF } from '../shapes';
 
 const [X, Y] = HP_PUMP;

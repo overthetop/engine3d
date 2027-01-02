@@ -1,8 +1,9 @@
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import type { Vec2, Vec3 } from '../../../types';
 import { CASE_Z } from '../case';
-import { type M47Moving, turning } from '../moving';
+import type { M47Moving } from '../moving';
 import { BELT, grooved, hub, rimBolts } from './accessory';
 import { COOLER } from './oilfilter';
 

@@ -3,6 +3,7 @@ import { RAD } from '../../math';
 import type { Part, PartInstances } from '../../modeling/part';
 import { crankAt } from '../../motion/crank';
 import { poseRings } from '../../motion/piston';
+import { turnWheels } from '../../motion/wheels';
 import type { Pose } from '../types';
 import type { TankPart } from './catalog';
 import { dims } from './dims';
@@ -66,7 +67,7 @@ export function createPose(moving: TankMoving, parts: ReadonlyMap<string, Part>)
 
   return (phase, explode) => {
     const turn = phase * RAD;
-    for (const { spin, ratio, axis } of moving.wheels) spin.rotation[axis] = turn * ratio;
+    turnWheels(moving.wheels, turn);
     for (const c of CYLINDERS) {
       poseCrankDrive(phase, explode, c);
       poseValves(phase, explode, c);

@@ -11,11 +11,11 @@ import { HALF } from '../shapes';
 const FRONT = -HALF - 0.005;
 const REAR = -4.7;
 /** Direction of the speed sensor, seen from the crankshaft. */
-export const SENSOR_ANGLE = 0.535;
+const SENSOR_ANGLE = 0.535;
 /** Middle of the output to the wheels, behind and below the crankshaft. */
 const OUTPUT: Vec2 = [-1.02, -0.62];
 /** Where the high-voltage cables end, on the power electronics. */
-export const ELECTRONICS: Vec3 = [0.12, 1.66, -3.5];
+const ELECTRONICS: Vec3 = [0.12, 1.66, -3.5];
 
 /** Housing with the generator, the drive motor, the clutch and the gears for both. */
 export function hybridmodule(p: Part): void {

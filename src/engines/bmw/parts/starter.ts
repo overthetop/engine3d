@@ -5,7 +5,7 @@ import { RING_GEAR } from './flywheel';
 const TEETH = 10;
 const R = (RING_GEAR.r * TEETH) / RING_GEAR.teeth;
 /** Its shaft lies beside the ring gear. The pinion waits in front of it, as it does while the engine runs. */
-export const STARTER = { x: 1.16, y: 0.52 };
+const STARTER = { x: 1.16, y: 0.52 };
 
 /** Starter motor on the intake side, under the throttle bodies. */
 export function starter(p: Part): void {

@@ -6,7 +6,7 @@ import { dims, LEVEL } from '../dims';
 import { bar, nuts, pipe } from '../shapes';
 
 const { jointY: BOTTOM } = dims;
-export const COVER_TOP = 5.064;
+const COVER_TOP = 5.064;
 const STUDS = Kit.circle(8, 0.316, Math.PI / 8);
 /** Places of the valves in every cover, as x and z from its center: fuel at the ends, starting air and indicator at the exhaust side. */
 export const SEATS = {

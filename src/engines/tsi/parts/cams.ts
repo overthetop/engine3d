@@ -2,14 +2,15 @@
 import { type BufferGeometry, Shape } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import type { Vec2 } from '../../../types';
 import { dims } from '../dims';
 import { TIMING } from '../drives';
-import { type TsiMoving, turning } from '../moving';
+import type { TsiMoving } from '../moving';
 import { BALL_Z, CAM_BEARINGS, camCenter, HALF, HEAD_MID, HEAD_W, HEAD_X, HP_PUMP, JOINT_Y, lobeOutline, PLUG_X, PUMP_BELT_Z, PUMP_CAM_Z, rowOf, SENSOR_Z, type Side, SIDES, TOP_Y, valveFrame } from '../shapes'; // prettier-ignore
 
 /** z of the valves for the cam adjusters. */
-export const SOLENOID_Z = 1.42;
+const SOLENOID_Z = 1.42;
 /** Bearing at the belt end: radius of the shaft in it, its outside and its width. */
 const BALL = { inner: 0.13, outer: 0.225, width: 0.13 } as const;
 
@@ -203,7 +204,7 @@ export function breather(p: Part): void {
 }
 
 /** Neck and cap for filling in oil. */
-export const FILLER = { x: 0.56, z: 0.72 } as const;
+const FILLER = { x: 0.56, z: 0.72 } as const;
 export function oilcap(p: Part): void {
   const { x, z } = FILLER;
   const put = (g: ReturnType<typeof Kit.cyl>) => Kit.at(g, x, TOP_Y, z);

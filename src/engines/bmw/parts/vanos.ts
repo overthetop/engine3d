@@ -1,13 +1,14 @@
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import type { Vec3 } from '../../../types';
-import { type BmwMoving, turning } from '../moving';
+import type { BmwMoving } from '../moving';
 import { camCenter, CASE_Z, SIDES } from '../shapes';
 
 /** The bottle with oil under pressure stands behind the compressor of the air conditioning. */
-export const ACCUMULATOR: Vec3 = [-1.46, 0.12, 2.1];
+const ACCUMULATOR: Vec3 = [-1.46, 0.12, 2.1];
 /** Block of solenoid valves under the unit. */
-export const SOLENOIDS: Vec3 = [0, 2.95, 3.56];
+const SOLENOIDS: Vec3 = [0, 2.95, 3.56];
 const FACE = CASE_Z + 0.014;
 /** Front plate of the unit, and the depth of its cylinders. */
 const PLATE = 0.12;

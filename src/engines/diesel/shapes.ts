@@ -1,7 +1,7 @@
 /* Frames, outlines and places that several parts share. */
 import { Matrix4 } from 'three';
-import { RAD } from '../../math';
 import { valveLift } from '../../motion/four-stroke';
+import { lobeOutline as lobeOf } from '../../motion/four-stroke-inline';
 import type { Vec2, Vec3 } from '../../types';
 import { CAM, dims, FINGER } from './dims';
 
@@ -41,35 +41,10 @@ export const FLOOR_Y = 2.925;
 export const FRAME_Y = 3.42;
 export const TOP_Y = 3.93;
 
-/** How far a finger is turned down when its valve is open by "lift". */
-export const fingerTurn = (lift: number): number => Math.asin(lift / FINGER.tip);
-
-/**
- * Outline of a cam lobe around its shaft in the frame of the valve, at phase 0. It follows from the motion that the
- * valve should make: the middle of the roller draws a path on the turning cam, and the lobe is that path moved inward
- * by the radius of the roller.
- */
-export function lobeOutline(kind: Kind, cylinder: number, points: number): Vec2[] {
-  const pathAt = (phase: number): Vec2 => {
-    const down = fingerTurn(valveLift(dims, phase, cylinder, kind > 0) * dims.valveLift);
-    const [rx, ry] = FINGER.roller;
-    const x = FINGER.pivot[0] + rx * Math.cos(down) - ry * Math.sin(down) - CAM.center[0];
-    const y = FINGER.pivot[1] + rx * Math.sin(down) + ry * Math.cos(down) - CAM.center[1];
-    // The camshafts turn against each other. Their valves are seen from opposite sides, which cancels that out
-    const back = (-phase * RAD) / 2;
-    return [x * Math.cos(back) - y * Math.sin(back), x * Math.sin(back) + y * Math.cos(back)];
-  };
-  return Array.from({ length: points }, (_, i): Vec2 => {
-    const phase = (i / points) * 720;
-    const [x, y] = pathAt(phase);
-    const [ax, ay] = pathAt(phase - 0.5);
-    const [bx, by] = pathAt(phase + 0.5);
-    const scale = FINGER.rollerR / Math.hypot(bx - ax, by - ay);
-    const [nx, ny] = [(by - ay) * scale, (ax - bx) * scale];
-    const inward = nx * x + ny * y > 0 ? -1 : 1;
-    return [x + nx * inward, y + ny * inward];
-  });
-}
+/** Outline of a cam lobe around its shaft in the frame of the valve, at phase 0. */
+export const lobeOutline = (kind: Kind, cylinder: number, points: number): Vec2[] =>
+  // The camshafts turn against each other. Their valves are seen from opposite sides, which cancels that out
+  lobeOf(FINGER, CAM.center, -1, points, (phase) => valveLift(dims, phase, cylinder, kind > 0) * dims.valveLift);
 
 /** Height of the ports on both sides of the head. The intake enters in front of the middle of a cylinder. */
 export const PORT_Y = 2.76;

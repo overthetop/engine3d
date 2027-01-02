@@ -1,8 +1,9 @@
 import { type BufferGeometry, Shape } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import { dims } from '../dims';
-import { type M264Moving, turning } from '../moving';
+import type { M264Moving } from '../moving';
 import { CAM_BEARINGS, camCenter, HALF, lobeOutline, rowOf, type Side, SIDES, valveFrame, boltAt } from '../shapes';
 
 /** z of the toothed rings for the cam sensors. */
@@ -12,7 +13,7 @@ export const PUMP_CAM_Z = -2.14;
 /** z of the two drums with a groove, one on each sleeve. */
 export const GROOVES = [0.09, -0.09];
 /** The low lobe of each intake valve lies this far in front of the high one, with this share of its lift. */
-export const LOW = { shift: 0.07, share: 0.45 };
+const LOW = { shift: 0.07, share: 0.45 };
 const LOBE = { intake: 0.052, exhaust: 0.08 };
 /** Front bearing of each shaft, which also holds it endways. */
 const [THRUST] = CAM_BEARINGS;

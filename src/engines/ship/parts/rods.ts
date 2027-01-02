@@ -127,7 +127,7 @@ export function shoes(p: Part, moving: ShipMoving): void {
 }
 
 /** Where the telescopic pipes stand beside the crank webs, seen from the cylinder's axis. */
-export const TELESCOPE = { x: 0.27, z: 0.243 };
+const TELESCOPE = { x: 0.27, z: 0.243 };
 
 /** Telescopic pipes: a fixed inner one below the cylinder frame, and an outer one that travels with the crosshead. */
 export function telescopes(p: Part, moving: ShipMoving): void {

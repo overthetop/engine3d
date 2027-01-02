@@ -56,13 +56,6 @@ export const mirrored = (right: readonly Vec2[]): Vec2[] => [
 export const flipped = (outline: readonly Vec2[], side: number): Vec2[] =>
   side > 0 ? [...outline] : outline.map(([x, y]): Vec2 => [-x, y]).reverse();
 
-/** A frame between an outline and the same outline moved inward. */
-export function frame(outline: readonly Vec2[], wall: number): Shape {
-  const shape = Kit.poly(outline);
-  shape.holes.push(Kit.holeOf(Kit.inset(outline, wall)));
-  return shape;
-}
-
 /** A wall along an outline that is open at the bottom: from its first point up and round to the last, at the same height. */
 export function arch(outline: readonly Vec2[], thick: number): Shape {
   const inner = Kit.inset(outline, thick);

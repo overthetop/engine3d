@@ -46,7 +46,7 @@ const DROPS = 324;
 const RUN = 3;
 
 /** Way of a drop, for a share of it from 0 to 1: along a channel, then inward over the end of the windings. */
-export function dropAt(i: number, share: number, out: Vector3): Vector3 {
+function dropAt(i: number, share: number, out: Vector3): Vector3 {
   const channel = (i * 5) % slots;
   const side = i % 2 ? 1 : -1;
   const inside = Math.min(1, share / 0.7);

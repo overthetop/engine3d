@@ -10,7 +10,7 @@ import { CHANNEL_Y } from './cover';
 export const RAIL = { x: 0.95, y: 3.88, r: 0.085, from: -1.62, to: 1.46 } as const;
 /** Height of the thread where the fuel enters an injector, and of the top of its solenoid. */
 const INLET_Y = 4.0;
-export const PLUG_Y = 4.17;
+const PLUG_Y = 4.17;
 /** z on the rail of the line to each injector, and of the one from the pump. */
 const outletOf = (z: number) => z * 0.9 + 0.1;
 const RAIL_INLET = 0.82;

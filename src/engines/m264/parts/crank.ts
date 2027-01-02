@@ -2,9 +2,10 @@ import { type BufferGeometry, Shape } from 'three';
 import { RAD } from '../../../math';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import { GEARS } from '../chain';
 import { dims } from '../dims';
-import { type M264Moving, turning } from '../moving';
+import type { M264Moving } from '../moving';
 
 /** Cast crankshaft: outer throws up while the inner ones are down. Four webs carry a large counterweight. */
 export function crank(p: Part, moving: M264Moving): void {

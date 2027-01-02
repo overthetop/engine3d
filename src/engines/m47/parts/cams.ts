@@ -1,9 +1,10 @@
 import { type BufferGeometry, type Group, Shape } from 'three';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import { CAM_GEAR, meshTurn } from '../chain';
 import { dims } from '../dims';
-import { type M47Moving, turning } from '../moving';
+import type { M47Moving } from '../moving';
 import { CAM_BEARINGS, camCenter, lobeOutline, type Side, SIDES, valveFrame } from '../shapes';
 
 /** z of the disc that the camshaft sensor looks at. */

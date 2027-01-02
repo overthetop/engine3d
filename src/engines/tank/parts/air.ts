@@ -2,8 +2,9 @@ import type { Group } from 'three';
 import type { Finish } from '../../../modeling/finishes';
 import * as Kit from '../../../modeling/kit';
 import type { Part } from '../../../modeling/part';
+import { turning } from '../../../motion/wheels';
 import type { Vec2, Vec3 } from '../../../types';
-import { turning, type TankMoving } from '../moving';
+import type { TankMoving } from '../moving';
 import { BANKS, inBank, sideOf, zsOf } from '../shapes';
 import { PORT } from './cylinders';
 
@@ -13,7 +14,7 @@ export const TURBO = { y: 2.85, z: -3.55, turbine: 4.02, bearing: 4.38, compress
 export const PLENUM = { x: 2.66, y: 0.84, half: 0.52 };
 export const HEATER = { x: 3.0, y: 1.0, z: -1.05 };
 /** Plug at the front of the coil that fires a heater's spark plug. */
-export const COIL = { x: 2.72, y: 1.12, z: 0.3 };
+const COIL = { x: 2.72, y: 1.12, z: 0.3 };
 
 /** Cast pipes from a box in the middle to the six cylinders of each bank. */
 export function intakemanifolds(p: Part): void {
